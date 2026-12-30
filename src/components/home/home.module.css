@@ -1,0 +1,295 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5) 110px;
+}
+.topRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.date {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.hello {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--forest);
+}
+.calorieCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+.ringRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  flex-wrap: wrap;
+}
+.ringMain {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--forest);
+  line-height: 1.2;
+}
+.ringSub {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.ringTotal {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.calorieSide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  align-items: flex-start;
+}
+.sideLabel {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.sideValue {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--dark);
+}
+.macroRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-4);
+}
+.macroItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.macroNum {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--forest);
+}
+.macroLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dark);
+}
+.macroUnit {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.twoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+.miniCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  align-items: stretch;
+}
+.miniHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.miniIconWater,
+.miniIconWorkout,
+.miniIconAi {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.miniIconWater { background: var(--water); color: var(--surface); }
+.miniIconWorkout { background: var(--coral); color: var(--surface); }
+.miniIconAi { background: var(--forest); color: var(--warm); }
+.miniTitle {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--forest);
+}
+.miniValue {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--dark);
+}
+.miniValue span {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.miniText {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.aiCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.aiText {
+  font-size: 14px;
+  color: var(--dark);
+}
+.demoNote {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------- P1-T06: live dashboard ---------- */
+.primaryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--r-pill, 999px);
+  background: var(--forest);
+  color: var(--surface);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.secondaryLink {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest);
+  text-decoration: none;
+  align-self: flex-start;
+}
+
+.sideHint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.waterRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.waterRingNum {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+.waterSide {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.waterList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 96px;
+  overflow-y: auto;
+}
+
+.waterItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--coral, #e07a5f);
+  cursor: pointer;
+}
+
+.mealMiniList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  flex: 1;
+}
+
+.mealMiniItem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: 12px;
+}
+
+.mealMiniType {
+  font-weight: 700;
+  color: var(--forest);
+  flex-shrink: 0;
+}
+
+.mealMiniName {
+  flex: 1;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mealMiniKcal {
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  align-items: flex-start;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+.errorText {
+  margin: 0;
+  font-size: 12px;
+  color: var(--coral, #e07a5f);
+}

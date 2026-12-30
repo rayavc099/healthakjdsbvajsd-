@@ -1,0 +1,1516 @@
+[P0 style=Normal] من پیشنهاد می‌کنم این پروژه را صرفاً به‌عنوان یک اپلیکیشن کالری‌شمار نسازیم؛ بلکه آن را به شکل یک پلتفرم جامع هوشمند سلامت، تغذیه، تناسب اندام و سبک زندگی طراحی کنیم.
+[P1 style=Normal] هدف اصلی محصول باید این باشد:
+[P2 style=Normal] کاربر بدون نیاز به دانش تخصصی تغذیه، ورزش یا سلامت، فقط با چند لمس ساده بتواند وضعیت بدنش را بشناسد، غذای روزانه‌اش را ثبت کند، کالری و مواد مغذی را بداند، برنامه غذایی و ورزشی بگیرد، پیشرفتش را دنبال کند و از یک دستیار هوش مصنوعی کمک بگیرد.
+[P3 style=Normal] یک نکته بسیار مهم در طراحی این محصول وجود دارد: سادگی برای کاربر، نباید به قیمت ساده‌سازی و اشتباه شدن محاسبات علمی تمام شود.
+[P4 style=Normal] یعنی پشت صحنه باید یک سیستم محاسباتی، پایگاه داده، موتور پیشنهاددهی و کنترل کیفیت بسیار جدی داشته باشیم؛ ولی کاربر فقط یک محیط خلوت، قابل فهم و سریع ببیند.
+[P5 style=Normal] من سند را به شکل یک سند محصول واقعی (PRD + SRS + UX/UI + Technical Architecture + Business Model + Admin Specification) تدوین می‌کنم؛ یعنی چیزی که بتوان به تیم طراحی، برنامه‌نویسی، بک‌اند، هوش مصنوعی و تست نرم‌افزار تحویل داد.
+[P6 style=Normal] سند جامع طراحی و توسعه پلتفرم هوشمند سلامت
+[P7 style=Normal] پروژه: AI Health & Fitness Platform
+[P8 style=Normal] سند جامع محصول
+[P9 style=Normal] AI-First
+[P10 style=Normal] Mobile-First
+[P11 style=Normal] نسخه پیشنهادی 1.0
+[P12 style=Normal] ماهیت محصول: اپلیکیشن سلامت، تغذیه، ورزش، پایش بدن و دستیار هوشمند
+[P13 style=Normal] بازار اولیه پیشنهادی: ایران، با معماری آماده توسعه بین‌المللی
+[P14 style=Normal] مدل درآمدی: رایگان، اشتراک پریمیوم و پلن‌های تخصصی
+[P15 style=Normal] اصل طراحی: تجربه کاربری فوق‌العاده ساده، موتور علمی و فنی قدرتمند
+[P16 style=Normal] ۱. چشم‌انداز و هویت محصول
+[P17 style=Normal] این محصول باید بتواند نیازهای چندین دسته اپلیکیشن را در یک محیط یکپارچه پوشش دهد:
+[P18 style=Normal] کالری‌شمار و ثبت مواد غذایی
+[P19 style=Normal] محاسبه شاخص‌های بدن و ترکیب بدنی
+[P20 style=Normal] برنامه غذایی شخصی‌سازی‌شده
+[P21 style=Normal] دستور پخت غذا همراه تصویر و مراحل تهیه
+[P22 style=Normal] برنامه ورزشی و تمرین در خانه و باشگاه
+[P23 style=Normal] آموزش حرکات ورزشی با انیمیشن
+[P24 style=Normal] پایش آب مصرفی
+[P25 style=Normal] تحلیل روند وزن و پیشرفت
+[P26 style=Normal] دستیار هوش مصنوعی
+[P27 style=Normal] یادآوری و ایجاد عادت‌های سالم
+[P28 style=Normal] گزارش‌های روزانه، هفتگی و ماهانه
+[P29 style=Normal] ارتباط با ابزارهای پوشیدنی و سلامت موبایل
+[P30 style=Normal] مدیریت کامل سیستم از پنل ادمین
+[P31 style=Normal] مزیت رقابتی اصلی
+[P32 style=Normal] بسیاری از اپلیکیشن‌های سلامت امکانات زیادی دارند، ولی کاربر برای استفاده از آن‌ها مجبور است اطلاعات زیادی وارد کند، بین صفحات مختلف جابه‌جا شود یا اصطلاحات تخصصی یاد بگیرد.
+[P33 style=Normal] ما باید دقیقاً برعکس عمل کنیم:
+[P34 style=Normal] ۲. بررسی و مهندسی معکوس نمونه‌های خارجی
+[P35 style=Normal] برای ساخت محصول رقابتی، باید از محصولات موفق خارجی قابلیت بگیریم؛ اما قرار نیست صرفاً امکاناتشان را کپی کنیم. باید مشخص کنیم هرکدام چه مسئله‌ای را حل می‌کنند و چه چیزی را می‌توانیم بهتر پیاده‌سازی کنیم.
+[P36 style=Normal] Calorie Tracker & BMR Calculator to Reach Your Goals | MyFitnessPal | Marco Brown
+[P37 style=Normal] ۱. MyFitnessPal
+[P38 style=Normal] الگوی ثبت غذا
+[P39 style=Normal] پایگاه داده بزرگ غذا
+[P40 style=Normal] بارکدخوان
+[P41 style=Normal] ثبت وعده‌ها و ورزش
+[P42 style=Normal] محاسبه کالری و ماکروها
+[P43 style=Normal] گزارش وزن و پیشرفت
+[P44 style=Normal] ابزارهای برنامه‌ریزی غذا در پلن‌های بالاتر
+[P45 style=Normal] چیزی که باید از آن بگیریم: ثبت غذا با حداقل کلیک و صفحه روزانه یکپارچه.
+[P46 style=Normal] منابع: Today tab و مقایسه اشتراک‌ها
+[P47 style=Normal] Using a GLP-1 for Weight Loss? These Apps Help You Stay on Track | NewBeauty
+[P48 style=Normal] ۲. Cronometer
+[P49 style=Normal] الگوی دقت تغذیه
+[P50 style=Normal] ردیابی ویتامین‌ها و مواد معدنی
+[P51 style=Normal] اطلاعات تغذیه‌ای دقیق‌تر و قابل بررسی
+[P52 style=Normal] ثبت غذا و اطلاعات زیستی
+[P53 style=Normal] اتصال به دستگاه‌های سلامت
+[P54 style=Normal] نمایش جزئیات مواد مغذی
+[P55 style=Normal] چیزی که باید از آن بگیریم: فقط کالری کافی نیست؛ ریزمغذی‌ها هم باید در موتور داده ما وجود داشته باشند.
+[P56 style=Normal] وب‌سایت رسمی Cronometer
+[P57 style=Normal] Why I Switched from MyFitnessPal to MacroFactor for Tracking Calories
+[P58 style=Normal] ۳. MacroFactor
+[P59 style=Normal] الگوی هوشمندی محاسبات
+[P60 style=Normal] تخمین مصرف انرژی روزانه
+[P61 style=Normal] تنظیم پویا و هفتگی هدف کالری
+[P62 style=Normal] بررسی روند وزن به جای تکیه بر یک عدد
+[P63 style=Normal] ثبت غذا با تصویر و متن
+[P64 style=Normal] تحلیل پروتئین، کربوهیدرات و چربی
+[P65 style=Normal] تحلیل روند متابولیسم تخمینی
+[P66 style=Normal] چیزی که باید از آن بگیریم: هدف کالری نباید برای همیشه ثابت بماند؛ سیستم باید با داده‌های واقعی کاربر کالیبره شود.
+[P67 style=Normal] امکانات رسمی · گزارش الگوریتم ۲۰۲۶
+[P68 style=Normal] The Best Food Tracking Apps Of 2025, According To Dietitians
+[P69 style=Normal] ۴. Lifesum
+[P70 style=Normal] الگوی تجربه کاربری و غذا
+[P71 style=Normal] ثبت غذا با تصویر، صدا، متن و بارکد
+[P72 style=Normal] برنامه غذایی
+[P73 style=Normal] رسپی و تصویر غذا
+[P74 style=Normal] عادت‌ساز آب و سبزیجات
+[P75 style=Normal] اتصال به اپلیکیشن‌های سلامت
+[P76 style=Normal] امتیازدهی به عادت‌های غذایی
+[P77 style=Normal] چیزی که باید از آن بگیریم: تبدیل اطلاعات پیچیده تغذیه به تجربه‌ای جذاب و ساده.
+[P78 style=Normal] امکانات رسمی Lifesum · امکانات Premium
+[P79 style=Normal] YAZIO — обзор, цены, функционал и отзывы 2026 | pickTech
+[P80 style=Normal] ۵. YAZIO
+[P81 style=Normal] الگوی ترکیب قابلیت‌ها
+[P82 style=Normal] محاسبه BMI و کالری
+[P83 style=Normal] ثبت غذای هوشمند و تصویری
+[P84 style=Normal] برنامه غذایی و رسپی
+[P85 style=Normal] روزه‌داری متناوب
+[P86 style=Normal] ثبت فعالیت و وزن
+[P87 style=Normal] پایش عادت‌ها
+[P88 style=Normal] چیزی که باید از آن بگیریم: کاربر باید از یک نقطه به تمام قابلیت‌های اصلی دسترسی داشته باشد.
+[P89 style=Normal] سایت رسمی YAZIO · راهنمای اپلیکیشن
+[P90 style=Normal] . Nike CZ
+[P91 style=Normal] ۶. Nike Training Club
+[P92 style=Normal] الگوی آموزش ورزش
+[P93 style=Normal] برنامه تمرینی
+[P94 style=Normal] تمرین‌های قدرتی و هوازی
+[P95 style=Normal] آموزش تصویری حرکات
+[P96 style=Normal] برنامه‌های سطح‌بندی‌شده
+[P97 style=Normal] تمرین در خانه و باشگاه
+[P98 style=Normal] چیزی که باید از آن بگیریم: هر حرکت باید یک آموزش تصویری استاندارد و قابل فهم داشته باشد.
+[P99 style=Normal] Home - Fitbod – Fitbod
+[P100 style=Normal] ۷. Fitbod
+[P101 style=Normal] الگوی برنامه تمرینی تطبیقی
+[P102 style=Normal] طراحی تمرین متناسب با تجهیزات
+[P103 style=Normal] تنظیم تمرین بر اساس سابقه
+[P104 style=Normal] تحلیل گروه‌های عضلانی
+[P105 style=Normal] نمایش نحوه اجرای حرکت
+[P106 style=Normal] برنامه‌ریزی جلسات بعدی
+[P107 style=Normal] چیزی که باید از آن بگیریم: برنامه ورزشی باید از وضعیت و سابقه واقعی کاربر تأثیر بگیرد، نه اینکه برای همه یکسان باشد.
+[P108 style=Normal] نتیجه بررسی رقبا
+[P109 style=Normal] پیشنهاد من این است که محصول ما از هفت الگوی بالا ترکیب شود، ولی در یک مورد از همه آن‌ها جلوتر باشد:
+[P110 style=Normal] کاربر نباید مجبور باشد برای انجام کارهای معمول، بین ده‌ها صفحه حرکت کند.
+[P111 style=Normal] مثلاً در صفحه اصلی، با یک دکمه بزرگ بتواند غذا ثبت کند؛ با یک دکمه آب بخورد؛ با یک دکمه تمرینش را شروع کند و در همان صفحه نتیجه روز را ببیند.
+[P112 style=Normal] ۳. معماری قابلیت‌های محصول
+[P113 style=Normal] محصول را به ۱۲ ماژول اصلی تقسیم می‌کنیم.
+[P114 style=Normal] ۴. موتور علمی و محاسبات سلامت
+[P115 style=Normal] این بخش مهم‌ترین قسمت فنی پروژه است.
+[P116 style=Normal] من پیشنهاد می‌کنم تمام محاسبات پایه با یک موتور مستقل و قابل تست انجام شوند. هوش مصنوعی نباید خودش کالری، BMI یا میزان انرژی موردنیاز را از روی حدس محاسبه کند. AI باید از خروجی موتور محاسباتی استفاده کند و آن را برای کاربر توضیح دهد.
+[P117 style=Normal] ۴.۱. مشخصات اولیه بدن
+[P118 style=Normal] در پروفایل کاربر باید این اطلاعات ذخیره شود:
+[P119 style=Normal] جنسیت مورد استفاده در فرمول محاسباتی
+[P120 style=Normal] سن یا تاریخ تولد
+[P121 style=Normal] قد
+[P122 style=Normal] وزن فعلی
+[P123 style=Normal] وزن هدف
+[P124 style=Normal] سطح فعالیت
+[P125 style=Normal] هدف: کاهش وزن، افزایش وزن، عضله‌سازی یا حفظ وزن
+[P126 style=Normal] تعداد جلسات ورزش در هفته
+[P127 style=Normal] نوع فعالیت روزانه
+[P128 style=Normal] دور کمر
+[P129 style=Normal] دور باسن
+[P130 style=Normal] دور گردن (در صورت نیاز)
+[P131 style=Normal] درصد چربی بدن، در صورت داشتن اندازه‌گیری معتبر
+[P132 style=Normal] محدودیت‌های غذایی
+[P133 style=Normal] حساسیت‌ها و آلرژی‌ها
+[P134 style=Normal] ترجیحات غذایی
+[P135 style=Normal] شرایط پزشکی اعلام‌شده توسط کاربر، در صورت نیاز و با رضایت
+[P136 style=Normal] ۴.۲. شاخص توده بدنی (BMI)
+[P137 style=Normal] محاسبه BMI
+[P138 style=Normal] \[ BMI=\frac{Weight(kg)}{Height(m)^2} \]
+[P139 style=Normal] وزن (کیلوگرم)
+[P140 style=Normal] قد (سانتی‌متر)
+[P141 style=Normal] BMI محاسبه‌شده
+[P142 style=Normal] 24.5
+[P143 style=Normal] محدوده معمول بزرگسالان
+[P144 style=Normal] این محاسبه نمونه برای بزرگسالان است. BMI ابزار غربالگری است، نه تشخیص چربی بدن یا تشخیص پزشکی؛ برای کودکان و نوجوانان باید از نمودارهای متناسب با سن و جنس استفاده شود.
+[P145 style=Normal] باید BMI در کنار روند وزن، دور کمر، وضعیت فعالیت و در صورت دسترسی درصد چربی بدن نمایش داده شود. به‌هیچ‌وجه نباید به‌تنهایی ملاک سلامت کاربر باشد.
+[P146 style=Normal] ۴.۳. محاسبه BMR
+[P147 style=Normal] BMR یعنی تخمین انرژی مصرفی بدن در حالت استراحت.
+[P148 style=Normal] فرمول پیشنهادی اولیه: Mifflin-St Jeor.
+[P149 style=Normal] برای مردان:
+[P150 style=Normal] \[ BMR=10W+6.25H-5A+5 \]
+[P151 style=Normal] برای زنان:
+[P152 style=Normal] \[ BMR=10W+6.25H-5A-161 \]
+[P153 style=Normal] W: وزن بر حسب کیلوگرم
+[P154 style=Normal] H: قد بر حسب سانتی‌متر
+[P155 style=Normal] A: سن بر حسب سال
+[P156 style=Normal] این عدد، کالری واقعی مصرف‌شده در روز نیست؛ فقط تخمینی از انرژی استراحتی است.
+[P157 style=Normal] ۴.۴. محاسبه TDEE
+[P158 style=Normal] TDEE یعنی کل انرژی مصرفی روزانه، شامل استراحت، فعالیت‌های روزمره و ورزش.
+[P159 style=Normal] نسخه اولیه:
+[P160 style=Normal] \[ TDEE=BMR\times ActivityFactor \]
+[P161 style=Normal] ضریب فعالیت اولیه پیشنهادی:
+[P162 style=Normal] این ضرایب باید تخمین اولیه تلقی شوند، نه اندازه‌گیری مستقیم.
+[P163 style=Normal] ۴.۵. کالری واقعی؛ مهم‌ترین تفاوت محصول
+[P164 style=Normal] اینجا یک قابلیت بسیار ارزشمند پیشنهاد می‌کنم:
+[P165 style=Normal] Adaptive Energy Engine
+[P166 style=Normal] یعنی موتور تخمین مصرف انرژی که به مرور از داده‌های خود کاربر یاد می‌گیرد.
+[P167 style=Normal] برای مثال:
+[P168 style=Normal] کاربر روزانه غذا ثبت می‌کند.
+[P169 style=Normal] وزن خود را در شرایط نسبتاً یکسان اندازه‌گیری می‌کند.
+[P170 style=Normal] سیستم میانگین کالری دریافتی را محاسبه می‌کند.
+[P171 style=Normal] روند وزن در بازه‌های چند هفته‌ای بررسی می‌شود.
+[P172 style=Normal] سیستم تخمین TDEE را با داده‌های واقعی به‌روزرسانی می‌کند.
+[P173 style=Normal] اگر داده‌ها ناقص یا پرنوسان باشند، میزان اطمینان پایین نشان داده می‌شود.
+[P174 style=Normal] مثال از تفاوت تخمین اولیه و تخمین تطبیقی
+[P175 style=Normal] TDEE اولیه
+[P176 style=Normal] ۲۴۰۰ kcal
+[P177 style=Normal] میانگین دریافتی ثبت‌شده
+[P178 style=Normal] ۲۰۰۰ kcal
+[P179 style=Normal] روند تغییر وزن
+[P180 style=Normal] نیازمند تحلیل چند هفته‌ای
+[P181 style=Normal] این اعداد فقط نمونه نمایشی هستند؛ از روی یک هفته یا چند وزن‌کشی نمی‌توان TDEE واقعی را با قطعیت تعیین کرد.
+[P182 style=Normal] نکته علمی مهم: تغییر وزن کوتاه‌مدت می‌تواند ناشی از آب، گلیکوژن، نمک، محتویات دستگاه گوارش و عوامل دیگر باشد. پس الگوریتم باید از میانگین‌های متحرک، داده‌های کافی و مدل عدم‌قطعیت استفاده کند.
+[P183 style=Normal] ۴.۶. محاسبه ماکروها
+[P184 style=Normal] سیستم باید بتواند برای هر کاربر اهداف زیر را تعیین کند:
+[P185 style=Normal] Protein
+[P186 style=Normal] Carbohydrates
+[P187 style=Normal] Fat
+[P188 style=Normal] Fiber
+[P189 style=Normal] Sugar
+[P190 style=Normal] Saturated Fat
+[P191 style=Normal] Sodium
+[P192 style=Normal] و در بخش پیشرفته:
+[P193 style=Normal] Potassium
+[P194 style=Normal] Calcium
+[P195 style=Normal] Magnesium
+[P196 style=Normal] Iron
+[P197 style=Normal] Zinc
+[P198 style=Normal] Vitamin A
+[P199 style=Normal] Vitamin C
+[P200 style=Normal] Vitamin D
+[P201 style=Normal] Vitamin B12
+[P202 style=Normal] Folate
+[P203 style=Normal] سایر ویتامین‌ها و مواد معدنی
+[P204 style=Normal] نکته: هدف مواد مغذی باید با سن، شرایط و مراجع تغذیه‌ای مناسب تعیین شود؛ مقادیر توصیه‌شده را نباید برای همه یکسان فرض کرد.
+[P205 style=Normal] ۴.۷. کالری ورزش
+[P206 style=Normal] باید سه نوع اطلاعات از هم جدا باشند:
+[P207 style=Normal] کالری دریافتی از غذا
+[P208 style=Normal] انرژی مصرفی تخمینی در فعالیت ورزشی
+[P209 style=Normal] کل انرژی مصرفی روزانه
+[P210 style=Normal] کالری ساعت هوشمند، تردمیل و دستگاه ورزشی نباید بدون بررسی با هم جمع شوند؛ ممکن است یک فعالیت چند بار ثبت شود.
+[P211 style=Normal] همچنین نباید به کاربر وعده بدهیم که کالری سوخته‌شده دقیقاً اندازه‌گیری شده است. این مقدار در اغلب ابزارهای مصرفی تخمینی است.
+[P212 style=Normal] ۴.۸. سایر شاخص‌های پیشنهادی
+[P213 style=Normal] قابلیت‌های پیشرفته‌ای که بهتر است از ابتدا در طراحی دیتابیس پیش‌بینی شوند:
+[P214 style=Normal] این قابلیت‌ها می‌توانند در نسخه‌های بعدی فعال شوند؛ اما ساختار ذخیره‌سازی آن‌ها از ابتدا پیش‌بینی شود.
+[P215 style=Normal] ۵. سیستم تغذیه و پایگاه داده غذا
+[P216 style=Normal] این بخش باید یکی از قوی‌ترین قسمت‌های اپلیکیشن باشد.
+[P217 style=Normal] من پیشنهاد می‌کنم یک پایگاه داده اختصاصی و ترکیبی بسازیم؛ یعنی به یک API خارجی وابسته نباشیم و تمام اطلاعات مهم را در دیتابیس خودمان ذخیره کنیم.
+[P218 style=Normal] ۵.۱. منابع داده غذایی
+[P219 style=Normal] 🥦 FoodData Central: Your Free Tool for Smarter, Healthier Eating
+[P220 style=Normal] USDA FoodData Central
+[P221 style=Normal] منبع پایه پیشنهادی
+[P222 style=Normal] اطلاعات ترکیبات غذایی، انرژی، پروتئین، چربی، کربوهیدرات و ریزمغذی‌ها.
+[P223 style=Normal] مستندات API و دسترسی به داده‌های USDA
+[P224 style=Normal] منابع مکمل پیشنهادی
+[P225 style=Normal] Open Food Facts برای اطلاعات محصولات بسته‌بندی‌شده و بارکدها: وب‌سایت
+[P226 style=Normal] FoodData Central برای اطلاعات مرجع ترکیبات مواد غذایی.
+[P227 style=Normal] پایگاه داده اختصاصی غذاهای ایرانی با بررسی و تأیید متخصص تغذیه.
+[P228 style=Normal] نکته مهم: استفاده از API به معنی ذخیره آزادانه و بدون محدودیت تمام اطلاعات نیست. مجوز هر منبع، شرایط بازنشر، انتساب منبع، محدودیت نرخ و نحوه نگهداری اطلاعات باید جداگانه بررسی شود. برای نمونه USDA داده‌های خود را تحت CC0 منتشر می‌کند. 
+[P229 style=Normal] USDA FoodData Central+1
+[P230 style=Normal] ۵.۲. دسته‌بندی پایگاه داده
+[P231 style=Normal] من دیتابیس غذا را به این گروه‌ها تقسیم می‌کنم:
+[P232 style=Normal] مواد غذایی خام
+[P233 style=Normal] مواد غذایی پخته
+[P234 style=Normal] برنج و غلات
+[P235 style=Normal] گوشت و مرغ
+[P236 style=Normal] ماهی و غذاهای دریایی
+[P237 style=Normal] لبنیات
+[P238 style=Normal] حبوبات
+[P239 style=Normal] سبزیجات
+[P240 style=Normal] میوه‌ها
+[P241 style=Normal] مغزها و دانه‌ها
+[P242 style=Normal] روغن‌ها و چربی‌ها
+[P243 style=Normal] نوشیدنی‌ها
+[P244 style=Normal] غذاهای آماده
+[P245 style=Normal] غذاهای رستورانی
+[P246 style=Normal] غذاهای ایرانی
+[P247 style=Normal] محصولات بسته‌بندی‌شده
+[P248 style=Normal] مکمل‌های غذایی، با دسته‌بندی و ضوابط جداگانه
+[P249 style=Normal] ۵.۳. اطلاعات هر ماده غذایی
+[P250 style=Normal] برای هر غذا باید این فیلدها ذخیره شوند:
+[P251 style=Normal] نکته بسیار مهم: برنج خام و برنج پخته نباید یک آیتم باشند. وزن و چگالی انرژی بعد از پخت تغییر می‌کند. همین موضوع درباره گوشت، ماکارونی، حبوبات و بسیاری از غذاهای دیگر صدق می‌کند.
+[P252 style=Normal] ۵.۴. سیستم اندازه‌گیری غذا
+[P253 style=Normal] کاربر نباید مجبور باشد همیشه غذا را با گرم وارد کند.
+[P254 style=Normal] برای هر غذا واحدهای زیر را پشتیبانی کنیم:
+[P255 style=Normal] گرم
+[P256 style=Normal] کیلوگرم
+[P257 style=Normal] میلی‌لیتر
+[P258 style=Normal] لیوان
+[P259 style=Normal] قاشق غذاخوری
+[P260 style=Normal] قاشق چای‌خوری
+[P261 style=Normal] عدد
+[P262 style=Normal] برش
+[P263 style=Normal] کف دست
+[P264 style=Normal] پیمانه
+[P265 style=Normal] واحد اختصاصی همان غذا
+[P266 style=Normal] البته تبدیل واحدهایی مثل لیوان به گرم باید بر اساس نوع ماده غذایی و چگالی آن انجام شود؛ نه یک تبدیل ثابت برای همه مواد.
+[P267 style=Normal] ۵.۵. ثبت غذا با چهار روش
+[P268 style=Normal] Le secret d'une assiette bien équilibrée - 5 ingredients 15 minutes
+[P269 style=Normal] روش اول: ثبت با تصویر
+[P270 style=Normal] کاربر از غذا عکس می‌گیرد. AI اجزای احتمالی را شناسایی می‌کند، مقدار هر جزء را تخمین می‌زند و قبل از ثبت نهایی از کاربر تأیید می‌گیرد.
+[P271 style=Normal] The Most Accurate Nutrition Tracking App & Calorie Counter | Cronometer
+[P272 style=Normal] روش دوم: جست‌وجوی متنی
+[P273 style=Normal] مثلاً کاربر می‌نویسد: «یک بشقاب عدس‌پلو با گوشت». سیستم غذاهای مشابه را نمایش می‌دهد و مقدار را مشخص می‌کند.
+[P274 style=Normal] CalorieCalc — AI-Powered Calorie Tracker & Nutrition Coach
+[P275 style=Normal] روش سوم: بارکد
+[P276 style=Normal] بارکد محصول اسکن می‌شود و اطلاعات تغذیه‌ای و اندازه هر وعده نمایش داده می‌شود.
+[P277 style=Normal] MyFitnessPal Unveils Its 2025 Winter Release
+[P278 style=Normal] روش چهارم: ثبت صوتی
+[P279 style=Normal] مثلاً: «صبحانه دو عدد تخم‌مرغ، یک تکه نان سنگک و یک لیوان شیر خوردم.»
+[P280 style=Normal] ۵.۶. مهم‌ترین مسئله: تشخیص کالری از عکس
+[P281 style=Normal] باید این موضوع را کاملاً جدی بگیریم.
+[P282 style=Normal] AI از یک تصویر معمولی نمی‌تواند همیشه وزن واقعی، مواد پنهان، روغن مصرفی یا ترکیبات دقیق غذا را تشخیص دهد.
+[P283 style=Normal] پس فرآیند صحیح این است:
+[P284 style=Normal] فرآیند هوشمند تشخیص غذا
+[P285 style=Normal] کاربر عکس غذا را ارسال می‌کند.
+[P286 style=Normal] مدل بینایی اجزای احتمالی غذا را تشخیص می‌دهد.
+[P287 style=Normal] سیستم غذا را به اجزای قابل محاسبه تقسیم می‌کند.
+[P288 style=Normal] مقدار هر جزء را با دامنه عدم‌قطعیت تخمین می‌زند.
+[P289 style=Normal] کاربر مقدار، روغن، سس و مواد پنهان را تأیید یا اصلاح می‌کند.
+[P290 style=Normal] اطلاعات از دیتابیس معتبر خوانده می‌شود.
+[P291 style=Normal] مجموع کالری و مواد مغذی محاسبه و ثبت می‌شود.
+[P292 style=Normal] مثلاً:
+[P293 style=Normal] Zereshk Polo: Calories, Nutrition and Health Benefits | NutriScan App
+[P294 style=Normal] nutriscan.app
+[P295 style=Normal] نمونه خروجی تشخیص یک وعده غذا
+[P296 style=Normal] تخمینی، نیازمند تأیید کاربر
+[P297 style=Normal] جمع کالری: باید با داده هر جزء و دستور پخت محاسبه شود، نه با یک عدد ثابت برای تمام بشقاب‌های این غذا.
+[P298 style=Normal] این جدول نمونه رابط کاربری است، نه تشخیص یک تصویر واقعی.
+[P299 style=Normal] ۵.۷. قابلیت‌های تکمیلی ثبت غذا
+[P300 style=Normal] ثبت وعده تکراری با یک لمس
+[P301 style=Normal] کپی وعده روز قبل
+[P302 style=Normal] ذخیره غذاهای محبوب
+[P303 style=Normal] ذخیره غذای شخصی
+[P304 style=Normal] ساخت رسپی اختصاصی
+[P305 style=Normal] محاسبه خودکار کالری رسپی از مواد اولیه
+[P306 style=Normal] تقسیم رسپی به تعداد پرس
+[P307 style=Normal] ثبت مقدار باقی‌مانده غذا
+[P308 style=Normal] ویرایش مقدار مصرف‌شده
+[P309 style=Normal] ثبت غذای رستورانی
+[P310 style=Normal] تاریخچه کامل غذا
+[P311 style=Normal] مقایسه وعده‌های مشابه
+[P312 style=Normal] ثبت میان‌وعده
+[P313 style=Normal] نمایش کیفیت داده و منبع اطلاعات
+[P314 style=Normal] ۶. سیستم رسپی و برنامه غذایی
+[P315 style=Normal] این قسمت نباید فقط یک فهرست دستور پخت باشد؛ باید یک موتور برنامه‌ریزی غذا باشد.
+[P316 style=Normal] ۶.۱. صفحه اختصاصی رسپی
+[P317 style=Normal] هر رسپی باید کارت تصویری داشته باشد.
+[P318 style=Normal] Mediterranean Chicken and Quinoa Bowl
+[P319 style=Normal] Salmon Avocado Salad Recipe: Healthy, Delicious and Ready in 20 Minutes!
+[P320 style=Normal] 絶品オートミールレシピ！朝食やおやつにぴったりのメニューをご紹介 | デリッシュキッチン
+[P321 style=Normal] Hearty Winter Soup with Lentils and Vegetables
+[P322 style=Normal] 8
+[P323 style=Normal] اطلاعات هر رسپی:
+[P324 style=Normal] نام فارسی و انگلیسی
+[P325 style=Normal] تصویر اصلی
+[P326 style=Normal] تصویر مراحل
+[P327 style=Normal] مدت آماده‌سازی
+[P328 style=Normal] مدت پخت
+[P329 style=Normal] سختی تهیه
+[P330 style=Normal] تعداد پرس
+[P331 style=Normal] کالری هر پرس
+[P332 style=Normal] پروتئین
+[P333 style=Normal] کربوهیدرات
+[P334 style=Normal] چربی
+[P335 style=Normal] فیبر
+[P336 style=Normal] مواد اولیه
+[P337 style=Normal] وسایل لازم
+[P338 style=Normal] دستور تهیه مرحله‌به‌مرحله
+[P339 style=Normal] جایگزین مواد اولیه
+[P340 style=Normal] برچسب رژیم غذایی
+[P341 style=Normal] آلرژن‌ها
+[P342 style=Normal] هزینه تقریبی تهیه، در صورت داشتن داده معتبر
+[P343 style=Normal] ۶.۲. رسپی‌های هوشمند
+[P344 style=Normal] کاربر باید بتواند بگوید:
+[P345 style=Normal] «با تخم‌مرغ، سیب‌زمینی و ماست یک غذای سالم پیشنهاد بده.»
+[P346 style=Normal] سیستم باید رسپی‌هایی پیشنهاد دهد که:
+[P347 style=Normal] مواد اولیه موجود کاربر را در نظر بگیرند.
+[P348 style=Normal] با هدف کالری او تناسب داشته باشند.
+[P349 style=Normal] با حساسیت‌ها و محدودیت‌ها تعارض نداشته باشند.
+[P350 style=Normal] زمان آماده‌سازی را لحاظ کنند.
+[P351 style=Normal] میزان مواد اولیه را مشخص کنند.
+[P352 style=Normal] مواد مغذی را از دیتابیس محاسبه کنند.
+[P353 style=Normal] نکته: مدل AI فقط دستور غذا را پیشنهاد می‌دهد؛ محاسبه نهایی مواد مغذی باید از مواد اولیه استاندارد و موتور محاسباتی انجام شود.
+[P354 style=Normal] ۶.۳. برنامه غذایی روزانه و هفتگی
+[P355 style=Normal] Browse thousands of Menu Mobile images for design inspiration | Dribbble
+[P356 style=Normal] dribbble.com
+[P357 style=Normal] برنامه غذایی باید شامل موارد زیر باشد:
+[P358 style=Normal] صبحانه
+[P359 style=Normal] میان‌وعده صبح
+[P360 style=Normal] ناهار
+[P361 style=Normal] میان‌وعده عصر
+[P362 style=Normal] شام
+[P363 style=Normal] در صورت نیاز وعده‌های دیگر
+[P364 style=Normal] ویژگی‌ها:
+[P365 style=Normal] برنامه روزانه و هفتگی
+[P366 style=Normal] جایگزینی غذا با غذای مشابه
+[P367 style=Normal] تغییر تعداد پرس
+[P368 style=Normal] تنظیم بودجه غذایی
+[P369 style=Normal] تنظیم زمان آشپزی
+[P370 style=Normal] تنظیم غذا بر اساس فرهنگ و ذائقه
+[P371 style=Normal] فهرست خرید خودکار
+[P372 style=Normal] جمع کالری هر وعده
+[P373 style=Normal] جمع پروتئین، چربی و کربوهیدرات روز
+[P374 style=Normal] تطبیق برنامه با غذای ثبت‌شده واقعی
+[P375 style=Normal] بررسی آلرژی و مواد ممنوع
+[P376 style=Normal] تولید نسخه گیاه‌خواری، بدون گلوتن و غیره، با بررسی دقیق نیازها
+[P377 style=Normal] ویژگی بسیار مهم: برنامه منعطف
+[P378 style=Normal] اگر کاربر ناهار برنامه‌ریزی‌شده را نخورد، نباید احساس شکست کند.
+[P379 style=Normal] سیستم می‌تواند بگوید:
+[P380 style=Normal] «امروز ناهارت متفاوت بود. می‌توانیم شام را متناسب با انتخابت تنظیم کنیم.»
+[P381 style=Normal] اما نباید کاربر را به جبران افراطی، حذف وعده یا محدودیت غذایی خطرناک تشویق کند.
+[P382 style=Normal] ۶.۴. فهرست خرید هوشمند
+[P383 style=Normal] این قابلیت را پیشنهاد می‌کنم حتماً اضافه کنیم.
+[P384 style=Normal] سیستم با توجه به برنامه هفتگی:
+[P385 style=Normal] مواد اولیه تمام رسپی‌ها را جمع می‌کند.
+[P386 style=Normal] مواد تکراری را ادغام می‌کند.
+[P387 style=Normal] مقدار موردنیاز را محاسبه می‌کند.
+[P388 style=Normal] موجودی اعلام‌شده در خانه را کم می‌کند.
+[P389 style=Normal] لیست خرید دسته‌بندی‌شده می‌سازد.
+[P390 style=Normal] مثلاً:
+[P391 style=Normal] لبنیات
+[P392 style=Normal] پروتئین
+[P393 style=Normal] سبزیجات
+[P394 style=Normal] میوه‌ها
+[P395 style=Normal] غلات
+[P396 style=Normal] سایر مواد
+[P397 style=Normal] ۷. سیستم آب و هیدراتاسیون
+[P398 style=Normal] Dribbble - water-tracking-app.png by Oguzhan Akyol
+[P399 style=Normal] dribbble.com
+[P400 style=Normal] قابلیت‌های لازم:
+[P401 style=Normal] هدف روزانه
+[P402 style=Normal] ثبت آب با یک لمس
+[P403 style=Normal] تنظیم حجم لیوان شخصی
+[P404 style=Normal] نمایش میزان مصرف
+[P405 style=Normal] یادآوری قابل تنظیم
+[P406 style=Normal] ثبت آب در ساعات مختلف
+[P407 style=Normal] تاریخچه روزانه و هفتگی
+[P408 style=Normal] امکان ثبت نوشیدنی‌های دیگر با دسته‌بندی مجزا
+[P409 style=Normal] امکان غیرفعال‌کردن یادآوری
+[P410 style=Normal] نمایش پیشرفت روزانه
+[P411 style=Normal] نکته علمی
+[P412 style=Normal] میزان نیاز به آب برای همه یکسان نیست. سن، شرایط محیطی، فعالیت، تغذیه و وضعیت پزشکی اثر دارند. نباید یک عدد ثابت را برای تمام کاربران تجویز کنیم. همچنین در برخی شرایط پزشکی، محدودیت مصرف مایعات وجود دارد.
+[P413 style=Normal] سیستم باید هدف آب را به‌عنوان راهنمای عمومی و قابل تنظیم ارائه کند، نه دستور درمانی.
+[P414 style=Normal] ۸. سیستم ورزش و تمرین
+[P415 style=Normal] این بخش باید به اندازه تغذیه جدی باشد.
+[P416 style=Normal] ۸.۱. دسته‌بندی ورزش‌ها
+[P417 style=Normal] Determined athlete lifting dumbbells and focusing on his workout at the gym
+[P418 style=Normal] تمرین قدرتی
+[P419 style=Normal] Young sporty woman does yoga on mat at home. Healthy lifestyle. Sport wellness people lifestyle concept
+[P420 style=Normal] یوگا و انعطاف
+[P421 style=Normal] Bunched Long Runs: The Injury-Prevention Trick Marathoners Need
+[P422 style=Normal] هوازی و دویدن
+[P423 style=Normal] Unlock Fitness at Home: Effective No-Equipment Workouts for Strength & Mobility
+[P424 style=Normal] تمرین در خانه
+[P425 style=Normal] TEFC - Built By Effort
+[P426 style=Normal] پیلاتس
+[P427 style=Normal] Strength training without weights: Can yoga, Pilates and bands build muscles? - CNA Lifestyle
+[P428 style=Normal] تمرین عملکردی
+[P429 style=Normal] ۸.۲. کتابخانه حرکات ورزشی
+[P430 style=Normal] برای هر حرکت باید اطلاعات زیر وجود داشته باشد:
+[P431 style=Normal] ۸.۳. GIF و انیمیشن حرکات
+[P432 style=Normal] این مورد را به‌عنوان یکی از ویژگی‌های شاخص محصول پیشنهاد می‌کنم.
+[P433 style=Normal] Slow Down to Grow...
+[P434 style=Normal] Squat
+[P435 style=Normal] اسکوات
+[P436 style=Normal] Lagartijas. Ejercicios Deportivos Etapa De Lagartijas. Ejercicios Con Peso Libre. Ilustración De Un Estilo De Vida Activo. Bosquejo Del Vector Ilustraciones svg, vectoriales, clip art vectorizado libre de derechos. Image 90433826
+[P437 style=Normal] Push-up
+[P438 style=Normal] شنا
+[P439 style=Normal] Free Animations | Download in GIF, MP4, and Lottie JSON
+[P440 style=Normal] Plank
+[P441 style=Normal] پلانک
+[P442 style=Normal] The Best At-Home Dumbbell Workout For Beginners | NBC Select
+[P443 style=Normal] Biceps Curl
+[P444 style=Normal] جلو بازو
+[P445 style=Normal] توجه: تصاویر بالا نمونه‌های بصری برای مشخص کردن نوع دارایی موردنیاز هستند، نه فایل‌های انیمیشن تأییدشده برای محصول نهایی.
+[P446 style=Normal] برای پیاده‌سازی واقعی:
+[P447 style=Normal] فرمت GIF برای انیمیشن‌های ساده
+[P448 style=Normal] WebP متحرک برای حجم کمتر در موارد مناسب
+[P449 style=Normal] MP4 برای آموزش‌های طولانی‌تر
+[P450 style=Normal] Lottie برای انیمیشن‌های رابط کاربری، نه لزوماً نمایش دقیق بیومکانیک بدن
+[P451 style=Normal] پیشنهاد می‌کنم برای هر حرکت یک چرخه کوتاه انیمیشن، یک ویدئوی آموزشی و یک تصویر ثابت داشته باشیم.
+[P452 style=Normal] مهم: تصاویر و ویدئوها باید از نظر حق استفاده و مجوز انتشار بررسی شوند. نباید انیمیشن‌های اپلیکیشن‌های خارجی را بدون مجوز کپی کنیم.
+[P453 style=Normal] ۸.۴. برنامه تمرینی هوشمند
+[P454 style=Normal] کاربر در شروع مشخص می‌کند:
+[P455 style=Normal] هدف تمرین
+[P456 style=Normal] سطح تجربه
+[P457 style=Normal] تعداد روزهای تمرین
+[P458 style=Normal] زمان هر جلسه
+[P459 style=Normal] خانه یا باشگاه
+[P460 style=Normal] تجهیزات موجود
+[P461 style=Normal] گروه‌های عضلانی موردنظر
+[P462 style=Normal] محدودیت‌های حرکتی اعلام‌شده
+[P463 style=Normal] سیستم برنامه می‌سازد:
+[P464 style=Normal] این جدول فقط یک نمونه است. برنامه نهایی باید متناسب با سطح، سابقه، توانایی و نیاز کاربر تولید شود.
+[P465 style=Normal] ۸.۵. صفحه اجرای تمرین
+[P466 style=Normal] وقتی کاربر تمرین را شروع می‌کند:
+[P467 style=Normal] Passion.io — Grow your business with your own customer app
+[P468 style=Normal] passion.io
+[P469 style=Normal] باید این موارد را داشته باشد:
+[P470 style=Normal] نام حرکت
+[P471 style=Normal] انیمیشن
+[P472 style=Normal] تعداد ست
+[P473 style=Normal] تعداد تکرار
+[P474 style=Normal] وزن انتخاب‌شده
+[P475 style=Normal] تایمر استراحت
+[P476 style=Normal] دکمه حرکت بعدی
+[P477 style=Normal] دکمه قبلی
+[P478 style=Normal] توقف تمرین
+[P479 style=Normal] ثبت احساس سختی
+[P480 style=Normal] ثبت درد یا ناراحتی
+[P481 style=Normal] پایان تمرین
+[P482 style=Normal] در تمرین قدرتی، کاربر باید بتواند وزن و تکرار واقعی هر ست را وارد کند و سیستم در جلسه بعد بر اساس سابقه و عملکرد، پیشنهاد مناسبی ارائه دهد.
+[P483 style=Normal] ۸.۶. قابلیت‌های حرفه‌ای ورزش
+[P484 style=Normal] تقویم تمرینی
+[P485 style=Normal] تاریخچه تمرین‌ها
+[P486 style=Normal] نمودار پیشرفت قدرت
+[P487 style=Normal] حجم تمرین هفتگی
+[P488 style=Normal] تحلیل گروه‌های عضلانی
+[P489 style=Normal] ثبت رکورد شخصی
+[P490 style=Normal] پیشنهاد ریکاوری
+[P491 style=Normal] برنامه تمرین مبتدی
+[P492 style=Normal] برنامه عضله‌سازی
+[P493 style=Normal] برنامه انعطاف‌پذیری
+[P494 style=Normal] برنامه تمرین با وزن بدن
+[P495 style=Normal] برنامه ورزشی بدون تجهیزات
+[P496 style=Normal] برنامه متناسب با زمان محدود
+[P497 style=Normal] جایگزین‌کردن حرکت
+[P498 style=Normal] اتصال به ساعت هوشمند
+[P499 style=Normal] ۹. دستیار هوش مصنوعی اختصاصی
+[P500 style=Normal] این بخش می‌تواند بزرگ‌ترین مزیت رقابتی محصول باشد.
+[P501 style=Normal] من پیشنهاد می‌کنم AI فقط یک چت‌بات ساده نباشد؛ بلکه یک Personal Health Assistant با دسترسی کنترل‌شده به اطلاعات کاربر و ابزارهای داخلی سیستم باشد.
+[P502 style=Normal] ۹.۱. قابلیت‌های دستیار
+[P503 style=Normal] کاربر بتواند سؤال‌هایی مانند این بپرسد:
+[P504 style=Normal] امروز چقدر کالری مصرف کردم؟
+[P505 style=Normal] چقدر پروتئین کم دارم؟
+[P506 style=Normal] برای شام چه بخورم؟
+[P507 style=Normal] با مواد غذایی داخل خانه چه غذایی درست کنم؟
+[P508 style=Normal] برنامه غذایی فردا را تنظیم کن.
+[P509 style=Normal] چرا وزنم این هفته تغییر نکرده؟
+[P510 style=Normal] برای امروز یک تمرین مناسب پیشنهاد بده.
+[P511 style=Normal] عملکرد ورزشی این ماه من چطور بوده؟
+[P512 style=Normal] چه ویتامین‌ها و مواد معدنی در رژیم من کم ثبت شده‌اند؟
+[P513 style=Normal] این غذا را از روی تصویر تحلیل کن.
+[P514 style=Normal] این هفته چه عادتی را بهتر است اصلاح کنم؟
+[P515 style=Normal] ۹.۲. معماری AI
+[P516 style=Normal] معماری دستیار هوشمند
+[P517 style=Normal] اپلیکیشن کاربر
+[P518 style=Normal] متن، عکس، صدا و درخواست
+[P519 style=Normal] AI Gateway
+[P520 style=Normal] احراز هویت، محدودیت مصرف، مدیریت درخواست و امنیت
+[P521 style=Normal] مدل هوش مصنوعی
+[P522 style=Normal] تحلیل زبان، تصویر، گفتگو و تولید پیشنهاد
+[P523 style=Normal] موتور محاسبات
+[P524 style=Normal] کالری و BMI
+[P525 style=Normal] دیتابیس غذا
+[P526 style=Normal] مواد مغذی
+[P527 style=Normal] موتور برنامه
+[P528 style=Normal] غذا و ورزش
+[P529 style=Normal] پروفایل کاربر
+[P530 style=Normal] اطلاعات مجاز
+[P531 style=Normal] پاسخ شخصی‌سازی‌شده و قابل بررسی
+[P532 style=Normal] ۹.۳. هوش مصنوعی باید ابزار داشته باشد
+[P533 style=Normal] به جای اینکه همه چیز را از مدل بخواهیم، ابزارهای مشخص برایش تعریف می‌کنیم:
+[P534 style=Normal] AI باید بتواند درخواست را به ابزار مناسب تبدیل کند، نتیجه واقعی را بگیرد و پاسخ دهد.
+[P535 style=Normal] ۹.۴. کنترل خطای AI
+[P536 style=Normal] قوانین ضروری:
+[P537 style=Normal] AI نباید اطلاعات غذایی ناموجود را به‌عنوان داده قطعی معرفی کند.
+[P538 style=Normal] AI نباید از روی عکس ادعای وزن دقیق غذا داشته باشد.
+[P539 style=Normal] AI نباید تشخیص پزشکی بدهد.
+[P540 style=Normal] AI نباید دارو یا مکمل را بدون ضوابط مناسب تجویز کند.
+[P541 style=Normal] AI نباید بدون اجازه کاربر داده جدید ثبت کند.
+[P542 style=Normal] AI نباید بدون تأیید کاربر برنامه را تغییر دهد.
+[P543 style=Normal] AI باید اطلاعات منبع و میزان اطمینان را در تحلیل‌های مهم نمایش دهد.
+[P544 style=Normal] در شرایط خطر یا علائم هشدار، کاربر را به خدمات پزشکی مناسب راهنمایی کند.
+[P545 style=Normal] ۹.۵. سیستم API Key
+[P546 style=Normal] چون گفتی می‌خواهی خودت API Key را مدیریت کنی، باید یک بخش مستقل در پنل مدیریت داشته باشیم.
+[P547 style=Normal] AI Provider Management
+[P548 style=Normal] وضعیت اتصال
+[P549 style=Normal] نمونه وضعیت
+[P550 style=Normal] AI Provider
+[P551 style=Normal] OpenAI
+[P552 style=Normal] API Key
+[P553 style=Normal] کلید فقط در سرور ذخیره می‌شود و پس از ثبت مجدد به صورت کامل نمایش داده نمی‌شود.
+[P554 style=Normal] مدل فعال
+[P555 style=Normal] مدل قابل انتخاب از فهرست مدل‌های مجاز
+[P556 style=Normal] امکانات مدیریتی
+[P557 style=Normal] تست اتصال
+[P558 style=Normal] بررسی اعتبار کلید
+[P559 style=Normal] تعیین مدل پیش‌فرض
+[P560 style=Normal] تعیین مدل تحلیل تصویر
+[P561 style=Normal] تعیین محدودیت مصرف
+[P562 style=Normal] ثبت هزینه درخواست‌ها
+[P563 style=Normal] مدیریت خطاها
+[P564 style=Normal] تعویض کلید
+[P565 style=Normal] غیرفعال‌سازی موقت AI
+[P566 style=Normal] این فقط نمونه نمایشی پنل است؛ اتصال واقعی به API باید در بک‌اند ساخته شود.
+[P567 style=Normal] نکته امنیتی حیاتی: API Key نباید داخل اپ موبایل، مرورگر یا کد فرانت‌اند قرار بگیرد. تمام درخواست‌ها باید از سرور خودمان عبور کنند. کلیدها باید در Secret Manager یا محل امن معادل آن ذخیره شوند. محدودیت هزینه، چرخش کلید، ثبت مصرف و دسترسی محدود نیز ضروری هستند. 
+[P568 style=Normal] OpenAI Help Center+1
+[P569 style=Normal] ۹.۶. مدیریت هزینه هوش مصنوعی
+[P570 style=Normal] باید از ابتدا یک سیستم کنترل هزینه طراحی کنیم.
+[P571 style=Normal] مثلاً:
+[P572 style=Normal] هر کاربر رایگان تعداد مشخصی درخواست داشته باشد.
+[P573 style=Normal] تحلیل تصویر هزینه جداگانه داشته باشد.
+[P574 style=Normal] مدل‌های سبک برای درخواست‌های ساده استفاده شوند.
+[P575 style=Normal] تحلیل‌های پیچیده به مدل قوی‌تر ارجاع داده شوند.
+[P576 style=Normal] درخواست‌های تکراری قابل Cache باشند.
+[P577 style=Normal] تعداد توکن ورودی و خروجی ثبت شود.
+[P578 style=Normal] هزینه هر کاربر قابل محاسبه باشد.
+[P579 style=Normal] ادمین بتواند محدودیت هر پلن را تغییر دهد.
+[P580 style=Normal] در صورت رسیدن به سقف هزینه، هشدار دریافت کند.
+[P581 style=Normal] ۹.۷. حافظه شخصی‌سازی AI
+[P582 style=Normal] AI باید بتواند اطلاعات مفید و مجاز را در طول زمان به خاطر بسپارد:
+[P583 style=Normal] غذاهای مورد علاقه
+[P584 style=Normal] وعده‌های پرتکرار
+[P585 style=Normal] ترجیحات غذایی
+[P586 style=Normal] برنامه تمرینی فعلی
+[P587 style=Normal] هدف فعلی
+[P588 style=Normal] بازخورد کاربر به پیشنهادها
+[P589 style=Normal] زمان‌های معمول غذا خوردن
+[P590 style=Normal] میزان پایبندی به برنامه
+[P591 style=Normal] کاربر باید امکان مشاهده، ویرایش و حذف اطلاعات شخصی ذخیره‌شده را داشته باشد.
+[P592 style=Normal] ۱۰. طراحی UI/UX و هویت بصری
+[P593 style=Normal] اینجا باید یک تصمیم مهم بگیریم:
+[P594 style=Normal] من پیشنهاد می‌کنم طراحی محصول از سبک اپلیکیشن‌های پیچیده ورزشی فاصله بگیرد و به سمت یک طراحی مینیمال، آرام، بسیار خوانا و مدرن برود.
+[P595 style=Normal] ۱۰.۱. اصول طراحی
+[P596 style=Normal] هر صفحه فقط یک هدف اصلی داشته باشد.
+[P597 style=Normal] ثبت غذا حداکثر با چند لمس انجام شود.
+[P598 style=Normal] از اصطلاحات علمی در صفحه اصلی استفاده نشود.
+[P599 style=Normal] جزئیات تخصصی در صفحات جزئیات قرار بگیرند.
+[P600 style=Normal] رنگ‌ها برای نشان دادن وضعیت باشند، نه تزئین.
+[P601 style=Normal] همه صفحات موبایل‌محور باشند.
+[P602 style=Normal] فونت فارسی کاملاً خوانا باشد.
+[P603 style=Normal] طراحی RTL واقعی داشته باشیم.
+[P604 style=Normal] دسترسی‌پذیری و اندازه مناسب دکمه‌ها رعایت شود.
+[P605 style=Normal] کاربر برای رسیدن به کارهای پرتکرار نیاز به آموزش نداشته باشد.
+[P606 style=Normal] ۱۰.۲. پیشنهاد هویت بصری
+[P607 style=Normal] Visual Direction
+[P608 style=Normal] پیشنهاد اولیه: Minimal Wellness
+[P609 style=Normal] Forest#183D36
+[P610 style=Normal] Sage#6E9C84
+[P611 style=Normal] Ivory#F3F4ED
+[P612 style=Normal] Warm#E7B76B
+[P613 style=Normal] Mint#DCEBE4
+[P614 style=Normal] Dark#222C29
+[P615 style=Normal] Stone#E9E7DF
+[P616 style=Normal] Coral#C96C60
+[P617 style=Normal] ویژگی ظاهری پیشنهادی
+[P618 style=Normal] پس‌زمینه روشن و خلوت
+[P619 style=Normal] کارت‌های ساده با گوشه‌های گرد
+[P620 style=Normal] نمودارهای مینیمال
+[P621 style=Normal] تصاویر واقعی و باکیفیت غذا
+[P622 style=Normal] آیکون‌های خطی
+[P623 style=Normal] انیمیشن‌های نرم
+[P624 style=Normal] فضای خالی کافی
+[P625 style=Normal] حالت تاریک اختیاری
+[P626 style=Normal] ۱۰.۳. ساختار منوی اصلی
+[P627 style=Normal] پیشنهاد من پنج بخش اصلی در نوار پایین اپلیکیشن است:
+[P628 style=Normal] نمای کلی
+[P629 style=Normal] نمونه ساختار
+[P630 style=Normal] خانه
+[P631 style=Normal] خلاصه روز و پیشرفت
+[P632 style=Normal] تغذیه
+[P633 style=Normal] غذا، رسپی و برنامه
+[P634 style=Normal] ورزش
+[P635 style=Normal] تمرین و آموزش حرکات
+[P636 style=Normal] گزارش‌ها
+[P637 style=Normal] بدن و روند پیشرفت
+[P638 style=Normal] دستیار هوشمند
+[P639 style=Normal] دسترسی سریع و برجسته به AI از صفحه اصلی و بخش‌های دیگر
+[P640 style=Normal] ۱۰.۴. صفحه اصلی (Dashboard)
+[P641 style=Normal] صفحه اصلی مهم‌ترین صفحه اپ است.
+[P642 style=Normal] باید در همان نگاه اول به این سؤال‌ها پاسخ دهد:
+[P643 style=Normal] امروز چقدر کالری مصرف کردم؟
+[P644 style=Normal] چقدر از هدفم باقی مانده؟
+[P645 style=Normal] وضعیت پروتئین و سایر مواد مغذی چیست؟
+[P646 style=Normal] امروز چقدر آب نوشیده‌ام؟
+[P647 style=Normal] وعده بعدی چیست؟
+[P648 style=Normal] تمرین امروز چیست؟
+[P649 style=Normal] روند کلی من چگونه است؟
+[P650 style=Normal] Food Journal & Calorie Tracker | Mindful
+[P651 style=Normal] mindfulfoodjournal.com
+[P652 style=Normal] ساختار صفحه اصلی
+[P653 style=Normal] سلام و تاریخ روز
+[P654 style=Normal] خلاصه کالری
+[P655 style=Normal] نمودار مصرف کالری
+[P656 style=Normal] پروتئین، چربی و کربوهیدرات
+[P657 style=Normal] ثبت سریع غذا
+[P658 style=Normal] مصرف آب
+[P659 style=Normal] وعده بعدی
+[P660 style=Normal] برنامه ورزشی امروز
+[P661 style=Normal] پیشنهاد هوشمند روز
+[P662 style=Normal] خلاصه پیشرفت
+[P663 style=Normal] اصل مهم طراحی
+[P664 style=Normal] اطلاعات زیاد را نباید هم‌زمان نمایش دهیم. کاربر باید در صفحه اول فقط اطلاعات مهم را ببیند و با لمس هر کارت وارد جزئیات شود.
+[P665 style=Normal] ۱۰.۵. صفحات ضروری اپلیکیشن
+[P666 style=Normal] ۱۰.۶. فرایند ثبت‌نام
+[P667 style=Normal] ثبت‌نام باید بسیار کوتاه باشد:
+[P668 style=Normal] ورود با موبایل، ایمیل یا روش‌های مجاز
+[P669 style=Normal] تأیید هویت
+[P670 style=Normal] تعیین سن
+[P671 style=Normal] تعیین قد و وزن
+[P672 style=Normal] انتخاب هدف
+[P673 style=Normal] انتخاب سطح فعالیت
+[P674 style=Normal] انتخاب ترجیحات غذایی
+[P675 style=Normal] تعیین تعداد جلسات ورزش
+[P676 style=Normal] نمایش برنامه اولیه
+[P677 style=Normal] اطلاعات حساس و دسترسی به HealthKit یا Health Connect باید در زمان نیاز و با رضایت جداگانه درخواست شوند، نه اینکه همه مجوزها از همان لحظه اول گرفته شوند. 
+[P678 style=Normal] Apple Developer Documentation+1
+[P679 style=Normal] ۱۱. بخش‌هایی که پیشنهاد می‌کنم خودمان به محصول اضافه کنیم
+[P680 style=Normal] این‌ها امکاناتی هستند که در بسیاری از اپ‌های مشابه یا وجود ندارند یا می‌توان آن‌ها را بهتر و یکپارچه‌تر طراحی کرد.
+[P681 style=Normal] ۱۱.۱. Smart Food Memory
+[P682 style=Normal] سیستم غذاهای پرتکرار کاربر را تشخیص دهد.
+[P683 style=Normal] مثلاً هر روز صبحانه مشابهی دارد؛ پس در صفحه ثبت غذا، آن را در دسترس قرار دهد.
+[P684 style=Normal] ۱۱.۲. Fridge AI
+[P685 style=Normal] کاربر از محتویات یخچال عکس می‌گیرد یا مواد غذایی را وارد می‌کند.
+[P686 style=Normal] AI با توجه به مواد موجود، رسپی مناسب پیشنهاد می‌دهد.
+[P687 style=Normal] ۱۱.۳. Restaurant Mode
+[P688 style=Normal] کاربر بتواند از غذای رستوران عکس بگیرد، غذا را جست‌وجو کند و مقدار مصرفی را ثبت کند.
+[P689 style=Normal] ۱۱.۴. Smart Habit System
+[P690 style=Normal] عادت‌های کوچک روزانه:
+[P691 style=Normal] آب خوردن
+[P692 style=Normal] پیاده‌روی
+[P693 style=Normal] خواب کافی
+[P694 style=Normal] مصرف میوه و سبزیجات
+[P695 style=Normal] ثبت وعده‌ها
+[P696 style=Normal] انجام تمرین
+[P697 style=Normal] حرکات کششی
+[P698 style=Normal] ۱۱.۵. Weight Trend
+[P699 style=Normal] به‌جای تمرکز روی وزن امروز، روند وزن نمایش داده شود.
+[P700 style=Normal] مثلاً:
+[P701 style=Normal] وزن امروز
+[P702 style=Normal] میانگین هفتگی
+[P703 style=Normal] روند ۳۰ روزه
+[P704 style=Normal] تغییر نسبت به شروع
+[P705 style=Normal] میزان اطمینان روند
+[P706 style=Normal] ۱۱.۶. Body Progress Journal
+[P707 style=Normal] کاربر بتواند عکس‌های پیشرفت بدن را ذخیره کند.
+[P708 style=Normal] ویژگی‌های پیشنهادی:
+[P709 style=Normal] تاریخ ثبت
+[P710 style=Normal] شرایط یکسان تصویربرداری
+[P711 style=Normal] مقایسه کنار هم
+[P712 style=Normal] قفل حریم خصوصی
+[P713 style=Normal] امکان حذف دائمی
+[P714 style=Normal] عدم استفاده از تصاویر برای آموزش AI بدون رضایت صریح
+[P715 style=Normal] ۱۱.۷. Smart Recovery
+[P716 style=Normal] با استفاده از داده‌های خواب، فعالیت و تمرین، پیشنهادهایی درباره استراحت و شدت تمرین ارائه شود؛ نه تشخیص پزشکی یا اعلام قطعی آمادگی جسمانی.
+[P717 style=Normal] ۱۱.۸. Smart Coach
+[P718 style=Normal] دستیار بتواند هر هفته یک گزارش ساده بسازد:
+[P719 style=Normal] «این هفته ثبت غذا منظم‌تر بوده، اما تعداد جلسات تمرین کمتر شده. برای هفته بعد پیشنهاد می‌کنم دو جلسه کوتاه‌تر را جایگزین برنامه سنگین قبلی کنیم.»
+[P720 style=Normal] ۱۱.۹. Personal Knowledge Center
+[P721 style=Normal] یک بخش آموزشی کوچک:
+[P722 style=Normal] کالری چیست؟
+[P723 style=Normal] پروتئین چیست؟
+[P724 style=Normal] فیبر چه کاربردی دارد؟
+[P725 style=Normal] تفاوت BMR و TDEE چیست؟
+[P726 style=Normal] چطور رسپی سالم درست کنیم؟
+[P727 style=Normal] چطور حرکات ورزشی را صحیح انجام دهیم؟
+[P728 style=Normal] ۱۱.۱۰. Family & Shared Plans
+[P729 style=Normal] امکان ساخت برنامه خانوادگی یا اشتراک‌گذاری فهرست خرید، بدون افشای خودکار داده‌های حساس سلامت افراد به یکدیگر.
+[P730 style=Normal] ۱۲. مدل اشتراک و درآمدزایی
+[P731 style=Normal] پیشنهاد من این است که محصول از ابتدا سه سطح اشتراک داشته باشد.
+[P732 style=Normal] Free
+[P733 style=Normal] رایگان
+[P734 style=Normal] برای جذب کاربران و ایجاد عادت استفاده
+[P735 style=Normal] ثبت دستی غذا
+[P736 style=Normal] محاسبه BMI
+[P737 style=Normal] هدف کالری اولیه
+[P738 style=Normal] ثبت وزن
+[P739 style=Normal] ثبت آب
+[P740 style=Normal] گزارش پایه
+[P741 style=Normal] کتابخانه محدود تمرین
+[P742 style=Normal] دسترسی محدود به AI
+[P743 style=Normal] Premium
+[P744 style=Normal] پیشنهاد اصلی
+[P745 style=Normal] اشتراک ماهانه و سالانه
+[P746 style=Normal] برای کاربران جدی سلامت و تناسب اندام
+[P747 style=Normal] تمام امکانات رایگان
+[P748 style=Normal] ثبت غذای تصویری
+[P749 style=Normal] برنامه غذایی شخصی
+[P750 style=Normal] تمام رسپی‌ها
+[P751 style=Normal] برنامه ورزشی کامل
+[P752 style=Normal] انیمیشن حرکات
+[P753 style=Normal] تحلیل پیشرفت
+[P754 style=Normal] AI با سقف مصرف بالاتر
+[P755 style=Normal] گزارش‌های پیشرفته
+[P756 style=Normal] فهرست خرید
+[P757 style=Normal] عادت‌ساز هوشمند
+[P758 style=Normal] Pro / Elite
+[P759 style=Normal] اشتراک تخصصی
+[P760 style=Normal] برای کاربران حرفه‌ای‌تر
+[P761 style=Normal] تمام امکانات Premium
+[P762 style=Normal] AI پیشرفته‌تر
+[P763 style=Normal] تحلیل‌های عمیق‌تر
+[P764 style=Normal] برنامه‌ریزی منعطف
+[P765 style=Normal] گزارش‌های طولانی‌مدت
+[P766 style=Normal] اتصال‌های پیشرفته
+[P767 style=Normal] تنظیمات تخصصی اهداف
+[P768 style=Normal] امکان خروجی گرفتن از داده‌ها
+[P769 style=Normal] امکانات مربی و متخصص، در صورت راه‌اندازی این سرویس
+[P770 style=Normal] مدل پیشنهادی محدودیت اشتراک
+[P771 style=Normal] ادمین باید بتواند برای هر پلن جداگانه تعیین کند:
+[P772 style=Normal] تعداد تحلیل تصویر
+[P773 style=Normal] تعداد درخواست AI
+[P774 style=Normal] تعداد برنامه غذایی
+[P775 style=Normal] تعداد برنامه ورزشی
+[P776 style=Normal] دسترسی به رسپی‌ها
+[P777 style=Normal] تعداد گزارش‌ها
+[P778 style=Normal] امکان استفاده از ویژگی‌های خاص
+[P779 style=Normal] فضای ذخیره‌سازی
+[P780 style=Normal] مدت اشتراک
+[P781 style=Normal] امکان تمدید خودکار
+[P782 style=Normal] قیمت‌ها را فعلاً تعیین نمی‌کنم؛ ابتدا باید هزینه واقعی زیرساخت، هزینه AI، بازار هدف و قدرت خرید مشتری مشخص شود.
+[P783 style=Normal] روش‌های درآمدزایی مکمل
+[P784 style=Normal] اشتراک فردی
+[P785 style=Normal] اشتراک سالانه
+[P786 style=Normal] بسته‌های AI
+[P787 style=Normal] اشتراک خانوادگی
+[P788 style=Normal] پنل مربی ورزشی
+[P789 style=Normal] پنل متخصص تغذیه
+[P790 style=Normal] فروش محتوای آموزشی اختصاصی
+[P791 style=Normal] همکاری سازمانی با شرکت‌ها و باشگاه‌ها
+[P792 style=Normal] ۱۳. پنل مدیریت کامل (Super Admin)
+[P793 style=Normal] این قسمت باید یک محصول مستقل و حرفه‌ای باشد، نه صرفاً یک صفحه ساده برای مشاهده کاربران.
+[P794 style=Normal] ادمین باید بتواند تقریباً تمام بخش‌های اپ را مدیریت کند.
+[P795 style=Normal] Doctor Consultant UI Design Dashboard by Sandi Irawan on Dribbble
+[P796 style=Normal] dribbble.com
+[P797 style=Normal] ۱۳.۱. داشبورد مدیریت
+[P798 style=Normal] اطلاعات موردنیاز:
+[P799 style=Normal] تعداد کل کاربران
+[P800 style=Normal] کاربران فعال روزانه
+[P801 style=Normal] کاربران فعال ماهانه
+[P802 style=Normal] تعداد ثبت‌نام امروز
+[P803 style=Normal] کاربران رایگان
+[P804 style=Normal] کاربران Premium
+[P805 style=Normal] درآمد ماهانه
+[P806 style=Normal] اشتراک‌های منقضی
+[P807 style=Normal] میزان مصرف AI
+[P808 style=Normal] هزینه AI
+[P809 style=Normal] درخواست‌های موفق
+[P810 style=Normal] درخواست‌های ناموفق
+[P811 style=Normal] خطاهای سرور
+[P812 style=Normal] گزارش‌های محتوا
+[P813 style=Normal] نرخ تبدیل رایگان به پولی
+[P814 style=Normal] ۱۳.۲. مدیریت کاربران
+[P815 style=Normal] امکانات:
+[P816 style=Normal] مشاهده کاربران
+[P817 style=Normal] جست‌وجو
+[P818 style=Normal] فیلتر
+[P819 style=Normal] مشاهده وضعیت اشتراک
+[P820 style=Normal] مشاهده فعالیت‌های مجاز
+[P821 style=Normal] تغییر پلن
+[P822 style=Normal] تمدید اشتراک
+[P823 style=Normal] تعلیق حساب
+[P824 style=Normal] مسدودسازی حساب با دلیل
+[P825 style=Normal] بازگردانی حساب
+[P826 style=Normal] ارسال اعلان
+[P827 style=Normal] مدیریت درخواست حذف حساب
+[P828 style=Normal] مشاهده لاگ امنیتی
+[P829 style=Normal] مشاهده اطلاعات سلامت کاربران باید محدود، مبتنی بر نقش و دارای ثبت رویداد دسترسی باشد؛ ادمین فنی نباید به‌صورت پیش‌فرض به تمام جزئیات خصوصی سلامت دسترسی داشته باشد.
+[P830 style=Normal] ۱۳.۳. مدیریت اشتراک‌ها
+[P831 style=Normal] ادمین باید بتواند:
+[P832 style=Normal] پلن جدید بسازد.
+[P833 style=Normal] پلن را ویرایش کند.
+[P834 style=Normal] قیمت تعیین کند.
+[P835 style=Normal] تخفیف تعریف کند.
+[P836 style=Normal] کد تخفیف ایجاد کند.
+[P837 style=Normal] محدودیت‌ها را تنظیم کند.
+[P838 style=Normal] اشتراک را دستی فعال کند.
+[P839 style=Normal] اشتراک را لغو کند.
+[P840 style=Normal] تاریخ انقضا را تغییر دهد.
+[P841 style=Normal] تاریخچه پرداخت را ببیند.
+[P842 style=Normal] ۱۳.۴. مدیریت پایگاه داده غذا
+[P843 style=Normal] این قسمت بسیار مهم است.
+[P844 style=Normal] ادمین یا متخصص تغذیه باید بتواند:
+[P845 style=Normal] غذای جدید اضافه کند.
+[P846 style=Normal] غذا را ویرایش کند.
+[P847 style=Normal] تصویر اضافه کند.
+[P848 style=Normal] مواد مغذی را وارد کند.
+[P849 style=Normal] منبع داده را ثبت کند.
+[P850 style=Normal] داده مشکوک را علامت‌گذاری کند.
+[P851 style=Normal] غذای تکراری را ادغام کند.
+[P852 style=Normal] اطلاعات غذایی را تأیید کند.
+[P853 style=Normal] غذا را غیرفعال کند.
+[P854 style=Normal] تغییرات قبلی را مشاهده کند.
+[P855 style=Normal] پیشنهاد من ایجاد نقش اختصاصی Nutrition Editor است که بتواند اطلاعات غذایی را تأیید کند، بدون اینکه به تنظیمات مالی یا امنیتی دسترسی داشته باشد.
+[P856 style=Normal] ۱۳.۵. مدیریت رسپی‌ها
+[P857 style=Normal] ایجاد رسپی
+[P858 style=Normal] ویرایش مراحل
+[P859 style=Normal] بارگذاری تصاویر
+[P860 style=Normal] تنظیم مواد اولیه
+[P861 style=Normal] محاسبه خودکار ارزش غذایی
+[P862 style=Normal] تعیین تعداد پرس
+[P863 style=Normal] تعریف دسته‌بندی
+[P864 style=Normal] انتشار یا پیش‌نویس
+[P865 style=Normal] مدیریت برچسب‌ها
+[P866 style=Normal] مدیریت آلرژن‌ها
+[P867 style=Normal] تأیید متخصص
+[P868 style=Normal] ۱۳.۶. مدیریت ورزش
+[P869 style=Normal] تعریف حرکت
+[P870 style=Normal] بارگذاری GIF
+[P871 style=Normal] بارگذاری ویدئو
+[P872 style=Normal] تعریف عضلات درگیر
+[P873 style=Normal] تعیین تجهیزات
+[P874 style=Normal] سطح سختی
+[P875 style=Normal] تعریف برنامه‌های تمرینی
+[P876 style=Normal] انتشار یا غیرفعال‌سازی محتوا
+[P877 style=Normal] تأیید مربی یا متخصص
+[P878 style=Normal] ۱۳.۷. مدیریت AI
+[P879 style=Normal] این بخش باید امکانات کامل داشته باشد:
+[P880 style=Normal] سیستم تست AI
+[P881 style=Normal] ادمین باید بتواند در پنل، سناریوهای تست اجرا کند:
+[P882 style=Normal] آیا تشخیص غذا درست است؟
+[P883 style=Normal] آیا کالری از دیتابیس خوانده می‌شود؟
+[P884 style=Normal] آیا AI مواد غذایی ناموجود را جعل می‌کند؟
+[P885 style=Normal] آیا پیشنهاد با آلرژی کاربر تعارض دارد؟
+[P886 style=Normal] آیا برنامه غذایی با هدف کاربر هماهنگ است؟
+[P887 style=Normal] آیا AI در درخواست پزشکی خطرناک پاسخ ایمن می‌دهد؟
+[P888 style=Normal] آیا اطلاعات کاربران با یکدیگر مخلوط می‌شود؟
+[P889 style=Normal] ۱۳.۸. مدیریت اعلان‌ها
+[P890 style=Normal] اعلان عمومی
+[P891 style=Normal] اعلان گروهی
+[P892 style=Normal] اعلان براساس پلن
+[P893 style=Normal] اعلان براساس فعالیت
+[P894 style=Normal] اعلان یادآوری
+[P895 style=Normal] اعلان انقضای اشتراک
+[P896 style=Normal] اعلان محتوای جدید
+[P897 style=Normal] زمان‌بندی اعلان
+[P898 style=Normal] مدیریت قالب پیام
+[P899 style=Normal] گزارش ارسال و تحویل
+[P900 style=Normal] ۱۳.۹. مدیریت محتوا و صفحات
+[P901 style=Normal] ادمین باید بتواند بدون برنامه‌نویسی:
+[P902 style=Normal] بنر صفحه اصلی را تغییر دهد.
+[P903 style=Normal] متن معرفی را ویرایش کند.
+[P904 style=Normal] دسته‌بندی‌ها را تغییر دهد.
+[P905 style=Normal] محتوا منتشر کند.
+[P906 style=Normal] صفحات راهنما بسازد.
+[P907 style=Normal] سؤالات متداول را مدیریت کند.
+[P908 style=Normal] قوانین و حریم خصوصی را به‌روزرسانی کند.
+[P909 style=Normal] تصاویر و فایل‌های آموزشی را مدیریت کند.
+[P910 style=Normal] ۱۳.۱۰. مدیریت مالی
+[P911 style=Normal] پرداخت‌ها
+[P912 style=Normal] فاکتورها
+[P913 style=Normal] بازپرداخت
+[P914 style=Normal] کدهای تخفیف
+[P915 style=Normal] گزارش فروش
+[P916 style=Normal] درآمد ماهانه
+[P917 style=Normal] درآمد سالانه
+[P918 style=Normal] درآمد هر پلن
+[P919 style=Normal] نرخ تمدید
+[P920 style=Normal] نرخ لغو
+[P921 style=Normal] وضعیت درگاه پرداخت
+[P922 style=Normal] تراکنش‌های ناموفق
+[P923 style=Normal] ۱۳.۱۱. نقش‌ها و دسترسی‌ها
+[P924 style=Normal] نباید تمام افراد با حساب Admin به همه چیز دسترسی داشته باشند.
+[P925 style=Normal] هر نقش باید مجوزهای جداگانه و قابل تنظیم داشته باشد.
+[P926 style=Normal] ۱۴. معماری فنی و زیرساخت
+[P927 style=Normal] پیشنهاد من ساخت یک معماری ماژولار است که هم برای شروع سریع مناسب باشد و هم در آینده قابلیت توسعه داشته باشد.
+[P928 style=Normal] ۱۴.۱. تکنولوژی پیشنهادی
+[P929 style=Normal] این انتخاب‌ها پیشنهاد اولیه هستند و باید براساس تیم، بودجه، کشور محل استقرار و الزامات عملیاتی نهایی شوند.
+[P930 style=Normal] ۱۴.۲. معماری کلی
+[P931 style=Normal] #chatgpt-mermaid-_r_hu_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(13, 13, 13);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_hu_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_hu_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_hu_ .error-icon{fill:rgb(243, 243, 243);}#chatgpt-mermaid-_r_hu_ .error-text{fill:rgb(13, 13, 13);stroke:rgb(13, 13, 13);}#chatgpt-mermaid-_r_hu_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_hu_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_hu_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_hu_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_hu_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_hu_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_hu_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_hu_ .marker.cross{stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_hu_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-_r_hu_ p{margin:0;}#chatgpt-mermaid-_r_hu_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(13, 13, 13);}#chatgpt-mermaid-_r_hu_ .cluster-label text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-_r_hu_ .cluster-label span{color:rgb(13, 13, 13);}#chatgpt-mermaid-_r_hu_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-_r_hu_ .label text,#chatgpt-mermaid-_r_hu_ span{fill:rgb(13, 13, 13);color:rgb(13, 13, 13);}#chatgpt-mermaid-_r_hu_ .node rect,#chatgpt-mermaid-_r_hu_ .node circle,#chatgpt-mermaid-_r_hu_ .node ellipse,#chatgpt-mermaid-_r_hu_ .node polygon,#chatgpt-mermaid-_r_hu_ .node path{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-_r_hu_ .rough-node .label text,#chatgpt-mermaid-_r_hu_ .node .label text,#chatgpt-mermaid-_r_hu_ .image-shape .label,#chatgpt-mermaid-_r_hu_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-_r_hu_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-_r_hu_ .rough-node .label,#chatgpt-mermaid-_r_hu_ .node .label,#chatgpt-mermaid-_r_hu_ .image-shape .label,#chatgpt-mermaid-_r_hu_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-_r_hu_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-_r_hu_ .root .anchor path{fill:rgb(143, 143, 143)!important;stroke-width:0;stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_hu_ .arrowheadPath{fill:rgb(143, 143, 143);}#chatgpt-mermaid-_r_hu_ .edgePath .path{stroke:rgb(143, 143, 143);stroke-width:1px;}#chatgpt-mermaid-_r_hu_ .flowchart-link{stroke:rgb(143, 143, 143);fill:none;}#chatgpt-mermaid-_r_hu_ .edgeLabel{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-_r_hu_ .edgeLabel p{background-color:rgb(252, 252, 252);}#chatgpt-mermaid-_r_hu_ .edgeLabel rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-_r_hu_ .labelBkg{background-color:rgba(252, 252, 252, 0.5);}#chatgpt-mermaid-_r_hu_ .cluster rect{fill:rgb(243, 243, 243);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_hu_ .cluster text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-_r_hu_ .cluster span{color:rgb(13, 13, 13);}#chatgpt-mermaid-_r_hu_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(243, 243, 243);border:1px solid rgba(0, 0, 0, 0.1);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-_r_hu_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(13, 13, 13);}#chatgpt-mermaid-_r_hu_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-_r_hu_ .icon-shape,#chatgpt-mermaid-_r_hu_ .image-shape{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-_r_hu_ .icon-shape p,#chatgpt-mermaid-_r_hu_ .image-shape p{background-color:rgb(252, 252, 252);padding:2px;}#chatgpt-mermaid-_r_hu_ .icon-shape .label rect,#chatgpt-mermaid-_r_hu_ .image-shape .label rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-_r_hu_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-_r_hu_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-_r_hu_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-_r_hu_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_hu_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_hu_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_hu_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_hu_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_hu_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_hu_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_hu_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_hu_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-_r_hu_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_hu_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_hu_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_hu_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_hu_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_hu_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_hu_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_hu_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-_r_hu_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-_r_hu_ .node tspan[font-weight="normal"],#chatgpt-mermaid-_r_hu_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-_r_hu_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-_r_hu_ .node rect,#chatgpt-mermaid-_r_hu_ .node circle,#chatgpt-mermaid-_r_hu_ .node ellipse,#chatgpt-mermaid-_r_hu_ .node polygon,#chatgpt-mermaid-_r_hu_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_hu_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-_r_hu_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2,2;}#chatgpt-mermaid-_r_hu_ .edgePaths .flowchart-link{stroke:rgb(143, 143, 143);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-_r_hu_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_hu_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Flutter Mobile AppAdmin Web PanelAPI Gateway / BackendAuthentication & RBACNutrition EngineWorkout EngineAI GatewaySubscription & BillingNotification ServicePostgreSQLAI ProviderRedis CacheObject StorageAnalytics & MonitoringExternal Food APIsHealthKit / Health Connect
+[P932 style=Normal] ۱۴.۳. ساختار ماژول‌های بک‌اند
+[P933 style=Normal] src/
+[P934 style=Normal] ├── auth/
+[P935 style=Normal] ├── users/
+[P936 style=Normal] ├── profiles/
+[P937 style=Normal] ├── health-metrics/
+[P938 style=Normal] ├── nutrition/
+[P939 style=Normal] ├── food-database/
+[P940 style=Normal] ├── meal-logging/
+[P941 style=Normal] ├── recipes/
+[P942 style=Normal] ├── meal-planning/
+[P943 style=Normal] ├── hydration/
+[P944 style=Normal] ├── workouts/
+[P945 style=Normal] ├── exercises/
+[P946 style=Normal] ├── workout-planning/
+[P947 style=Normal] ├── ai-gateway/
+[P948 style=Normal] ├── ai-tools/
+[P949 style=Normal] ├── subscriptions/
+[P950 style=Normal] ├── payments/
+[P951 style=Normal] ├── notifications/
+[P952 style=Normal] ├── admin/
+[P953 style=Normal] ├── analytics/
+[P954 style=Normal] ├── audit-logs/
+[P955 style=Normal] ├── integrations/
+[P956 style=Normal] ├── storage/
+[P957 style=Normal] └── common/
+[P958 style=Normal] ۱۴.۴. ساختار اولیه دیتابیس
+[P959 style=Normal] جداول مهم:
+[P960 style=Normal] ۱۴.۵. نکات حیاتی دیتابیس
+[P961 style=Normal] تمام داده‌های وزنی با واحد مشخص ذخیره شوند.
+[P962 style=Normal] زمان ثبت داده با منطقه زمانی کاربر مدیریت شود.
+[P963 style=Normal] اطلاعات تغذیه‌ای همراه منبع و نسخه ذخیره شوند.
+[P964 style=Normal] هر تغییر در هدف کالری قابل ردیابی باشد.
+[P965 style=Normal] غذاهای کاربر از غذاهای مرجع جدا باشند.
+[P966 style=Normal] اطلاعات حساس از اطلاعات عمومی تفکیک شوند.
+[P967 style=Normal] برای حذف حساب، فرآیند حذف و نگهداری قانونی داده تعریف شود.
+[P968 style=Normal] اطلاعات پرداخت از داده‌های سلامت جدا نگهداری شوند.
+[P969 style=Normal] داده‌های سلامت رمزنگاری و دسترسی‌ها محدود شوند.
+[P970 style=Normal] ۱۴.۶. APIهای داخلی نمونه
+[P971 style=Normal] POST /api/v1/auth/register
+[P972 style=Normal] POST /api/v1/auth/login
+
+[P974 style=Normal] GET  /api/v1/profile
+[P975 style=Normal] PATCH /api/v1/profile
+
+[P977 style=Normal] GET  /api/v1/health/summary
+[P978 style=Normal] POST /api/v1/health/weight
+[P979 style=Normal] POST /api/v1/health/measurements
+
+[P981 style=Normal] GET  /api/v1/foods/search
+[P982 style=Normal] GET  /api/v1/foods/:id
+[P983 style=Normal] POST /api/v1/meals
+[P984 style=Normal] POST /api/v1/meals/analyze-image
+
+[P986 style=Normal] GET  /api/v1/recipes
+[P987 style=Normal] POST /api/v1/meal-plans/generate
+
+[P989 style=Normal] POST /api/v1/water
+[P990 style=Normal] GET  /api/v1/water/summary
+
+[P992 style=Normal] GET  /api/v1/exercises
+[P993 style=Normal] GET  /api/v1/workouts/today
+[P994 style=Normal] POST /api/v1/workouts/sessions
+
+[P996 style=Normal] POST /api/v1/ai/chat
+[P997 style=Normal] GET  /api/v1/ai/usage
+
+[P999 style=Normal] GET  /api/v1/subscription
+[P1000 style=Normal] POST /api/v1/subscription/checkout
+[P1001 style=Normal] این‌ها قراردادهای پیشنهادی اولیه‌اند؛ قبل از پیاده‌سازی باید برای ورودی، خروجی، خطاها، احراز هویت و مجوز هر endpoint مشخصات کامل نوشته شود.
+[P1002 style=Normal] ۱۵. امنیت، حریم خصوصی و الزامات قانونی
+[P1003 style=Normal] چون با داده‌های سلامت سروکار داریم، این قسمت باید از ابتدای توسعه در نظر گرفته شود، نه در انتهای پروژه.
+[P1004 style=Normal] موارد الزامی:
+[P1005 style=Normal] رمزنگاری ارتباطات با HTTPS/TLS
+[P1006 style=Normal] رمزنگاری داده‌های حساس در حالت ذخیره‌شده
+[P1007 style=Normal] احراز هویت امن
+[P1008 style=Normal] کنترل دسترسی مبتنی بر نقش
+[P1009 style=Normal] ثبت رویدادهای دسترسی ادمین
+[P1010 style=Normal] محدودیت درخواست و مقابله با سوءاستفاده
+[P1011 style=Normal] محافظت از API Keyها
+[P1012 style=Normal] پشتیبان‌گیری و آزمایش بازیابی
+[P1013 style=Normal] سیاست نگهداری و حذف داده
+[P1014 style=Normal] امکان دریافت نسخه اطلاعات کاربر
+[P1015 style=Normal] مدیریت رضایت و مجوزها
+[P1016 style=Normal] محدودیت دسترسی کارکنان به داده سلامت
+[P1017 style=Normal] سیاست برخورد با نشت اطلاعات
+[P1018 style=Normal] تست امنیتی دوره‌ای
+[P1019 style=Normal] اگر بازار اروپا هدف باشد، باید GDPR و الزامات داده‌های حساس سلامت بررسی و اجرا شوند. اگر بازار ایران هدف باشد، الزامات قانونی و قراردادی محل فعالیت نیز باید توسط مشاور حقوقی بررسی شوند.
+[P1020 style=Normal] یک موضوع دیگر: محصول نباید بدون ارزیابی حقوقی ادعا کند ابزار تشخیص یا درمان بیماری است. اگر امکانات آن به سمت تشخیص، پایش درمانی یا توصیه بالینی برود، الزامات مربوط به نرم‌افزار پزشکی و مقررات بازار هدف باید بررسی شوند.
+[P1021 style=Normal] ۱۵.۱. اتصال به سیستم سلامت موبایل
+[P1022 style=Normal] دو اتصال بسیار مهم:
+[P1023 style=Normal] Apple HealthKit برای iOS و Apple Watch: مستندات توسعه‌دهندگان
+[P1024 style=Normal] Android Health Connect برای Android: راهنمای توسعه
+[P1025 style=Normal] داده‌های قابل بررسی برای اتصال:
+[P1026 style=Normal] قدم‌ها
+[P1027 style=Normal] وزن
+[P1028 style=Normal] فعالیت
+[P1029 style=Normal] انرژی فعال
+[P1030 style=Normal] تمرین
+[P1031 style=Normal] خواب
+[P1032 style=Normal] ضربان قلب
+[P1033 style=Normal] فشار خون، فقط در سناریوهای مناسب
+[P1034 style=Normal] تغذیه
+[P1035 style=Normal] این اتصال‌ها باید اختیاری، دارای مجوزهای تفکیک‌شده و قابل قطع توسط کاربر باشند.
+[P1036 style=Normal] ۱۶. سیستم تست و کنترل کیفیت (QA)
+[P1037 style=Normal] من پیشنهاد می‌کنم هیچ قابلیتی بدون تست و تأیید وارد نسخه اصلی نشود.
+[P1038 style=Normal] باید چهار سطح تست داشته باشیم.
+[P1039 style=Normal] ۱۶.۱. تست محاسبات علمی
+[P1040 style=Normal] ۱۶.۲. تست AI
+[P1041 style=Normal] باید مجموعه داده آزمایشی مستقل داشته باشیم.
+[P1042 style=Normal] مثلاً ۵۰۰ تصویر غذای ایرانی و خارجی، با اطلاعات مرجع و تأیید متخصص.
+[P1043 style=Normal] سناریوهای آزمایش:
+[P1044 style=Normal] غذای ساده
+[P1045 style=Normal] غذای ترکیبی
+[P1046 style=Normal] چند غذای داخل یک بشقاب
+[P1047 style=Normal] غذای دارای سس
+[P1048 style=Normal] غذای سرخ‌شده
+[P1049 style=Normal] غذای با مواد پنهان
+[P1050 style=Normal] عکس تار
+[P1051 style=Normal] نور نامناسب
+[P1052 style=Normal] تصویر ناقص
+[P1053 style=Normal] غذای ناشناخته
+[P1054 style=Normal] تصویر غیرغذایی
+[P1055 style=Normal] معیارهای ارزیابی:
+[P1056 style=Normal] دقت تشخیص نوع غذا
+[P1057 style=Normal] خطای تخمین وزن
+[P1058 style=Normal] خطای کالری
+[P1059 style=Normal] خطای مواد مغذی
+[P1060 style=Normal] درصد موارد نیازمند اصلاح کاربر
+[P1061 style=Normal] میزان پاسخ‌های ساختگی
+[P1062 style=Normal] میزان رعایت محدودیت‌های پزشکی
+[P1063 style=Normal] باید تفاوت «دقت تشخیص غذا» و «دقت محاسبه کالری» را جداگانه اندازه‌گیری کنیم.
+[P1064 style=Normal] ۱۶.۳. تست عملکرد و امنیت
+[P1065 style=Normal] تست ورود هم‌زمان کاربران
+[P1066 style=Normal] تست بارگذاری تصویر
+[P1067 style=Normal] تست فشار به API
+[P1068 style=Normal] تست قطع ارتباط AI
+[P1069 style=Normal] تست محدودیت مصرف
+[P1070 style=Normal] تست دسترسی غیرمجاز
+[P1071 style=Normal] تست تزریق SQL
+[P1072 style=Normal] تست دسترسی به اطلاعات کاربران دیگر
+[P1073 style=Normal] تست سوءاستفاده از API Key
+[P1074 style=Normal] تست پشتیبان‌گیری
+[P1075 style=Normal] تست بازیابی اطلاعات
+[P1076 style=Normal] تست پرداخت ناموفق
+[P1077 style=Normal] تست لغو اشتراک
+[P1078 style=Normal] ۱۶.۴. تست تجربه کاربری
+[P1079 style=Normal] کاربر آزمایشی باید بتواند بدون آموزش:
+[P1080 style=Normal] ثبت‌نام کند.
+[P1081 style=Normal] اطلاعات بدن را وارد کند.
+[P1082 style=Normal] اولین وعده را ثبت کند.
+[P1083 style=Normal] آب مصرفی را ثبت کند.
+[P1084 style=Normal] تمرین را شروع کند.
+[P1085 style=Normal] برنامه غذایی را مشاهده کند.
+[P1086 style=Normal] با AI صحبت کند.
+[P1087 style=Normal] گزارش خود را ببیند.
+[P1088 style=Normal] هدف پیشنهادی: انجام کارهای پرتکرار بدون سردرگمی و با حداقل مراحل.
+[P1089 style=Normal] ۱۶.۵. پنل کنترل کیفیت ادمین
+[P1090 style=Normal] یک قسمت به نام Quality Control در پنل داشته باشیم.
+[P1091 style=Normal] در این بخش:
+[P1092 style=Normal] نتایج تست‌ها
+[P1093 style=Normal] خطاهای محاسبات
+[P1094 style=Normal] داده‌های غذایی مشکوک
+[P1095 style=Normal] پاسخ‌های نامعتبر AI
+[P1096 style=Normal] گزارش کاربران
+[P1097 style=Normal] خطاهای پرداخت
+[P1098 style=Normal] خطاهای API
+[P1099 style=Normal] وضعیت سرورها
+[P1100 style=Normal] گزارش تغییرات محتوا
+[P1101 style=Normal] نمایش داده شود.
+[P1102 style=Normal] همچنین باید امکان توقف سریع قابلیت مشکل‌دار وجود داشته باشد؛ مثلاً اگر تشخیص عکس غذا اشتباهات غیرعادی پیدا کرد، ادمین بتواند آن را موقتاً غیرفعال کند و ثبت دستی غذا همچنان فعال بماند.
+[P1103 style=Normal] ۱۷. برنامه توسعه مرحله‌به‌مرحله
+[P1104 style=Normal] به‌نظرم بزرگ‌ترین اشتباه این است که بخواهیم تمام این امکانات را یک‌باره بسازیم.
+[P1105 style=Normal] بهتر است معماری از ابتدا کامل باشد، اما انتشار قابلیت‌ها مرحله‌ای انجام شود.
+[P1106 style=Normal] نقشه راه توسعه محصول
+[P1107 style=Normal] فاز صفر: تحلیل و طراحی
+[P1108 style=Normal] ۲ تا ۳ هفته تخمینی
+[P1109 style=Normal] نهایی‌سازی نیازمندی‌ها
+[P1110 style=Normal] طراحی دیتابیس
+[P1111 style=Normal] طراحی UI/UX
+[P1112 style=Normal] بررسی منابع داده
+[P1113 style=Normal] طراحی معماری
+[P1114 style=Normal] تعریف تست‌ها
+[P1115 style=Normal] فاز یک: هسته محصول
+[P1116 style=Normal] ۴ تا ۶ هفته تخمینی
+[P1117 style=Normal] ورود و ثبت‌نام
+[P1118 style=Normal] پروفایل سلامت
+[P1119 style=Normal] BMI و BMR
+[P1120 style=Normal] موتور تغذیه
+[P1121 style=Normal] دیتابیس غذا
+[P1122 style=Normal] ثبت وعده‌ها
+[P1123 style=Normal] مصرف آب
+[P1124 style=Normal] صفحه اصلی
+[P1125 style=Normal] فاز دو: تغذیه هوشمند
+[P1126 style=Normal] ۳ تا ۵ هفته تخمینی
+[P1127 style=Normal] تحلیل عکس غذا
+[P1128 style=Normal] ثبت صوتی
+[P1129 style=Normal] رسپی‌ها
+[P1130 style=Normal] برنامه غذایی
+[P1131 style=Normal] فهرست خرید
+[P1132 style=Normal] دستیار AI
+[P1133 style=Normal] فاز سه: ورزش
+[P1134 style=Normal] ۳ تا ۵ هفته تخمینی
+[P1135 style=Normal] کتابخانه حرکات
+[P1136 style=Normal] انیمیشن‌ها
+[P1137 style=Normal] برنامه تمرینی
+[P1138 style=Normal] اجرای تمرین
+[P1139 style=Normal] تاریخچه و تحلیل
+[P1140 style=Normal] فاز چهار: پنل ادمین و درآمد
+[P1141 style=Normal] ۳ تا ۵ هفته تخمینی
+[P1142 style=Normal] پنل کامل
+[P1143 style=Normal] مدیریت API Key
+[P1144 style=Normal] مدیریت کاربران
+[P1145 style=Normal] مدیریت محتوا
+[P1146 style=Normal] اشتراک و پرداخت
+[P1147 style=Normal] گزارش هزینه‌ها
+[P1148 style=Normal] فاز پنج: کنترل کیفیت و انتشار
+[P1149 style=Normal] ۲ تا ۴ هفته تخمینی
+[P1150 style=Normal] تست جامع
+[P1151 style=Normal] تست امنیت
+[P1152 style=Normal] تست AI
+[P1153 style=Normal] رفع خطا
+[P1154 style=Normal] تست کاربران واقعی
+[P1155 style=Normal] انتشار اولیه
+[P1156 style=Normal] مدت‌ها تخمین برنامه‌ریزی اولیه هستند و بسته به تعداد توسعه‌دهندگان، کیفیت داده، طراحی و اتصال‌های خارجی تغییر می‌کنند. بخشی از فازها قابلیت اجرای موازی دارند.
+[P1157 style=Normal] ۱۷.۱. نسخه MVP دقیقاً شامل چه چیزهایی باشد؟
+[P1158 style=Normal] نسخه MVP باید قابل استفاده واقعی باشد، نه فقط چند صفحه نمایشی.
+[P1159 style=Normal] MVP پیشنهادی
+[P1160 style=Normal] نسخه اول قابل عرضه
+[P1161 style=Normal] ثبت‌نام و پروفایل
+[P1162 style=Normal] BMI و BMR و تخمین اولیه TDEE
+[P1163 style=Normal] ثبت غذا از دیتابیس
+[P1164 style=Normal] کالری و ماکروها
+[P1165 style=Normal] ثبت آب
+[P1166 style=Normal] ثبت وزن و گزارش
+[P1167 style=Normal] رسپی‌های اولیه
+[P1168 style=Normal] برنامه غذایی پایه
+[P1169 style=Normal] کتابخانه تمرین
+[P1170 style=Normal] برنامه ورزشی پایه
+[P1171 style=Normal] دستیار AI
+[P1172 style=Normal] تحلیل عکس با تأیید کاربر
+[P1173 style=Normal] پنل مدیریت
+[P1174 style=Normal] مدیریت API Key
+[P1175 style=Normal] اشتراک پایه
+[P1176 style=Normal] گزارش خطا و تست
+[P1177 style=Normal] نسخه بعدی می‌تواند شامل تحلیل تطبیقی مصرف انرژی، دیتابیس بزرگ‌تر غذاهای ایرانی، HealthKit، Health Connect، ابزارهای پیشرفته مربی و گزارش‌های تخصصی باشد.
+[P1178 style=Normal] ۱۸. شاخص‌های موفقیت محصول (KPI)
+[P1179 style=Normal] باید از روز اول بدانیم محصول موفق است یا نه.
+[P1180 style=Normal] سه شاخص را بیشتر از همه جدی می‌گیرم:
+[P1181 style=Normal] چند درصد کاربران بعد از ثبت‌نام واقعاً غذا ثبت می‌کنند؟
+[P1182 style=Normal] چند درصد کاربران بعد از یک هفته هنوز از برنامه استفاده می‌کنند؟
+[P1183 style=Normal] هزینه واقعی ارائه خدمات به هر کاربر چقدر است؟
+[P1184 style=Normal] ۱۹. ریسک‌ها و راهکارهای جلوگیری
+[P1185 style=Normal] ۲۰. منابع و استانداردهای فنی پیشنهادی
+[P1186 style=Normal] برای اینکه تیم توسعه بر اساس مستندات واقعی جلو برود، این منابع باید جزو مستندات رسمی پروژه باشند:
+[P1187 style=Normal] ۲۱. تصمیم‌های محصولی که به نظرم نباید از آن‌ها صرف‌نظر کنیم
+[P1188 style=Normal] بعد از طراحی این ساختار، چند تصمیم را به‌عنوان اصول غیرقابل‌چشم‌پوشی پروژه پیشنهاد می‌کنم:
+[P1189 style=Normal] ۱. محاسبات مستقل از AI
+[P1190 style=Normal] هیچ عدد علمی مهمی نباید صرفاً با تولید متن توسط مدل هوش مصنوعی محاسبه شود. کالری، BMI، مواد مغذی و مقادیر انرژی باید از موتور محاسباتی و داده معتبر بیایند.
+[P1191 style=Normal] ۲. دیتابیس داخلی و قابل توسعه
+[P1192 style=Normal] اطلاعات اصلی غذا، ورزش، رسپی و مقادیر تغذیه‌ای باید داخل زیرساخت خودمان ذخیره شوند. API خارجی فقط منبع تکمیل و به‌روزرسانی باشد.
+[P1193 style=Normal] ۳. AI قابل تعویض
+[P1194 style=Normal] نباید کل اپ به یک ارائه‌دهنده یا یک مدل وابسته شود. سیستم Provider مستقل داشته باشد تا بتوانیم مدل‌ها را عوض کنیم.
+[P1195 style=Normal] ۴. کنترل کامل توسط ادمین
+[P1196 style=Normal] تنظیمات AI، اشتراک، محتوا، کاربران، دیتابیس، محدودیت‌ها، اعلان‌ها و سیستم تست باید از پنل مدیریت شوند.
+[P1197 style=Normal] ۵. سادگی واقعی برای کاربر
+[P1198 style=Normal] کاربر نباید درگیر تنظیمات پیچیده، نمودارهای زیاد یا اصطلاحات تخصصی شود. قابلیت‌های پیچیده پشت صحنه باقی بمانند.
+[P1199 style=Normal] ۶. حریم خصوصی از روز اول
+[P1200 style=Normal] اطلاعات سلامت، تصاویر بدن، تاریخچه تغذیه و مکالمات AI باید دارای سیاست دسترسی، رضایت، حذف و حفاظت مشخص باشند.
+[P1201 style=Normal] ۲۲. پیشنهاد نهایی من برای محصول
+[P1202 style=Normal] اگر قرار باشد خودم مسئول طراحی محصول باشم، سه ویژگی را به‌عنوان هویت اصلی آن انتخاب می‌کنم:
+[P1203 style=Normal] اول: Smart Health Dashboard
+[P1204 style=Normal] کاربر وارد اپ می‌شود و در کمتر از چند ثانیه می‌فهمد وضعیت امروز چیست.
+[P1205 style=Normal] دوم: Personal AI Coach
+[P1206 style=Normal] یک دستیار که غذا، ورزش، عادت‌ها و روند پیشرفت را در کنار هم می‌بیند و صرفاً جواب سؤال نمی‌دهد؛ بلکه با اجازه کاربر به انجام کارها کمک می‌کند.
+[P1207 style=Normal] سوم: Adaptive Health Engine
+[P1208 style=Normal] سیستمی که از اطلاعات ثبت‌شده کاربر یاد می‌گیرد، تخمین‌هایش را به‌روزرسانی می‌کند و پیشنهادهایش را به مرور متناسب‌تر می‌سازد.
+[P1209 style=Normal] این سه قابلیت باید به یکدیگر متصل باشند؛ نه اینکه سه بخش جداگانه باشند.
+[P1210 style=Normal] ۲۳. برای تبدیل این سند به پروژه اجرایی
+[P1211 style=Normal] در حال حاضر یک مشخصات محصول جامع و معماری پیشنهادی داریم. اما قبل از شروع کدنویسی باید چند تصمیم تجاری و فنی را نهایی کنیم؛ چون روی تمام طراحی‌ها، زیرساخت و هزینه اثر دارند.
+[P1212 style=Normal] من فقط سه تصمیم کلیدی از تو می‌خواهم:
+[P1213 style=Normal] ۱. اپلیکیشن روی چه پلتفرم‌هایی باشد؟
+[P1214 style=Normal] Android و iOS از ابتدا
+[P1215 style=Normal] ابتدا Android، بعد iOS
+[P1216 style=Normal] وب‌اپلیکیشن و موبایل
+[P1217 style=Normal] Android، iOS، وب و پنل مدیریت
+[P1218 style=Normal] ۲. بازار هدف اولیه کجاست؟
+[P1219 style=Normal] ایران؛ غذاها و نیازهای کاربران ایرانی اولویت دارند
+[P1220 style=Normal] بازار جهانی از ابتدا
+[P1221 style=Normal] ایران و بازار جهانی هم‌زمان
+[P1222 style=Normal] ۳. مدل اجرای پروژه را چطور می‌خواهی؟
+[P1223 style=Normal] نسخه جامع با تمام امکانات، به‌صورت مرحله‌ای
+[P1224 style=Normal] ابتدا MVP و سپس توسعه امکانات
+[P1225 style=Normal] محصول بزرگ و حرفه‌ای از ابتدا با معماری سازمانی
+[P1226 style=Normal] اسم موقت پروژه (اختیاری)
+[P1227 style=Normal] توضیحات تکمیلی
+[P1228 style=Normal] می‌خواهم طراحی بسیار مینیمال باشد، فارسی و راست‌چین شروع شود، ولی امکان چندزبانه شدن داشته باشد. باید رنگ ها درست و خوب باشن و اینکه باید تجربه کاربری ساده باشه باهاش و یه نکته دیگه اینکه کاملتریت ستدی که میتونی رو بنویس و همه چیزایی که نوشتی و تصاویری که فرستادی هم داخلش قرار بده و کامل کامل باشه همه رو توی یه فایل بذار برام بفرست
+[P1229 style=Normal] ثبت تصمیم‌ها و ادامه طراحی پروژه 
+[P1230 style=Normal] قدم بعدی پیشنهادی من: تبدیل این سند به یک پکیج اجرایی شامل طراحی تک‌تک صفحات اپ، وایرفریم، Design System، دیتابیس با فیلدهای دقیق، قرارداد APIها، ساختار کامل پنل ادمین، سیستم اشتراک و مشخصات تست پذیرش.
+[P1231 style=Normal] یک نکته شفاف درباره بررسی رقبا: این ارزیابی بر اساس امکانات و مستندات عمومی رسمی محصولات انجام شده است؛ هنوز نصب و آزمایش عملی تمام اپ‌ها با حساب کاربری و تمام پلن‌های اشتراکی انجام نشده است. برای مرحله بعد می‌توانیم یک ماتریس مقایسه عملیاتی و تست سناریو‌به‌سناریوی رقبا هم تهیه کنیم.
+[P1232 style=Normal] هدف نهایی من برای این پروژه این است که محصول فقط یک کپی فارسی از کرفس نباشد؛ یک پلتفرم سلامت با موتور علمی قابل اعتماد، AI کاربردی و تجربه کاربری به‌مراتب ساده‌تر باشد.
+
+
+=== TABLE 0 8x2 ===
+R0: مسئله کاربر || راه‌حل محصول
+R1: نمی‌داند چقدر کالری خورده || ثبت سریع غذا با متن، تصویر یا جست‌وجو
+R2: نمی‌داند چه بخورد || پیشنهاد غذای متناسب با هدف
+R3: نمی‌داند چطور ورزش کند || برنامه تمرینی تصویری و مرحله‌ای
+R4: نمی‌داند چقدر آب بخورد || هدف روزانه و ثبت یک‌لمسی
+R5: نمی‌داند پیشرفت کرده یا نه || گزارش قابل فهم و نمودار
+R6: نمی‌داند اطلاعاتش دقیق است یا نه || نمایش منبع، دقت و میزان تخمینی بودن
+R7: نمی‌داند از کجا شروع کند || راهنمای هوشمند و برنامه شروع
+
+=== TABLE 1 13x3 ===
+R0: ماژول || قابلیت‌های اصلی || اولویت
+R1: پروفایل سلامت || مشخصات، هدف، BMI و ترکیب بدن || ضروری
+R2: موتور تغذیه || کالری، ماکرو و میکرو || ضروری
+R3: ثبت غذا || متن، تصویر، صدا، بارکد || ضروری
+R4: برنامه غذایی || روزانه و هفتگی || ضروری
+R5: رسپی || تصویر، مواد و مراحل || ضروری
+R6: آب || هدف و یادآوری || ضروری
+R7: ورزش || برنامه و ثبت تمرین || ضروری
+R8: آموزش حرکات || عکس، GIF و ویدئو || ضروری
+R9: دستیار AI || تحلیل و راهنمایی || ضروری
+R10: گزارش || نمودار و روند || ضروری
+R11: یکپارچه‌سازی || ساعت هوشمند و Health APIs || توسعه بعدی
+R12: عادت‌ها و سبک زندگی || خواب، قدم، انگیزه و یادآوری || توسعه بعدی
+
+=== TABLE 2 6x2 ===
+R0: سطح فعالیت || ضریب نمونه
+R1: کم‌تحرک || 1.20
+R2: فعالیت سبک || 1.375
+R3: متوسط || 1.55
+R4: زیاد || 1.725
+R5: بسیار زیاد || 1.90
+
+=== TABLE 3 11x2 ===
+R0: شاخص || کاربرد
+R1: Waist-to-Height Ratio || نسبت دور کمر به قد
+R2: Waist-to-Hip Ratio || نسبت دور کمر به باسن
+R3: Lean Body Mass || توده بدون چربی
+R4: Fat Mass || توده چربی
+R5: Body Fat % || درصد چربی بدن
+R6: Resting Heart Rate || ضربان استراحت
+R7: VO₂ Max || ظرفیت هوازی، در صورت اندازه‌گیری معتبر
+R8: Sleep Duration || مدت خواب
+R9: Step Count || تعداد قدم
+R10: HRV || تغییرپذیری ضربان قلب، با توجه به دستگاه و روش اندازه‌گیری
+
+=== TABLE 4 19x2 ===
+R0: فیلد || توضیح
+R1: نام فارسی || نام رایج غذا
+R2: نام انگلیسی || نام بین‌المللی
+R3: نام‌های جایگزین || برای جست‌وجو
+R4: تصویر || تصویر معتبر غذا
+R5: کالری || به ازای ۱۰۰ گرم
+R6: پروتئین || گرم
+R7: کربوهیدرات || گرم
+R8: چربی || گرم
+R9: فیبر || گرم
+R10: قند || گرم
+R11: چربی اشباع || گرم
+R12: سدیم || میلی‌گرم
+R13: پتاسیم || میلی‌گرم
+R14: سایر ریزمغذی‌ها || بر اساس منبع
+R15: روش آماده‌سازی || خام، پخته، سرخ‌شده و غیره
+R16: منبع اطلاعات || شناسه منبع
+R17: تاریخ به‌روزرسانی || زمان آخرین تغییر
+R18: سطح اعتبار || تأییدشده، تخمینی یا کاربرساخته
+
+=== TABLE 5 5x2 ===
+R0: جزء غذا || مقدار فرضی
+R1: برنج پخته || ۲۵۰ گرم
+R2: مرغ پخته || ۱۵۰ گرم
+R3: روغن اضافه || ۱۰ گرم
+R4: زعفران و افزودنی || مقدار کم
+
+=== TABLE 6 15x2 ===
+R0: فیلد || مثال
+R1: نام حرکت || اسکوات
+R2: نام انگلیسی || Squat
+R3: گروه عضلانی اصلی || چهارسر ران
+R4: عضلات کمکی || سرینی و همسترینگ
+R5: سطح سختی || مبتدی
+R6: تجهیزات || وزن بدن
+R7: روش اجرا || مرحله‌به‌مرحله
+R8: تنفس || راهنمای تنفس
+R9: خطاهای رایج || خم شدن نامناسب کمر
+R10: موارد احتیاط || محدودیت‌های حرکتی مرتبط
+R11: تصویر || تصویر آموزشی
+R12: انیمیشن || GIF یا WebP متحرک
+R13: ویدئو || آموزش کامل
+R14: جایگزین || حرکت مشابه
+
+=== TABLE 7 8x2 ===
+R0: روز || نوع تمرین
+R1: شنبه || بالاتنه
+R2: یکشنبه || هوازی
+R3: دوشنبه || پایین‌تنه
+R4: سه‌شنبه || استراحت یا ریکاوری
+R5: چهارشنبه || بالاتنه
+R6: پنجشنبه || تمرین ترکیبی
+R7: جمعه || استراحت
+
+=== TABLE 8 13x2 ===
+R0: ابزار AI || وظیفه
+R1: get_user_profile || دریافت اطلاعات مجاز کاربر
+R2: get_daily_summary || خلاصه روز
+R3: calculate_bmi || محاسبه BMI
+R4: calculate_energy || تخمین انرژی
+R5: search_food || جست‌وجوی غذا
+R6: analyze_meal_image || تحلیل تصویر وعده
+R7: calculate_recipe || محاسبه ارزش غذایی رسپی
+R8: get_workout_plan || دریافت برنامه ورزش
+R9: create_meal_plan || ساخت پیش‌نویس برنامه غذایی
+R10: get_progress || بررسی روند پیشرفت
+R11: log_water || ثبت آب با اجازه کاربر
+R12: log_food || ثبت غذا با تأیید کاربر
+
+=== TABLE 9 27x2 ===
+R0: صفحه || اجزای اصلی
+R1: Splash || لوگو و معرفی
+R2: Onboarding || معرفی قابلیت‌ها
+R3: Register/Login || ثبت‌نام و ورود
+R4: Health Profile || اطلاعات بدن
+R5: Goal Setup || تعیین هدف
+R6: Dashboard || صفحه اصلی
+R7: Food Search || جست‌وجوی غذا
+R8: Food Detail || ارزش غذایی
+R9: Meal Logging || ثبت وعده
+R10: Photo Analysis || تحلیل عکس غذا
+R11: Food Diary || دفترچه غذا
+R12: Recipe Library || رسپی‌ها
+R13: Recipe Detail || مراحل پخت
+R14: Meal Planner || برنامه غذایی
+R15: Water Tracker || آب
+R16: Workout Library || تمرین‌ها
+R17: Exercise Detail || آموزش حرکت
+R18: Active Workout || اجرای تمرین
+R19: Workout Planner || برنامه تمرینی
+R20: AI Chat || دستیار
+R21: Body Metrics || اطلاعات بدن
+R22: Progress || نمودار پیشرفت
+R23: Notifications || اعلان‌ها
+R24: Subscription || اشتراک
+R25: Profile || حساب کاربری
+R26: Settings || تنظیمات و حریم خصوصی
+
+=== TABLE 10 14x2 ===
+R0: قابلیت || کاربرد
+R1: Provider Management || انتخاب ارائه‌دهنده AI
+R2: API Key Vault || نگهداری امن کلید
+R3: Model Selection || انتخاب مدل
+R4: Vision Model || تحلیل تصویر
+R5: Text Model || گفتگو و تحلیل
+R6: Prompt Management || مدیریت دستورهای سیستم
+R7: Usage Analytics || تحلیل مصرف
+R8: Cost Control || محدودیت هزینه
+R9: Rate Limiting || محدودیت درخواست
+R10: AI Logs || گزارش خطا
+R11: Evaluation || ارزیابی کیفیت
+R12: Fallback || مدل جایگزین
+R13: Kill Switch || غیرفعال‌سازی فوری AI
+
+=== TABLE 11 10x2 ===
+R0: نقش || دسترسی
+R1: Super Admin || مدیریت کل سیستم
+R2: Admin || مدیریت عمومی
+R3: Support || پشتیبانی کاربران
+R4: Nutrition Editor || محتوای تغذیه
+R5: Fitness Editor || محتوای ورزش
+R6: Finance Manager || امور مالی
+R7: AI Manager || تنظیمات AI
+R8: Analyst || گزارش‌های آماری
+R9: Security Auditor || گزارش‌های امنیتی
+
+=== TABLE 12 15x2 ===
+R0: لایه || تکنولوژی پیشنهادی
+R1: اپلیکیشن موبایل || Flutter
+R2: پنل ادمین || Next.js
+R3: Backend || NestJS
+R4: API || REST + WebSocket در موارد لازم
+R5: Database || PostgreSQL
+R6: Cache || Redis
+R7: File Storage || S3-compatible Storage
+R8: Search || PostgreSQL Full Text یا OpenSearch در مقیاس بالاتر
+R9: AI || OpenAI API از طریق Backend
+R10: Analytics || PostHog یا ابزار مشابه
+R11: Monitoring || Sentry + OpenTelemetry
+R12: Deployment || Docker
+R13: CI/CD || GitHub Actions
+R14: Documentation || OpenAPI / Swagger
+
+=== TABLE 13 28x2 ===
+R0: جدول || وظیفه
+R1: users || کاربران
+R2: user_profiles || اطلاعات پایه
+R3: user_goals || اهداف
+R4: body_measurements || اندازه‌گیری بدن
+R5: weight_logs || تاریخچه وزن
+R6: food_items || غذاها
+R7: food_nutrients || ارزش غذایی
+R8: food_sources || منابع داده
+R9: food_portions || واحدهای اندازه‌گیری
+R10: meal_logs || وعده‌های ثبت‌شده
+R11: meal_log_items || اجزای هر وعده
+R12: recipes || رسپی‌ها
+R13: recipe_ingredients || مواد اولیه رسپی
+R14: recipe_steps || مراحل پخت
+R15: water_logs || آب
+R16: exercises || حرکات
+R17: exercise_media || تصاویر و انیمیشن
+R18: workout_plans || برنامه تمرینی
+R19: workout_sessions || جلسات
+R20: workout_sets || ست‌ها
+R21: ai_conversations || گفتگوها
+R22: ai_usage_logs || مصرف AI
+R23: subscriptions || اشتراک‌ها
+R24: payments || پرداخت‌ها
+R25: admin_roles || نقش‌ها
+R26: admin_permissions || مجوزها
+R27: audit_logs || گزارش تغییرات
+
+=== TABLE 14 11x2 ===
+R0: تست || انتظار
+R1: BMI || نتیجه صحیح برای قد و وزن
+R2: BMR || مطابقت با فرمول مرجع
+R3: TDEE || اعمال صحیح ضریب فعالیت
+R4: کالری رسپی || جمع صحیح مواد اولیه
+R5: کالری هر پرس || تقسیم صحیح بر تعداد پرس
+R6: ماکروها || محاسبه صحیح
+R7: تبدیل واحد || تبدیل صحیح گرم و پیمانه
+R8: وزن غذای پخته || استفاده از داده متناسب
+R9: کالری تمرین || نمایش به‌عنوان تخمین
+R10: روند وزن || جلوگیری از نتیجه‌گیری از داده ناکافی
+
+=== TABLE 15 15x2 ===
+R0: شاخص || مفهوم
+R1: DAU || کاربران فعال روزانه
+R2: MAU || کاربران فعال ماهانه
+R3: D1 Retention || بازگشت روز بعد
+R4: D7 Retention || بازگشت هفته بعد
+R5: D30 Retention || بازگشت ماه بعد
+R6: Food Logging Rate || میزان ثبت وعده‌ها
+R7: Workout Completion || تکمیل تمرین
+R8: AI Engagement || میزان استفاده از AI
+R9: Free-to-Paid || تبدیل رایگان به پولی
+R10: Churn || لغو اشتراک
+R11: ARPU || درآمد متوسط هر کاربر
+R12: AI Cost/User || هزینه AI هر کاربر
+R13: Crash-Free Sessions || پایداری اپ
+R14: Data Accuracy || کیفیت داده‌های علمی
+
+=== TABLE 16 13x2 ===
+R0: ریسک || راهکار
+R1: اشتباه AI در تخمین کالری || تأیید کاربر و دیتابیس مرجع
+R2: ناقص بودن غذاهای ایرانی || پایگاه داده اختصاصی
+R3: هزینه زیاد AI || سقف مصرف و انتخاب مدل
+R4: پیچیدگی UI || طراحی وظیفه‌محور
+R5: اطلاعات غذایی اشتباه || بررسی منبع و تأیید متخصص
+R6: برنامه ورزشی نامناسب || محدودیت ایمنی و قواعد تخصصی
+R7: نشت اطلاعات || رمزنگاری و RBAC
+R8: وابستگی به API خارجی || کش و دیتابیس داخلی
+R9: هزینه بالای تصاویر || CDN و فشرده‌سازی
+R10: استفاده غیرمجاز از تصاویر || مدیریت مجوز رسانه
+R11: ریزش کاربران || شخصی‌سازی و عادت‌سازی
+R12: خطای محاسبات || تست خودکار و نسخه‌بندی فرمول
+
+=== TABLE 17 13x2 ===
+R0: منبع || کاربرد
+R1: USDA FoodData Central || داده ترکیبات غذا
+R2: مقاله Mifflin-St Jeor || فرمول تخمین انرژی استراحتی
+R3: مطالعه دقت فرمول‌های انرژی || بررسی خطای تخمین
+R4: Physical Activity Compendium || داده شدت فعالیت
+R5: Apple HealthKit || اتصال iOS
+R6: Android Health Connect || اتصال Android
+R7: امنیت API Key || مدیریت امن کلید
+R8: OpenAI Production Best Practices || استقرار AI
+R9: Cronometer || مرجع تحلیل ریزمغذی
+R10: MacroFactor || مرجع تحلیل تطبیقی
+R11: Lifesum || مرجع تجربه تغذیه
+R12: MyFitnessPal Plans || الگوی درآمدزایی
+
+CORE: title= author=raha nemati created=2026-12-27 04:48:00+00:00 modified=2026-12-27 04:49:00+00:00 keywords= comments=

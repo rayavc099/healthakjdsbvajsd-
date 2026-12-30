@@ -1,0 +1,107 @@
+/*
+ * Design tokens — Minimal Wellness (source spec, section 10.2)
+ * ALL colors in the app must come from these tokens.
+ * Rule: no hard-coded hex colors in component code (enforced by review + grep).
+ */
+:root {
+  /* Brand palette (exact values from the source document) */
+  --forest: #183d36;
+  --sage: #6e9c84;
+  --ivory: #f3f4ed;
+  --warm: #e7b76b;
+  --mint: #dcebe4;
+  --dark: #222c29;
+  --stone: #e9e7df;
+  --coral: #c96c60;
+
+  /* Semantic additions (derived, documented in 02_DRIBBBLE_RESEARCH) */
+  --water: #5b8db8; /* soft blue — ONLY for water/hydration */
+  --surface: #ffffff;
+  --surface-soft: #fbfcf9;
+
+  /* Text */
+  --text: var(--dark);
+  --text-muted: #6b7672;
+  --text-on-forest: var(--ivory);
+
+  /* Borders / lines */
+  --line: var(--stone);
+
+  /* Radius scale */
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  /* Spacing scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Soft elevation */
+  --shadow-soft: 0 8px 24px rgba(24, 61, 54, 0.08);
+  --shadow-raised: 0 12px 32px rgba(24, 61, 54, 0.14);
+
+  /* Motion */
+  --motion-fast: 180ms ease;
+  --motion-normal: 260ms ease;
+
+  /* App shell */
+  --app-max-width: 480px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Vazirmatn", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  background: var(--stone);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sage);
+  outline-offset: 2px;
+}
+
+/* Mobile-first app shell: centered column on larger screens */
+.app-shell {
+  max-width: var(--app-max-width);
+  min-height: 100dvh;
+  margin-inline: auto;
+  background: var(--ivory);
+  position: relative;
+  box-shadow: var(--shadow-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

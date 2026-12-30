@@ -1,0 +1,401 @@
+/* The weekly Jalali meal plan — colors ONLY via tokens from globals.css. */
+
+.main {
+  padding-bottom: var(--sp-8);
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.headerLink {
+  font-size: 14px;
+  color: var(--sage);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ---------- summary ---------- */
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.summaryRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--sp-3);
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summaryLabel {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.summaryValue {
+  font-size: 18px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.9;
+}
+
+.inlineLink {
+  color: var(--sage);
+  font-weight: 700;
+}
+
+/* ---------- warning ---------- */
+
+.warningCard {
+  background: var(--warm);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.warningTitle {
+  margin: 0 0 var(--sp-2);
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.warningList {
+  margin: 0;
+  padding-right: var(--sp-5);
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--dark);
+}
+
+/* ---------- toolbar ---------- */
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* ---------- draft ---------- */
+
+.draftCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  background: var(--mint);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.draftTitle {
+  margin: 0;
+  font-size: 18px;
+}
+
+.draftNote {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--warm);
+}
+
+.draftList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.draftRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: 13px;
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px dashed var(--line);
+}
+
+.draftDate {
+  color: var(--text-muted);
+  min-width: 84px;
+}
+
+.draftSlot {
+  color: var(--sage);
+  min-width: 76px;
+}
+
+.draftTitleFa {
+  font-weight: 700;
+  flex: 1 1 140px;
+}
+
+.draftKcal {
+  color: var(--text-muted);
+}
+
+.draftActions {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+/* ---------- messages ---------- */
+
+.okMessage {
+  margin: 0;
+  background: var(--mint);
+  color: var(--forest);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.errorMessage {
+  margin: 0;
+  background: var(--coral);
+  color: var(--surface);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  font-size: 14px;
+}
+
+/* ---------- days ---------- */
+
+.days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.dayCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.dayHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.dayTitle {
+  margin: 0;
+  font-size: 18px;
+}
+
+.dayDate {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.dayTotals {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 14px;
+}
+
+.dayTotals strong {
+  font-size: 17px;
+}
+
+.underTarget {
+  font-size: 12px;
+  color: var(--sage);
+}
+
+.overTarget {
+  font-size: 12px;
+  color: var(--coral);
+  font-weight: 700;
+}
+
+.dayMacros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.unknownNote {
+  color: var(--coral);
+  font-weight: 700;
+}
+
+.emptyDay {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- entries ---------- */
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.entry {
+  background: var(--mint);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.entryHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.entrySlot {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sage);
+  min-width: 72px;
+}
+
+.entryTitle {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.entryMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.entryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.servingsField {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: 13px;
+}
+
+.servingsLabel {
+  color: var(--text-muted);
+}
+
+.servingsSelect {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  padding: 0 var(--sp-2);
+}
+
+.linkButton {
+  min-height: 38px;
+  padding: 0 var(--sp-3);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+/* ---------- swap ---------- */
+
+.swapPanel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.swapList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.swapOption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  text-align: right;
+  padding: var(--sp-1) 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.swapOption:hover {
+  color: var(--forest);
+  font-weight: 700;
+}
+
+.swapKcal {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.headerLinks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-1);
+}

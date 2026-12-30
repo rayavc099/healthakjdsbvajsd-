@@ -1,0 +1,217 @@
+.main {
+  padding: 0 var(--sp-5, 1.25rem) 110px;
+}
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4, 1rem);
+}
+
+.backLink {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest);
+  text-decoration: none;
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+.goalCard,
+.logCard,
+.reminderCard,
+.weekCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3, 0.75rem);
+}
+
+.goalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3, 0.75rem);
+}
+
+.progressTrack {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--water);
+  transition: width 0.3s ease;
+}
+
+.goalNumbers {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.disclaimer {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.7rem;
+  background: rgba(224, 122, 95, 0.1);
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--dark);
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+
+.editBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3, 0.75rem);
+  padding-top: var(--sp-2, 0.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.actions {
+  display: flex;
+  gap: var(--sp-2, 0.5rem);
+  flex-wrap: wrap;
+}
+
+.chipRow {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chipActive {
+  background: var(--water);
+  border-color: var(--water);
+  color: var(--surface);
+  font-weight: 700;
+}
+
+.quickRow {
+  display: flex;
+  gap: var(--sp-2, 0.5rem);
+  flex-wrap: wrap;
+}
+
+.entryList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2, 0.5rem);
+  font-size: 13px;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.entryTime {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--coral, #e07a5f);
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--coral, #e07a5f);
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.weekList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.weekItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2, 0.5rem);
+  font-size: 12px;
+}
+
+.weekDate {
+  width: 6.5rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.weekBar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.weekFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--water);
+}
+
+.weekValue {
+  width: 4rem;
+  text-align: left;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.weekOther {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}

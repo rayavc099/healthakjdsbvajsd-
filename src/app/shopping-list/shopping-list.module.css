@@ -1,0 +1,326 @@
+/* The smart shopping list — colors ONLY via tokens from globals.css. */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-8);
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.headerLink {
+  font-size: 14px;
+  color: var(--sage);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ---------- summary ---------- */
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.summaryRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--sp-3);
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summaryLabel {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.summaryValue {
+  font-size: 18px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.9;
+}
+
+/* ---------- pantry ---------- */
+
+.pantryCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.pantryToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  border: 0;
+  background: var(--mint);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  font: inherit;
+  font-weight: 700;
+  color: var(--forest);
+  cursor: pointer;
+  text-align: right;
+}
+
+.pantryCount {
+  color: var(--sage);
+}
+
+.pantryBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.pantryList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.pantryRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 14px;
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px dashed var(--line);
+}
+
+.pantryName {
+  flex: 1 1 auto;
+  font-weight: 700;
+}
+
+.pantryAmount {
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.pantryForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+
+.pantryField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  flex: 1 1 160px;
+}
+
+.pantryLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.select,
+.input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  padding: 0 var(--sp-3);
+}
+
+.select:focus,
+.input:focus {
+  outline: 3px solid var(--sage);
+  outline-offset: 1px;
+}
+
+.linkButton {
+  min-height: 38px;
+  padding: 0 var(--sp-3);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+/* ---------- categories ---------- */
+
+.categoryCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.categoryHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.categoryTitle {
+  margin: 0;
+  font-size: 17px;
+}
+
+.categoryMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px dashed var(--line);
+}
+
+.line:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.lineLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.lineLabel input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--forest);
+  flex-shrink: 0;
+}
+
+.lineName {
+  font-weight: 700;
+}
+
+.lineNameDone {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.lineAmounts {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.lineToBuy {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--forest);
+  white-space: nowrap;
+}
+
+.linePantry {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.pantryBadge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sage);
+  background: var(--mint);
+  border-radius: var(--r-pill);
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+/* ---------- messages ---------- */
+
+.okMessage {
+  margin: 0;
+  background: var(--mint);
+  color: var(--forest);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.errorMessage {
+  margin: 0;
+  background: var(--coral);
+  color: var(--surface);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  font-size: 14px;
+}
+
+/* ---------- empty ---------- */
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  align-items: flex-start;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-weight: 700;
+}
+
+.emptyBody {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.9;
+}
+
+.emptyLink {
+  color: var(--sage);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.footnote {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.9;
+}

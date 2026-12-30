@@ -1,0 +1,578 @@
+/* Nutrition tab styles (P1-T04) — all colors come from design tokens. */
+.main {
+  padding: var(--sp-4);
+  padding-bottom: 96px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.searchLabel {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--forest);
+  margin-bottom: var(--sp-2);
+}
+
+.searchInput {
+  width: 100%;
+  min-height: 52px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 0 var(--sp-4);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+.searchInput:focus {
+  border-color: var(--sage);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--mint);
+}
+
+.searchHint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: var(--sp-1);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.filterChip {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: var(--r-pill);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--motion-fast);
+}
+.filterChipActive {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--text-on-forest);
+}
+
+.resultCount {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.errorBox {
+  background: color-mix(in srgb, var(--coral) 12%, var(--surface));
+  border: 1px solid var(--coral);
+  color: var(--coral);
+  border-radius: var(--r-sm);
+  padding: var(--sp-3);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.resultList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.resultCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.resultHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resultName {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--forest);
+  text-decoration: none;
+}
+
+.resultNameEn {
+  font-size: 12px;
+  color: var(--text-muted);
+  direction: ltr;
+  text-align: right;
+}
+
+.resultMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.resultNumbers {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.kcal {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+.per100 {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.protein {
+  font-size: 13px;
+  color: var(--sage);
+  font-weight: 700;
+}
+
+.detailLink {
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sage);
+  text-decoration: none;
+  border-bottom: 1px solid var(--sage);
+}
+
+/* ------------------------------------------------------------- detail page */
+.detailMain {
+  padding: var(--sp-4);
+  padding-bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.backLink {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sage);
+  text-decoration: none;
+}
+
+.detailChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.verificationHint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0 0 var(--sp-3);
+}
+
+.sourceList {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.sourceRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: 14px;
+}
+.sourceRow dt {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.sourceRow dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 700;
+  text-align: left;
+  direction: ltr;
+}
+
+.muted {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.nutrientList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nutrientRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.nutrientRow:last-child {
+  border-bottom: none;
+}
+
+.nutrientName {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.nutrientValue {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.portionsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.portionRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.portionRow:last-child {
+  border-bottom: none;
+}
+
+.portionValue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 800;
+  color: var(--forest);
+}
+
+/* --------------------------------------------------------- unit picker */
+.pickerCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.pickerTitle {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0;
+}
+
+.pickerHint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.pickerRow {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-end;
+}
+
+.pickerField {
+  flex: 1;
+}
+
+.pickerLabel {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--forest);
+  margin-bottom: var(--sp-2);
+}
+
+.pickerSelect {
+  width: 100%;
+  min-height: 52px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 0 var(--sp-3);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.pickerSelect:focus {
+  border-color: var(--sage);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--mint);
+}
+
+.previewBox {
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+}
+
+.previewHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: var(--sp-3);
+}
+.previewHead strong {
+  font-size: 16px;
+  color: var(--forest);
+}
+
+.previewGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+}
+
+.previewItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.previewValue {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+.previewLabel {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pickerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.updatedNote {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  margin: 0;
+}
+
+/* ---------- P1-T05: meals ---------- */
+.todayCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.todayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mealList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mealItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--surface-muted, rgba(255, 255, 255, 0.04));
+}
+
+.mealHead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mealKcal {
+  flex: 1;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.mealFoods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.mealFood {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.mealFoodName {
+  flex: 1;
+}
+
+.mealFoodAmount {
+  color: var(--text-muted, rgba(255, 255, 255, 0.6));
+}
+
+.mealFoodKcal {
+  font-variant-numeric: tabular-nums;
+}
+
+.noticeBox {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.6rem;
+  background: rgba(52, 211, 153, 0.12);
+  font-size: 0.85rem;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted, rgba(255, 255, 255, 0.6));
+  font-size: 0.85rem;
+}
+
+.addCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.addDone {
+  margin: 0;
+  color: var(--accent-mint, #34d399);
+  font-size: 0.9rem;
+}
+
+.pickerTitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.mealTypeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pickerRow {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pickerField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1;
+  min-width: 8rem;
+}
+
+.pickerLabel {
+  font-size: 0.75rem;
+  color: var(--text-muted, rgba(255, 255, 255, 0.6));
+}
+
+.pickerSelect {
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font: inherit;
+}
+
+.pickerHint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted, rgba(255, 255, 255, 0.6));
+}
+
+.pickerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- Recipe library entry (P2-T02) ---------- */
+
+.recipeLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: inherit;
+  background: var(--mint);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+
+.recipeLinkTitle {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--forest);
+}
+
+.recipeLinkBody {
+  font-size: 0.85rem;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+
+.linkRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--sp-3);
+}

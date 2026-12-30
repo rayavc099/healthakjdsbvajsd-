@@ -1,0 +1,521 @@
+/* Recipe library and recipe card — colors ONLY via tokens from globals.css. */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding-bottom: var(--sp-8);
+}
+
+/* ---------- Filters ---------- */
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sp-3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.fieldLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.select,
+.input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  padding: 0 var(--sp-3);
+}
+
+.select:focus,
+.input:focus {
+  outline: 3px solid var(--sage);
+  outline-offset: 1px;
+}
+
+.ingredientFilter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  border: 0;
+  background: var(--mint);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  font: inherit;
+  font-weight: 700;
+  color: var(--forest);
+  cursor: pointer;
+  text-align: right;
+}
+
+.haveCount {
+  color: var(--sage);
+}
+
+.foodGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--sp-2);
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--sp-1);
+}
+
+.foodOption {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 14px;
+  cursor: pointer;
+  padding: var(--sp-1) 0;
+}
+
+.foodOption input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--forest);
+  flex-shrink: 0;
+}
+
+.missingRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.missingField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  max-width: 320px;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.clearButton {
+  align-self: flex-start;
+}
+
+/* ---------- Library grid ---------- */
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sp-4);
+}
+
+.cardLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  height: 100%;
+}
+
+.recipeCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  height: 100%;
+  padding: var(--sp-3);
+}
+
+.photoWrap {
+  position: relative;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background: var(--mint);
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photoPlaceholder {
+  width: 100%;
+  height: 100%;
+  background: var(--mint);
+}
+
+.difficultyBadge {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  background: var(--surface);
+  color: var(--forest);
+  border-radius: var(--r-pill);
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--shadow-soft);
+}
+
+.recipeTitle {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.recipeDescription {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.recipeMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.metaItem strong {
+  color: var(--text);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-top: auto;
+}
+
+/* ---------- Empty state ---------- */
+
+.empty {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-weight: 700;
+}
+
+.emptyBody {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ---------- Recipe card ---------- */
+
+.backLink {
+  font-size: 14px;
+  color: var(--sage);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.heroCard {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .heroCard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.heroPhotoWrap {
+  border-radius: var(--r-md);
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background: var(--mint);
+}
+
+.heroPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.heroBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.heroDescription {
+  margin: 0;
+  line-height: 1.9;
+  color: var(--text);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+}
+
+.fact {
+  background: var(--mint);
+  border-radius: var(--r-md);
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.fact dt {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0 0 2px;
+}
+
+.fact dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.warning {
+  margin: 0;
+  background: var(--warm);
+  color: var(--dark);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.danger {
+  margin: 0;
+  background: var(--coral);
+  color: var(--surface);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* ---------- Actions ---------- */
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-4);
+}
+
+.actionControls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--sp-3);
+}
+
+.actionField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.actionButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.actionButton {
+  flex: 1 1 200px;
+}
+
+.actionStatus {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.actionStatusOk {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--forest);
+  background: var(--mint);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 19px;
+}
+
+.ingredientList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.ingredientRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px dashed var(--line);
+  font-size: 15px;
+}
+
+.ingredientRow:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ingredientAmount {
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.substitutes {
+  margin-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-3);
+}
+
+.substitutesTitle {
+  margin: 0 0 var(--sp-2);
+  font-size: 15px;
+  color: var(--sage);
+}
+
+.substituteNotes {
+  margin: var(--sp-2) 0 0;
+  padding-right: var(--sp-4);
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.9;
+}
+
+/* ---------- Steps ---------- */
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  counter-reset: step;
+}
+
+.step {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  box-shadow: var(--shadow-soft);
+}
+
+.stepMarker {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  background: var(--forest);
+  color: var(--ivory);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 16px;
+}
+
+.stepText {
+  margin: 0;
+  line-height: 1.9;
+  font-size: 15px;
+}
+
+.stepDuration {
+  font-size: 13px;
+  color: var(--sage);
+  font-weight: 700;
+}
+
+/* ---------- Availability ---------- */
+
+.availabilitySummary {
+  margin: var(--sp-3) 0 0;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.okText {
+  color: var(--forest);
+}

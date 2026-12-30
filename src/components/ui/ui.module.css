@@ -1,0 +1,210 @@
+/* Design-system component styles. Colors ONLY via tokens from globals.css. */
+
+/* ---------- Button ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  border: 0;
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 48px;
+  padding: 0 var(--sp-5);
+  transition: transform var(--motion-fast), background var(--motion-fast), opacity var(--motion-fast);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button:active {
+  transform: scale(0.98);
+}
+.buttonPrimary {
+  background: var(--forest);
+  color: var(--ivory);
+}
+.buttonPrimary:hover {
+  background: var(--dark);
+}
+.buttonSecondary {
+  background: var(--mint);
+  color: var(--forest);
+}
+.buttonGhost {
+  background: transparent;
+  color: var(--forest);
+}
+.buttonWarm {
+  background: var(--warm);
+  color: var(--dark);
+}
+.buttonDanger {
+  background: var(--coral);
+  color: var(--surface);
+}
+.buttonLg {
+  min-height: 56px;
+  padding: 0 var(--sp-8);
+  font-size: 17px;
+  width: 100%;
+}
+.buttonMd {
+  font-size: 15px;
+}
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Card ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-soft);
+}
+.cardSoft {
+  background: var(--mint);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* ---------- Chip ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  border-radius: var(--r-pill);
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--stone);
+  color: var(--dark);
+}
+.chipMint {
+  background: var(--mint);
+  color: var(--forest);
+}
+.chipWarm {
+  background: var(--warm);
+  color: var(--dark);
+}
+.chipCoral {
+  background: var(--coral);
+  color: var(--surface);
+}
+.chipWater {
+  background: var(--water);
+  color: var(--surface);
+}
+
+/* ---------- Progress ring ---------- */
+.ringWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ringTrack {
+  stroke: var(--stone);
+}
+.ringBar {
+  transition: stroke-dashoffset var(--motion-normal);
+}
+.ringWarm { color: var(--warm); }
+.ringSage { color: var(--sage); }
+.ringForest { color: var(--forest); }
+.ringCoral { color: var(--coral); }
+.ringWater { color: var(--water); }
+.ringCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--sp-2);
+}
+
+/* ---------- Screen header ---------- */
+.header {
+  padding: var(--sp-5) var(--sp-5) var(--sp-3);
+}
+.headerTitle {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--forest);
+}
+.headerSub {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ---------- Bottom navigation (5 tabs, spec 10.3) ---------- */
+.bottomNav {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--app-max-width);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: var(--sp-2) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom));
+  z-index: 50;
+}
+.navItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--sp-2) 0;
+  border-radius: var(--r-md);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 52px;
+  justify-content: center;
+}
+.navItemActive {
+  color: var(--forest);
+}
+.navItemActive svg {
+  color: var(--sage);
+}
+
+/* ---------- Number input (Persian digits) ---------- */
+.fieldLabel {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--forest);
+  margin-bottom: var(--sp-2);
+}
+.numberInput {
+  width: 100%;
+  min-height: 52px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 0 var(--sp-4);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+.numberInput:focus {
+  border-color: var(--sage);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--mint);
+}
+.fieldHint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: var(--sp-1);
+}

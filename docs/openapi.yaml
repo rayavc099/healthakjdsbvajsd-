@@ -1,0 +1,2909 @@
+openapi: 3.1.0
+info:
+  title: AI Health & Fitness Platform API
+  version: 1.0.0
+  description: |
+    قرارداد رسمی API پلتفرم سلامت (بازار ایران، فارسی و راست‌چین).
+    اعداد علمی (BMI و BMR و TDEE و کالری) فقط از موتور سلامت می‌آیند؛
+    هوش مصنوعی فقط از طریق ابزارها از همین داده‌ها استفاده می‌کند و عدد تولید نمی‌کند.
+    همه مسیرها زیر ‎/api/v1‎ هستند. زمان‌ها UTC و تاریخ‌های روزانه شمسی‌نما به‌صورت YYYY-MM-DD دریافت می‌شوند.
+  contact:
+    name: Health Platform Team
+tags:
+  - name: Auth
+    description: احراز هویت و نشست
+  - name: Profile
+    description: پروفایل سلامت و هدف
+  - name: Health
+    description: شاخص‌ها، وزن و اندازه‌گیری
+  - name: Foods
+    description: پایگاه داده غذا و ثبت وعده
+  - name: Recipes
+    description: رسپی و برنامه غذایی
+  - name: Water
+    description: آب و هیدراتاسیون
+  - name: Workouts
+    description: ورزش و تمرین
+  - name: AI
+    description: دستیار هوشمند و مصرف
+  - name: Subscription
+    description: اشتراک و پرداخت
+  - name: Notifications
+    description: اعلان‌های کاربر
+  - name: Privacy
+    description: تنظیمات، رضایت‌ها و حق کاربر بر داده (سند ۱۵)
+  - name: Admin
+    description: پنل مدیریت سوپر ادمین
+servers:
+  - url: /
+    description: مسیر نسبی (همان دامنه اپ)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    DateParam:
+      name: date
+      in: query
+      description: تاریخ روز به قالب YYYY-MM-DD
+      schema: { type: string, pattern: '^\\d{4}-\\d{2}-\\d{2}$' }
+    LimitParam:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    OffsetParam:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+  responses:
+    Unauthorized:
+      description: نشست نامعتبر یا منقضی
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: دسترسی مجاز نیست (نقش یا پلن)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: یافت نشد
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    ValidationError:
+      description: ورودی نامعتبر
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    TooManyRequests:
+      description: سقف مصرف یا محدودیت نرخ رد شده است
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Error:
+      type: object
+      required: [code, messageFa]
+      properties:
+        code: { type: string, example: VALIDATION_ERROR }
+        messageFa: { type: string, example: وزن باید بیشتر از صفر باشد }
+        details: { type: object }
+        requestId: { type: string }
+    AuthSession:
+      type: object
+      properties:
+        accessToken: { type: string }
+        expiresAt: { type: string, format: date-time }
+        onboardingRequired: { type: boolean }
+        user: { $ref: '#/components/schemas/UserPublic' }
+    UserPublic:
+      type: object
+      properties:
+        id: { type: string }
+        phone: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        displayName: { type: string, nullable: true }
+        timezone: { type: string, example: Asia/Tehran }
+        locale: { type: string, example: fa }
+    ProfileInput:
+      type: object
+      required: [sexForFormula, birthDate, heightCm, activityLevel]
+      properties:
+        sexForFormula: { type: string, enum: [male, female] }
+        birthDate: { type: string, pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: تاریخ تولد ورودی کاربر }
+        heightCm: { type: number, minimum: 80, maximum: 230 }
+        currentWeightKg: { type: number, minimum: 20, maximum: 400 }
+        waistCm: { type: number, nullable: true }
+        hipCm: { type: number, nullable: true }
+        neckCm: { type: number, nullable: true }
+        bodyFatPercent: { type: number, nullable: true, minimum: 3, maximum: 60 }
+        activityLevel: { type: string, enum: [sedentary, light, moderate, active, very_active] }
+        dietaryRestrictions: { type: array, items: { type: string } }
+        allergies: { type: array, items: { type: string } }
+        foodPreferences: { type: array, items: { type: string } }
+        fluidRestrictionMl: { type: integer, nullable: true, description: محدودیت اعلامی مایعات؛ هدف آب در این صورت دستی است }
+    GoalInput:
+      type: object
+      required: [goalType, activityLevel]
+      properties:
+        goalType: { type: string, enum: [lose, maintain, gain, muscle] }
+        targetWeightKg: { type: number, nullable: true }
+        activityLevel: { type: string, enum: [sedentary, light, moderate, active, very_active] }
+        sessionsPerWeek: { type: integer, nullable: true, minimum: 0, maximum: 7 }
+    UserSettings:
+      type: object
+      description: >
+        واحدهای نمایش کاربر. فقط واحد نمایش بدن است؛ تبدیل واحد غذا هرگز
+        سراسری نیست و برای هر غذا از جدول واحدهای همان غذا خوانده می‌شود.
+      properties:
+        weightUnit: { type: string, enum: [kg, lb] }
+        volumeUnit: { type: string, enum: [ml, l] }
+    ConsentState:
+      type: object
+      description: >
+        وضعیت یک رضایت: کلید، وضعیت، نسخه سیاست و زمان‌های اعطا/لغو.
+        رضایت‌های اختیاری به‌صورت پیش‌فرض فعال نیستند (سند ۱۱ و ۱۵).
+      properties:
+        key: { type: string, enum: [health_data, ai_personalization, ai_training, analytics, marketing] }
+        titleFa: { type: string }
+        descriptionFa: { type: string }
+        required: { type: boolean }
+        granted: { type: boolean }
+        grantedAt: { type: string, format: date-time, nullable: true }
+        revokedAt: { type: string, format: date-time, nullable: true }
+        policyVersion: { type: string }
+    ProfileUpdateResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        profile: { type: object, additionalProperties: true }
+        goal: { type: object, additionalProperties: true }
+        summary: { $ref: '#/components/schemas/HealthSummary' }
+    AiUsageSummary:
+      type: object
+      description: >
+        مصرف هوش مصنوعی کاربر. سقف روزانه از `limits_json` پلن اشتراک خوانده
+        می‌شود؛ `null` یعنی سقف نامشخص یا نامحدود.
+      properties:
+        requestsToday: { type: integer }
+        requestsLast30Days: { type: integer }
+        tokensInLast30Days: { type: integer }
+        tokensOutLast30Days: { type: integer }
+        costMicroUsdLast30Days: { type: integer }
+        dailyLimit: { type: integer, nullable: true }
+        remainingToday: { type: integer, nullable: true }
+        byFeature:
+          type: array
+          items:
+            type: object
+            properties:
+              feature: { type: string }
+              requests: { type: integer }
+    HealthSummary:
+      type: object
+      description: خروجی موتور سلامت برای یک روز؛ همه اعداد تخمینی و نسخه‌دار
+      properties:
+        date: { type: string }
+        bmi: { type: number, nullable: true }
+        bmiCategory: { type: string, nullable: true, enum: [underweight, normal, overweight, obese, null] }
+        bmr: { type: number, nullable: true }
+        estimatedTdee: { type: number, nullable: true }
+        goalKcal: { type: number, nullable: true }
+        consumedKcal: { type: number }
+        remainingKcal: { type: number }
+        proteinG: { type: number }
+        proteinTargetG: { type: number, nullable: true }
+        carbsG: { type: number }
+        fatG: { type: number }
+        fiberG: { type: number }
+        waterMl: { type: integer }
+        waterGoalMl: { type: integer, nullable: true }
+        weightTrend7dKg: { type: number, nullable: true }
+        trendConfidence: { type: string, enum: [low, medium, high] }
+        formulaVersion: { type: string, example: v1 }
+    WeightLogRequest:
+      type: object
+      required: [weightKg]
+      properties:
+        weightKg: { type: number, minimum: 20, maximum: 400 }
+        measuredAt: { type: string, format: date-time }
+    WeightLogResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        entry:
+          type: object
+          properties:
+            id: { type: string }
+            weightKg: { type: number }
+            measuredAt: { type: string, format: date-time }
+            source: { type: string }
+    WeightPoint:
+      type: object
+      properties:
+        date: { type: string }
+        weightKg: { type: number }
+        movingAverageKg: { type: number, nullable: true, description: میانگین متحرک ۷ روزه }
+    WeightTrend:
+      type: object
+      description: >
+        روند وزن. اگر داده کم باشد `direction` برابر unknown و `messageFa` پیام عدم
+        قطعیت است؛ نتیجه‌گیری از کمتر از دو هفته ممنوع است (سند ۴.۲).
+      properties:
+        direction: { type: string, enum: [up, down, flat, unknown] }
+        changePerWeekKg: { type: number, nullable: true }
+        latestAverageKg: { type: number, nullable: true }
+        confidence: { type: string, enum: [low, medium, high] }
+        entryCount: { type: integer }
+        dayCount: { type: integer }
+        messageFa: { type: string }
+    WeightCurrent:
+      type: object
+      description: BMI همیشه کنار روند و دور کمر می‌آید و هرگز به‌تنهایی نمایش داده نمی‌شود.
+      properties:
+        weightKg: { type: number, nullable: true }
+        bmi: { type: number, nullable: true }
+        bmiCategory: { type: string, nullable: true, enum: [underweight, normal, overweight, obese, null] }
+        bmiNote: { type: string }
+        bmiAdultApplicable: { type: boolean }
+        waistCm: { type: number, nullable: true }
+        waistToHeightRatio: { type: number, nullable: true }
+        goalWeightKg: { type: number, nullable: true }
+    WeightReportResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        entries: { type: array, items: { $ref: '#/components/schemas/WeightLogResponse' } }
+        points: { type: array, items: { $ref: '#/components/schemas/WeightPoint' } }
+        trend: { $ref: '#/components/schemas/WeightTrend' }
+        current: { $ref: '#/components/schemas/WeightCurrent' }
+        measurements: { type: object, nullable: true }
+        guidanceFa: { type: array, items: { type: string } }
+    BodyMeasurementRequest:
+      type: object
+      properties:
+        measuredAt: { type: string, format: date-time }
+        waistCm: { type: number, minimum: 1, maximum: 300 }
+        hipCm: { type: number, minimum: 1, maximum: 300 }
+        neckCm: { type: number, minimum: 1, maximum: 300 }
+        chestCm: { type: number, minimum: 1, maximum: 300 }
+        armCm: { type: number, minimum: 1, maximum: 300 }
+        thighCm: { type: number, minimum: 1, maximum: 300 }
+        calfCm: { type: number, minimum: 1, maximum: 300 }
+        bodyFatPercent: { type: number, minimum: 1, maximum: 70 }
+        notes: { type: string, nullable: true }
+    BodyMeasurementResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        measurement:
+          type: object
+          properties:
+            id: { type: string }
+            measuredAt: { type: string, format: date-time }
+            waistCm: { type: number, nullable: true }
+            hipCm: { type: number, nullable: true }
+            neckCm: { type: number, nullable: true }
+            bodyFatPercent: { type: number, nullable: true }
+    DashboardMacros:
+      type: object
+      properties:
+        proteinG: { type: number }
+        carbsG: { type: number }
+        fatG: { type: number }
+        fiberG: { type: number }
+    DashboardWaterEntry:
+      type: object
+      properties:
+        id: { type: string }
+        amountMl: { type: integer }
+        beverageType: { type: string }
+        loggedAt: { type: string, format: date-time }
+    DashboardWater:
+      type: object
+      properties:
+        goalMl: { type: integer }
+        consumedMl: { type: integer }
+        remainingMl: { type: integer }
+        progress: { type: number, description: نسبت ۰ تا ۱ برای حلقه آب }
+        entries: { type: array, items: { $ref: '#/components/schemas/DashboardWaterEntry' } }
+        glassMl: { type: integer, description: اندازه لیوان پیش‌فرض برای ثبت یک‌لمسی }
+    Dashboard:
+      type: object
+      description: >
+        داده زنده صفحه خانه. هدف کالری و ماکرو از snapshot نسخه‌دار هدف کاربر
+        (موتور سلامت) می‌آید و مصرف از وعده‌های ثبت‌شده همان روز در منطقه زمانی کاربر
+        جمع می‌شود؛ هیچ عددی ساخته نمی‌شود.
+      properties:
+        ok: { type: boolean }
+        date: { type: string }
+        goalKcal: { type: number }
+        bmr: { type: number }
+        tdee: { type: number }
+        macrosTarget: { $ref: '#/components/schemas/DashboardMacros' }
+        consumedKcal: { type: number }
+        consumedMacros: { $ref: '#/components/schemas/DashboardMacros' }
+        remainingKcal: { type: number, description: می‌تواند منفی باشد }
+        progress: { type: number, description: نسبت ۰ تا ۱ برای حلقه کالری }
+        meals: { type: array, items: { $ref: '#/components/schemas/Meal' } }
+        mealCount: { type: integer }
+        water: { $ref: '#/components/schemas/DashboardWater' }
+        needsOnboarding: { type: boolean }
+    WaterLogRequest:
+      type: object
+      properties:
+        amountMl: { type: integer, minimum: 1, maximum: 5000, description: 'پیش‌فرض: حجم لیوان شخصی کاربر' }
+        beverageType: { type: string, enum: [water, tea, coffee, juice, other], default: water }
+        loggedAt: { type: string, format: date-time }
+    WaterLogResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        entry: { $ref: '#/components/schemas/DashboardWaterEntry' }
+        water: { $ref: '#/components/schemas/WaterOverview' }
+    WaterPreferences:
+      type: object
+      description: >
+        تنظیمات آب کاربر. هدف یک «راهنمای عمومی قابل تنظیم» است، نه دستور درمانی
+        (سند ۷). مقدار null یعنی از تخمین موتور استفاده شود.
+      properties:
+        goalMl: { type: integer, nullable: true, minimum: 500, maximum: 8000 }
+        glassMl: { type: integer, minimum: 50, maximum: 2000, default: 250 }
+        quickAmountsMl: { type: array, items: { type: integer } }
+        reminderEnabled: { type: boolean, default: false }
+        reminderStartHour: { type: integer, minimum: 0, maximum: 23, default: 8 }
+        reminderEndHour: { type: integer, minimum: 0, maximum: 23, default: 22 }
+        reminderIntervalMinutes: { type: integer, minimum: 30, maximum: 720, default: 120 }
+    WaterDay:
+      type: object
+      properties:
+        date: { type: string }
+        waterMl: { type: integer, description: فقط آب خالص }
+        otherMl: { type: integer, description: چای/قهوه/آب‌میوه و سایر }
+        goalMl: { type: integer }
+        progress: { type: number }
+        entryCount: { type: integer }
+    WaterOverview:
+      type: object
+      properties:
+        date: { type: string }
+        goalMl: { type: integer }
+        goalIsManual: { type: boolean, description: هدف را کاربر تنظیم کرده است }
+        engineEstimateMl: { type: integer, description: تخمین عمومی موتور برای مقایسه }
+        glassMl: { type: integer }
+        quickAmountsMl: { type: array, items: { type: integer } }
+        consumedMl: { type: integer }
+        remainingMl: { type: integer }
+        progress: { type: number }
+        entries: { type: array, items: { $ref: '#/components/schemas/DashboardWaterEntry' } }
+        preferences: { $ref: '#/components/schemas/WaterPreferences' }
+        reminder:
+          type: object
+          properties:
+            enabled: { type: boolean }
+            startHour: { type: integer }
+            endHour: { type: integer }
+            intervalMinutes: { type: integer }
+        week: { type: array, items: { $ref: '#/components/schemas/WaterDay' } }
+    WaterSummaryResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        water: { $ref: '#/components/schemas/WaterOverview' }
+    FoodSummary:
+      type: object
+      properties:
+        id: { type: string }
+        nameFa: { type: string }
+        nameEn: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        category: { type: string }
+        preparationMethod: { type: string }
+        verificationStatus: { type: string, enum: [verified, estimated, user_created] }
+        kcalPer100g: { type: number }
+        proteinPer100g: { type: number }
+        carbsPer100g: { type: number }
+        fatPer100g: { type: number }
+        fiberPer100g: { type: number }
+        matchedByAlias: { type: boolean }
+        matchedAlias: { type: string, nullable: true }
+        isUserOwned: { type: boolean }
+    FoodPortion:
+      type: object
+      description: واحد مخصوص یک غذا (سند ۵.۴) — gramsPerUnit بین غذاها فرق می‌کند
+      properties:
+        unit: { type: string, enum: [g, kg, ml, cup, tbsp, tsp, piece, slice, palm, scoop, serving] }
+        labelFa: { type: string }
+        gramsPerUnit: { type: number, nullable: true }
+        mlPerUnit: { type: number, nullable: true }
+        isDefault: { type: boolean }
+    FoodNutrientsPer100g:
+      type: object
+      description: مواد مغذی همیشه به‌ازای ۱۰۰ گرم (سند ۵.۳)
+      properties:
+        kcal: { type: number }
+        proteinG: { type: number }
+        carbsG: { type: number }
+        fatG: { type: number }
+        fiberG: { type: number }
+        sugarG: { type: number, nullable: true }
+        saturatedFatG: { type: number, nullable: true }
+        sodiumMg: { type: number, nullable: true }
+        potassiumMg: { type: number, nullable: true }
+        calciumMg: { type: number, nullable: true }
+        ironMg: { type: number, nullable: true }
+        vitaminCMg: { type: number, nullable: true }
+    FoodDetail:
+      type: object
+      properties:
+        id: { type: string }
+        nameFa: { type: string }
+        nameEn: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        category: { type: string }
+        preparationMethod: { type: string }
+        verificationStatus: { type: string, enum: [verified, estimated, user_created] }
+        per100g: { $ref: '#/components/schemas/FoodNutrientsPer100g' }
+        portions: { type: array, items: { $ref: '#/components/schemas/FoodPortion' } }
+        source:
+          type: object
+          nullable: true
+          properties:
+            key: { type: string }
+            nameFa: { type: string }
+            license: { type: string, nullable: true }
+            homepageUrl: { type: string, nullable: true }
+            attributionRequired: { type: boolean }
+        sourceRef: { type: string, nullable: true }
+        sourceVersion: { type: string, nullable: true }
+        aliases: { type: array, items: { type: string } }
+        isUserOwned: { type: boolean }
+        userPreferredUnit: { type: string, nullable: true }
+    FrequentFood:
+      type: object
+      properties:
+        id: { type: string, nullable: true }
+        nameFa: { type: string }
+        nameEn: { type: string, nullable: true }
+        category: { type: string, nullable: true }
+        verificationStatus: { type: string, nullable: true }
+        times: { type: integer }
+    MealItemInput:
+      type: object
+      required: [amountGrams]
+      properties:
+        foodItemId: { type: string, nullable: true }
+        customNameFa: { type: string, nullable: true }
+        quantity: { type: number, default: 1 }
+        unit: { type: string, default: g }
+        amountGrams: { type: number, minimum: 0.1 }
+    MealCreate:
+      type: object
+      required: [mealType, items]
+      description: >
+        وعده ثبت‌شده. کالری و درشت‌مغذی‌ها از سمت کلاینت پذیرفته نمی‌شوند؛
+        سرور آن‌ها را از دیتابیس مرجع و موتور سلامت محاسبه و به‌صورت snapshot ذخیره می‌کند.
+        واحد هر قلم باید در جدول portion همان غذا تعریف شده باشد.
+      properties:
+        mealType: { type: string, enum: [breakfast, morning_snack, lunch, afternoon_snack, dinner, other] }
+        loggedAt: { type: string, format: date-time, description: 'پیش‌فرض: اکنون (UTC)' }
+        source: { type: string, enum: [manual, photo, barcode, voice, recipe, restaurant, ai], default: manual }
+        notes: { type: string, nullable: true }
+        items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/MealItemInput' } }
+    MealItem:
+      type: object
+      properties:
+        id: { type: string }
+        foodItemId: { type: string, nullable: true }
+        nameFa: { type: string }
+        nameEn: { type: string, nullable: true }
+        quantity: { type: number }
+        unit: { type: string }
+        amountGrams: { type: number }
+        kcal: { type: number, description: snapshot محاسبه‌شده در سرور }
+        proteinG: { type: number }
+        carbsG: { type: number }
+        fatG: { type: number }
+        fiberG: { type: number }
+    MealTotals:
+      type: object
+      properties:
+        kcal: { type: number }
+        proteinG: { type: number }
+        carbsG: { type: number }
+        fatG: { type: number }
+        fiberG: { type: number }
+    Meal:
+      type: object
+      properties:
+        id: { type: string }
+        mealType: { type: string, enum: [breakfast, morning_snack, lunch, afternoon_snack, dinner, other] }
+        loggedAt: { type: string, format: date-time }
+        source: { type: string }
+        notes: { type: string, nullable: true }
+        items: { type: array, items: { $ref: '#/components/schemas/MealItem' } }
+        totals: { $ref: '#/components/schemas/MealTotals' }
+    MealListResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        date: { type: string }
+        count: { type: integer }
+        meals: { type: array, items: { $ref: '#/components/schemas/Meal' } }
+        totals: { $ref: '#/components/schemas/MealTotals' }
+    MealResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        meal: { $ref: '#/components/schemas/Meal' }
+    MealCopyRequest:
+      type: object
+      required: [from, to]
+      properties:
+        from: { type: string, description: تاریخ مبدأ به قالب YYYY-MM-DD }
+        to: { type: string, description: تاریخ مقصد به قالب YYYY-MM-DD }
+    MealCopyResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        copied: { type: integer }
+        meals: { type: array, items: { $ref: '#/components/schemas/Meal' } }
+    RecipeNutrients:
+      type: object
+      description: >-
+        ارزش غذایی محاسبه‌شده از food_nutrients؛ هرگز در جدول recipes ذخیره نمی‌شود (P2-T01).
+      properties:
+        kcal: { type: number }
+        proteinG: { type: number }
+        carbsG: { type: number }
+        fatG: { type: number }
+        fiberG: { type: number }
+    RecipeSummary:
+      type: object
+      properties:
+        id: { type: string, description: شناسه پایدار به قالب recipe_<slug> }
+        titleFa: { type: string }
+        titleEn: { type: string, nullable: true }
+        descriptionFa: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        prepMinutes: { type: integer, nullable: true }
+        cookMinutes: { type: integer, nullable: true }
+        totalMinutes: { type: integer, nullable: true }
+        difficulty: { type: string, nullable: true, enum: [easy, medium, hard, null] }
+        servings: { type: integer }
+        dietTags: { type: array, items: { type: string } }
+        allergens: { type: array, items: { type: string } }
+        perServing: { $ref: '#/components/schemas/RecipeNutrients' }
+        total: { $ref: '#/components/schemas/RecipeNutrients' }
+        ingredientCount: { type: integer }
+        stepCount: { type: integer }
+    RecipeIngredient:
+      type: object
+      properties:
+        foodItemId: { type: string, description: ارجاع به غذای مرجع در food_items }
+        nameFa: { type: string }
+        amountGrams: { type: number, description: گرم برای کل رسپی }
+        notes: { type: string, nullable: true }
+        foodNameFa: { type: string }
+        foodVerificationStatus: { type: string, nullable: true }
+    RecipeSubstitute:
+      type: object
+      properties:
+        ingredientNameFa: { type: string }
+        foodItemId: { type: string, nullable: true }
+        nameFa: { type: string }
+        amountGrams: { type: number, nullable: true }
+        noteFa: { type: string, nullable: true }
+    RecipeStep:
+      type: object
+      properties:
+        stepOrder: { type: integer }
+        titleFa: { type: string, nullable: true }
+        bodyFa: { type: string }
+        durationMinutes: { type: integer, nullable: true }
+    RecipeDetail:
+      allOf:
+        - $ref: '#/components/schemas/RecipeSummary'
+        - type: object
+          properties:
+            ingredients: { type: array, items: { $ref: '#/components/schemas/RecipeIngredient' } }
+            substitutes: { type: array, items: { $ref: '#/components/schemas/RecipeSubstitute' } }
+            steps: { type: array, items: { $ref: '#/components/schemas/RecipeStep' } }
+            costEstimateToman: { type: integer, nullable: true }
+            hasNutrition: { type: boolean, description: false یعنی ارزش غذایی از دیتابیس مرجع به دست نیامده است }
+            availability:
+              type: object
+              description: خلاصهٔ مواد موجود و کمبود بر پایهٔ غذاهایی که کاربر در اختیار دارد
+              properties:
+                haveCount: { type: integer }
+                missingCount: { type: integer }
+                totalCount: { type: integer }
+                missing:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      foodItemId: { type: string }
+                      nameFa: { type: string }
+                      amountGrams: { type: number }
+            allergenConflicts:
+              type: array
+              description: آلرژی‌های رسپی که با حساسیت‌های ثبت‌شدهٔ کاربر ناسازگارند
+              items: { type: string }
+            sourceKind: { type: string }
+            status: { type: string }
+    MealPlanEntry:
+      type: object
+      description: >-
+        یک قلم از برنامهٔ وعده‌ها. برنامه یعنی «قصد کردن»؛ وعدهٔ واقعی جداگانه در
+        گزارش‌ها ثبت می‌شود و برنامه هرگز جای آن را نمی‌گیرد (P2-T02).
+      properties:
+        id: { type: string }
+        plannedDate: { type: string, format: date }
+        mealType: { type: string, enum: [breakfast, morning_snack, lunch, afternoon_snack, dinner, other] }
+        recipeId: { type: string, nullable: true }
+        foodItemId: { type: string, nullable: true }
+        titleFa: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        servings: { type: number, minimum: 1 }
+        kcalSnapshot: { type: number, nullable: true, description: تصویر کالری در لحظهٔ افزودن به برنامه }
+        status: { type: string, enum: [planned, eaten, replaced, skipped] }
+    PlanTotals:
+      type: object
+      description: مجموع کالری و ماکرو — همیشه از ارزش غذایی زندهٔ رسپی‌ها
+      properties:
+        kcal: { type: number }
+        proteinG: { type: number }
+        carbsG: { type: number }
+        fatG: { type: number }
+        fiberG: { type: number }
+    PlanEntry:
+      allOf:
+        - $ref: '#/components/schemas/MealPlanEntry'
+        - type: object
+          properties:
+            perServing:
+              allOf:
+                - $ref: '#/components/schemas/PlanTotals'
+              description: ارزش غذایی یک پرس، محاسبه‌شده از food_nutrients
+            planned:
+              allOf:
+                - $ref: '#/components/schemas/PlanTotals'
+              description: ارزش غذایی همهٔ پرس‌های برنامه‌ریزی‌شده
+            hasNutrition:
+              type: boolean
+              description: false یعنی ارزش غذایی از دیتابیس مرجع به دست نیامده است
+            allergens: { type: array, items: { type: string } }
+            totalMinutes: { type: integer, nullable: true }
+            difficulty: { type: string, nullable: true }
+    PlanDay:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        weekdayFa: { type: string, description: شنبه تا جمعه }
+        weekdayIndex: { type: integer, minimum: 0, maximum: 6 }
+        entries: { type: array, items: { $ref: '#/components/schemas/PlanEntry' } }
+        totals: { $ref: '#/components/schemas/PlanTotals' }
+        targetKcal: { type: number, nullable: true }
+        remainingKcal: { type: number, nullable: true }
+        entriesWithoutNutrition: { type: integer }
+    PlanAllergenConflict:
+      type: object
+      properties:
+        plannedDate: { type: string, format: date }
+        recipeId: { type: string }
+        recipeTitleFa: { type: string }
+        allergen: { type: string }
+        allergenFa: { type: string }
+    SwapCandidate:
+      type: object
+      properties:
+        recipe:
+          type: object
+          properties:
+            id: { type: string }
+            titleFa: { type: string }
+            perServing: { $ref: '#/components/schemas/PlanTotals' }
+            allergens: { type: array, items: { type: string } }
+        kcalDiff: { type: number, description: اختلاف کالری هر پرس با رسپی فعلی }
+        kcalRatio: { type: number, description: نسبت کالری هر پرس به رسپی فعلی }
+        sharedDietTags: { type: integer }
+    WeekDraftEntry:
+      type: object
+      properties:
+        plannedDate: { type: string, format: date }
+        mealType: { type: string, enum: [breakfast, morning_snack, lunch, afternoon_snack, dinner, other] }
+        recipeId: { type: string }
+        titleFa: { type: string }
+        imageUrl: { type: string, nullable: true }
+        servings: { type: number, minimum: 1 }
+        kcal: { type: number }
+    ShoppingLine:
+      type: object
+      description: >-
+        یک قلم فهرست خرید — یک غذا، حاصل «ادغام» مواد چند رسپی. یک غذا در پنج
+        رسپی یک قلم است، نه پنج قلم؛ کاربر هر چیز را یک بار می‌خرد (P2-T04).
+      properties:
+        foodItemId: { type: string }
+        nameFa: { type: string }
+        category: { type: string, description: دستهٔ غذا، در ترتیب قدم‌زدن در فروشگاه }
+        requiredGrams: { type: number, description: گرمی که برنامهٔ هفته لازم دارد }
+        pantryGrams: { type: number, description: گرمی که کاربر اعلام کرده در خانه دارد }
+        toBuyGrams: { type: number, description: requiredGrams منهای pantryGrams، هرگز منفی نمی‌شود }
+        coveredByPantry: { type: boolean, description: موجودی خانه کل این قلم را پوشش می‌دهد }
+        usedInRecipeIds: { type: array, items: { type: string }, description: رسپی‌های هفته که این غذا را می‌خواهند }
+        checked: { type: boolean, description: کاربر این قلم را خریده و تیک زده است }
+    ShoppingCategoryGroup:
+      type: object
+      properties:
+        category: { type: string }
+        categoryFa: { type: string }
+        lines: { type: array, items: { $ref: '#/components/schemas/ShoppingLine' } }
+        toBuyGrams: { type: number, description: گرم باقی‌ماندهٔ این دسته، بدون قلم‌های تیک‌خورده }
+        toBuyCount: { type: integer }
+        checkedCount: { type: integer }
+    ShoppingSummary:
+      type: object
+      properties:
+        totalLines: { type: integer }
+        toBuyCount: { type: integer }
+        checkedCount: { type: integer }
+        coveredByPantryCount: { type: integer }
+        toBuyGrams: { type: number }
+        categoryCount: { type: integer }
+    ShoppingList:
+      type: object
+      description: >-
+        فهرست خرید هوشمندِ یک هفتهٔ جلالی (شنبه تا جمعه). از برنامهٔ همان هفته
+        ساخته می‌شود و هیچ عددی در آن ساخنگی نیست (P2-T04).
+      properties:
+        ok: { type: boolean }
+        startDate: { type: string, format: date, description: شنبهٔ شروع هفته }
+        endDate: { type: string, format: date, description: جمعهٔ پایان هفته }
+        categories: { type: array, items: { $ref: '#/components/schemas/ShoppingCategoryGroup' } }
+        lines: { type: array, items: { $ref: '#/components/schemas/ShoppingLine' } }
+        summary: { $ref: '#/components/schemas/ShoppingSummary' }
+        plannedRecipeCount: { type: integer }
+        empty: { type: boolean }
+    ShoppingCheckRequest:
+      type: object
+      required: [foodItemId]
+      description: >-
+        تیک خرید. تیک به «یک هفته» تعلق دارد؛ هفتهٔ بعد فهرست از نو شروع
+        می‌شود، چون فهرست از برنامهٔ همان هفته ساخته می‌شود.
+      properties:
+        startDate: { type: string, format: date, description: هر روزی از همان هفته هم درست است }
+        foodItemId: { type: string }
+        checked: { type: boolean, default: true }
+    ShoppingCheckResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        foodItemId: { type: string }
+        checked: { type: boolean }
+    PantryItem:
+      type: object
+      description: >-
+        «موجود در خانه» — یادداشت خودِ کاربر. خصوصی است، وارد دیتابیس مرجع
+        نمی‌شود و روی ارزش غذایی هیچ رسپی اثری ندارد؛ فقط از فهرست خرید کم
+        می‌شود (P2-T04).
+      properties:
+        foodItemId: { type: string }
+        nameFa: { type: string }
+        category: { type: string, nullable: true }
+        amountGrams: { type: number, minimum: 0 }
+    PantryRequest:
+      type: object
+      required: [foodItemId]
+      properties:
+        foodItemId: { type: string }
+        amountGrams: { type: number, minimum: 0 }
+    PantryResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        item: { $ref: '#/components/schemas/PantryItem' }
+    PantryListResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        count: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/PantryItem' } }
+    UserFoodCreate:
+      type: object
+      required: [nameFa]
+      description: >
+        غذای شخصی کاربر. مقادیر بر پایه ۱۰۰ گرم هستند و با «کاربر» ذخیره می‌شوند؛
+        این غذا وارد دیتابیس مرجع نمی‌شود و فقط برای صاحبش قابل مشاهده است.
+      properties:
+        nameFa: { type: string, minLength: 1 }
+        nameEn: { type: string, nullable: true }
+        category: { type: string, default: prepared }
+        preparationMethod: { type: string, default: raw }
+        aliases: { type: array, items: { type: string } }
+        kcalPer100g: { type: number, minimum: 0 }
+        proteinPer100g: { type: number, minimum: 0 }
+        carbsPer100g: { type: number, minimum: 0 }
+        fatPer100g: { type: number, minimum: 0 }
+        fiberPer100g: { type: number, minimum: 0 }
+        portions:
+          type: array
+          description: واحدهای مخصوص این غذا؛ اگر خالی باشد فقط گرم ثبت می‌شود
+          items:
+            type: object
+            required: [unit, gramsPerUnit]
+            properties:
+              unit: { type: string }
+              labelFa: { type: string }
+              gramsPerUnit: { type: number, minimum: 0.1 }
+    UserFoodResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        food:
+          type: object
+          properties:
+            id: { type: string }
+            nameFa: { type: string }
+    PhotoAnalysisResult:
+      type: object
+      description: >-
+        پیشنهاد تحلیل عکس؛ تخمینی و نیازمند تأیید کاربر. هر قلم «بازهٔ عدم‌قطعیت»
+        دارد و وزن دقیق ادعا نمی‌شود؛ هیچ کالری یا درشت‌مغذی‌ای در این ساختار
+        وجود ندارد و اعداد نهایی بعد از تأیید از دیتابیس مرجع محاسبه می‌شوند.
+      properties:
+        source: { type: string, enum: [simulator, model], description: 'منبع پیشنهاد — همیشه به کاربر نشان داده می‌شود' }
+        modelVersion: { type: string, description: 'نسخهٔ قواعد یا مدلی که پیشنهاد را ساخته است' }
+        isFoodImage: { type: boolean }
+        dishNameFa: { type: string, nullable: true }
+        confidence: { type: number, minimum: 0, maximum: 1, description: 'اطمینان نسبت به خود غذا' }
+        portions: { type: number }
+        components: { type: array, items: { $ref: '#/components/schemas/PhotoComponent' } }
+        questions: { type: array, items: { $ref: '#/components/schemas/PhotoQuestion' } }
+        warnings: { type: array, items: { type: string } }
+    PhotoComponent:
+      type: object
+      description: >-
+        یک قلم قابل‌مشاهده در عکس. مقدار تخمینی است و همیشه بازه دارد؛
+        amountGrams هرگز «وزن دقیق» نیست.
+      properties:
+        foodItemId: { type: string }
+        nameFa: { type: string }
+        amountGrams: { type: number, description: 'برآورد مرکزی (گرم)' }
+        amountGramsMin: { type: number, description: 'کران پایین بازهٔ عدم‌قطعیت' }
+        amountGramsMax: { type: number, description: 'کران بالای بازهٔ عدم‌قطعیت' }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        kind: { type: string, enum: [visible, hidden] }
+        unit: { type: string, description: 'واحد خودِ غذا از جدول portion' }
+        quantity: { type: number }
+        needsReview: { type: boolean }
+    PhotoQuestion:
+      type: object
+      description: >-
+        پرسشی دربارهٔ چیزی که از عکس معلوم نیست (روغن، سس). پاسخ کاربر به
+        یک قلم تبدیل می‌شود؛ بازهٔ پاسخ از صفر شروع می‌شود.
+      properties:
+        kind: { type: string, enum: [oil, sauce] }
+        questionFa: { type: string }
+        foodItemId: { type: string, nullable: true }
+        nameFa: { type: string }
+        amountGramsMin: { type: number }
+        amountGramsMax: { type: number }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+    PhotoDishOption:
+      type: object
+      properties:
+        id: { type: string }
+        titleFa: { type: string }
+        ingredientCount: { type: integer }
+        kcalPerServing: { type: number, nullable: true }
+    PhotoCorrectionItem:
+      type: object
+      required: [foodItemId, amountGrams]
+      description: >-
+        یک قلم اصلاح‌شده توسط کاربر — به گرم. کالری و درشت‌مغذی‌ها پذیرفته
+        نمی‌شوند؛ سرور آن‌ها را از دیتابیس مرجع حساب می‌کند. واحد اختصاصی
+        هر غذا را سرور از جدول portion خودِ آن غذا به گرم تبدیل می‌کند، پس
+        کلاینت هرگز «تعداد» در واحدی که خودش ساخته نمی‌فرستد.
+      properties:
+        foodItemId: { type: string }
+        amountGrams: { type: number, minimum: 0.1 }
+    PhotoMealRequest:
+      type: object
+      required: [mealType, items]
+      properties:
+        mealType: { type: string, enum: [breakfast, morning_snack, lunch, afternoon_snack, dinner, other] }
+        loggedAt: { type: string, format: date-time }
+        portions: { type: number, minimum: 0.5, maximum: 5 }
+        notes: { type: string, nullable: true }
+        photoId: { type: string, nullable: true, description: 'فقط در مسیر commit' }
+        items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/PhotoCorrectionItem' } }
+        answers: { type: object, additionalProperties: { type: number }, description: 'پاسخ کاربر به پرسش‌های روغن/سس (گرم)' }
+    PhotoAnalysisResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        photoId: { type: string, nullable: true }
+        proposal: { $ref: '#/components/schemas/PhotoAnalysisResult' }
+    VoiceAnalysisProposal:
+      type: object
+      description: >-
+        پیشنهاد تحلیل گفتار؛ تخمینی و نیازمند تأیید کاربر. هر قلم «بازهٔ عدم‌قطعیت»
+        دارد و وزن دقیق ادعا نمی‌شود؛ هیچ کالری یا درشت‌مغذی‌ای در این ساختار
+        وجود ندارد و اعداد نهایی بعد از تأیید از دیتابیس مرجع محاسبه می‌شوند.\n
+        تا نسخهٔ P۴ یک شبیه‌ساز قواعد قطعی اجرا می‌شود.
+      properties:
+        source: { type: string, enum: [simulator, model], description: 'منبع پیشنهاد — همیشه به کاربر نشان داده می‌شود' }
+        version: { type: string, description: 'نسخهٔ قواعد یا مدلی که پیشنهاد را ساخته است' }
+        transcript: { type: string, description: 'متن صحبت شده که تحلیل شد' }
+        mealTypeHint: { type: string, nullable: true, description: 'نوع وعده استنباطی از متن' }
+        components: { type: array, items: { $ref: '#/components/schemas/VoiceComponent' } }
+        questions: { type: array, items: { $ref: '#/components/schemas/VoiceQuestion' } }
+        warnings: { type: array, items: { type: string } }
+    VoiceComponent:
+      type: object
+      description: >-
+        یک قلم قابل‌مشاهده از گفتار. مقدار تخمینی است و همیشه بازه دارد؛
+        amountGrams هرگز «وزن دقیق» نیست.\n واحد و مقدار از جدول portion خودِ غذا
+        Raeٔی می‌شود.
+      properties:
+        foodId: { type: string }
+        name: { type: string }
+        amountGrams: { type: number, description: 'برآورد مرکزی (گرم)' }
+        amountGramsMin: { type: number, description: 'کران پایین بازهٔ عدم‌قطعیت' }
+        amountGramsMax: { type: number, description: 'کران بالای بازهٔ عدم‌قطعیت' }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        kind: { type: string, enum: [visible, hidden] }
+        unit: { type: string, description: 'واحد خودِ غذا از جدول portion' }
+        quantity: { type: number }
+    VoiceQuestion:
+      type: object
+      description: >-
+        پرسشی دربارهٔ چیزی که از گفتار معلوم نیست (روغن، سس، مقدار نامشخص).
+        پاسخ کاربر به یک قلم تبدیل می‌شود؛ بازهٔ پاسخ از صفر شروع می‌شود.
+      properties:
+        id: { type: string }
+        text: { type: string }
+        reason: { type: string, enum: [unresolved, ambiguous, missing_amount] }
+        term: { type: string, nullable: true }
+        candidates: { type: array, items: { type: string }, nullable: true }
+    VoiceMealPreview:
+      type: object
+      description: محاسبهٔ اصلاح‌شدهٔ guesses از دیتابیس مرجع (حالت پیش‌تأیید)
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              foodItemId: { type: string, nullable: true }
+              nameFa: { type: string }
+              amountGrams: { type: number }
+              unit: { type: string }
+              quantity: { type: number }
+              kcal: { type: number }
+              proteinG: { type: number }
+              carbsG: { type: number }
+              fatG: { type: number }
+              fiberG: { type: number }
+        totals:
+          type: object
+          properties:
+            kcal: { type: number }
+            proteinG: { type: number }
+            carbsG: { type: number }
+            fatG: { type: number }
+            fiberG: { type: number }
+    VoiceAnalysisResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        recordingId: { type: string, nullable: true }
+        proposal: { $ref: '#/components/schemas/VoiceAnalysisProposal' }
+    VoicePreviewResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        preview: { $ref: '#/components/schemas/VoiceMealPreview' }
+    Allergen:
+      type: string
+      description: >-
+        یکی از نُه آلرژنِ واژگان مشترک — همان واژگانی که رسپی‌ها هم از آن استفاده
+        می‌کنند، تا یک هشدار یک‌بار نوشته و همه‌جا یکسان خوانده شود.
+      enum: [gluten, dairy, egg, nuts, peanut, soy, sesame, fish, shellfish]
+    LabelLine:
+      type: object
+      description: یک سطر از برچسب تغذیه
+      properties:
+        nameFa: { type: string, example: انرژی }
+        amount: { type: number }
+        unit: { type: string, example: kcal }
+    BarcodeProduct:
+      type: object
+      description: >-
+        برچسب محصول بسته‌بندی. ارزش غذایی از غذای مرجعِ متناظر می‌آید (نه از خودِ
+        محصول)، پس برچسب و دیتابیس غذا هرگز از هم جدا نمی‌افتند. مواد حساسیت‌زا
+        مال خودِ برچسبِ محصول‌اند؛ «فهرست خالی» یعنی «روی برچسب اعلام نشده»، نه
+        «بی‌خطر».
+      properties:
+        barcode: { type: string, example: '4062139005864' }
+        brandFa: { type: string, nullable: true }
+        productNameFa: { type: string, nullable: true }
+        nameFa: { type: string }
+        nameEn: { type: string, nullable: true }
+        packageSizeG: { type: number, nullable: true }
+        label:
+          type: object
+          properties:
+            per100g:
+              type: array
+              description: ارزش غذایی در ۱۰۰ گرم
+              items: { $ref: '#/components/schemas/LabelLine' }
+            perUnit:
+              type: array
+              description: همان ارزش غذایی برای یک واحد خودِ بسته
+              items: { $ref: '#/components/schemas/LabelLine' }
+            unit: { type: string, example: piece }
+            unitLabelFa: { type: string, example: بسته }
+            unitGrams: { type: number, example: 150 }
+        allergens:
+          type: array
+          description: مواد حساسیت‌زایی که روی برچسب آمده‌اند
+          items: { $ref: '#/components/schemas/Allergen' }
+        allergensFa:
+          type: array
+          description: همان فهرست به فارسی
+          items: { type: string }
+        allergenConflicts:
+          type: array
+          description: آن‌هایی که با حساسیت‌های ثبت‌شدهٔ کاربر تعارض دارند
+          items: { $ref: '#/components/schemas/Allergen' }
+        allergenConflictsFa:
+          type: array
+          items: { type: string }
+        allergenWarning:
+          type: string
+          description: هشدار فارسی — هرگز «این محصول بی‌خطر است» نمی‌گوید
+        foodId: { type: string, description: غذایی که این محصول به آن نگاشت شده }
+        unit: { type: string }
+        unitLabelFa: { type: string }
+        source:
+          type: object
+          nullable: true
+          properties:
+            key: { type: string }
+            nameFa: { type: string }
+            license: { type: string, nullable: true }
+            homepageUrl: { type: string, nullable: true }
+            attributionRequired: { type: boolean }
+    AiChatRequest:
+      type: object
+      required: [message]
+      properties:
+        conversationId: { type: string, nullable: true }
+        message: { type: string }
+        imageFoodItemId: { type: string, nullable: true }
+    AiChatResponse:
+      type: object
+      properties:
+        conversationId: { type: string }
+        replyFa: { type: string }
+        confidence: { type: number, nullable: true }
+        toolsUsed: { type: array, items: { type: string } }
+        pendingAction: { $ref: '#/components/schemas/PendingAction' }
+    PendingAction:
+      type: object
+      description: اقدام نوشتنی AI؛ فقط با تأیید صریح کاربر اجرا می‌شود
+      properties:
+        actionId: { type: string }
+        type: { type: string, enum: [log_food, log_water, create_meal_plan, adjust_workout] }
+        payload: { type: object }
+    SubscriptionInfo:
+      type: object
+      properties:
+        planKey: { type: string, enum: [free, premium, pro] }
+        status: { type: string }
+        currentPeriodEnd: { type: string, format: date-time, nullable: true }
+        limits: { type: object }
+        usageToday: { type: object }
+paths:
+  /api/v1/health:
+    get:
+      tags: [Health]
+      summary: وضعیت سرور و نسخه API
+      operationId: getHealth
+      responses:
+        '200': { description: سالم, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, version: { type: string } } } } } }
+  /api/v1/openapi:
+    get:
+      tags: [Health]
+      summary: همین قرارداد OpenAPI به‌صورت YAML
+      operationId: getOpenApi
+      responses:
+        '200': { description: سند OpenAPI, content: { application/yaml: { schema: { type: string } } } }
+  /api/v1/auth/otp/request:
+    post:
+      tags: [Auth]
+      summary: درخواست کد یکبارمصرف پیامکی به موبایل
+      operationId: requestOtp
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [phone], properties: { phone: { type: string, example: '+989120000000' } } } } } }
+      responses:
+        '200': { description: کد ارسال شد (در محیط توسعه داخل لاگ سرور می‌ماند) }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /api/v1/auth/otp/verify:
+    post:
+      tags: [Auth]
+      summary: تأیید کد و ورود یا ثبت‌نام خودکار
+      operationId: verifyOtp
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [phone, code], properties: { phone: { type: string }, code: { type: string } } } } } }
+      responses:
+        '200': { description: نشست صادر شد, content: { application/json: { schema: { $ref: '#/components/schemas/AuthSession' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: ثبت‌نام با ایمیل (مسیر دوم)
+      operationId: registerEmail
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string, minLength: 8 } } } } } }
+      responses:
+        '201': { description: ساخته شد, content: { application/json: { schema: { $ref: '#/components/schemas/AuthSession' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: ورود با ایمیل
+      operationId: loginEmail
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string } } } } } }
+      responses:
+        '200': { description: نشست صادر شد, content: { application/json: { schema: { $ref: '#/components/schemas/AuthSession' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: پایان نشست
+      operationId: logout
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: انجام شد } }
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      summary: کاربر جاری و وضعیت تکمیل آنبوردینگ
+      operationId: getMe
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: کاربر جاری }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/profile:
+    get:
+      tags: [Profile]
+      summary: پروفایل سلامت کاربر جاری
+      operationId: getProfile
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: پروفایل, content: { application/json: { schema: { $ref: '#/components/schemas/ProfileInput' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Profile]
+      summary: به‌روزرسانی پروفایل (هر تغییر هدف، ردیف هدف جدید می‌سازد)
+      description: >
+        ویرایش پروفایل سلامت و هدف. تغییر هدف هرگز ردیف قبلی را بازنویسی نمی‌کند:
+        هدف قبلی بایگانی و یک ردیف هدف جدید با snapshot تازه موتور سلامت ساخته می‌شود
+        تا توصیه‌های گذشته قابل بازتولید بماند (سند ۱۴.۵). هدف کالری و ماکرو همیشه
+        از موتور محاسبه می‌شود، نه از سمت کلاینت.
+      operationId: patchProfile
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                heightCm: { type: number, minimum: 80, maximum: 230 }
+                currentWeightKg: { type: number, minimum: 20, maximum: 400 }
+                waistCm: { type: number, nullable: true, minimum: 30, maximum: 250 }
+                hipCm: { type: number, nullable: true, minimum: 30, maximum: 250 }
+                neckCm: { type: number, nullable: true, minimum: 20, maximum: 100 }
+                bodyFatPercent: { type: number, nullable: true, minimum: 3, maximum: 70 }
+                activityLevel: { type: string, enum: [sedentary, light, moderate, active, very_active] }
+                dietaryRestrictions: { type: array, nullable: true, items: { type: string } }
+                allergies: { type: array, nullable: true, items: { type: string } }
+                foodPreferences: { type: array, nullable: true, items: { type: string } }
+                medicalConditionsNote: { type: string, nullable: true }
+                fluidRestrictionMl: { type: integer, nullable: true, minimum: 0, maximum: 8000 }
+                goal: { $ref: '#/components/schemas/GoalInput' }
+      responses:
+        '200': { description: به‌روز شد, content: { application/json: { schema: { $ref: '#/components/schemas/ProfileUpdateResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/settings:
+    get:
+      tags: [Privacy]
+      summary: واحدهای نمایش و وضعیت کامل رضایت‌های کاربر
+      operationId: getSettings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: تنظیمات و رضایت‌ها
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  settings: { $ref: '#/components/schemas/UserSettings' }
+                  consents: { type: array, items: { $ref: '#/components/schemas/ConsentState' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Privacy]
+      summary: به‌روزرسانی واحدهای نمایش (وزن و حجم)
+      description: >
+        به‌روزرسانی جزئی، بقیه واحدها را دست‌نخورده نگه می‌دارد. این فقط واحد
+        نمایش بدن است؛ تبدیل واحد غذا هرگز سراسری نیست و برای هر غذا از جدول
+        واحدهای همان غذا خوانده می‌شود (سند ۵.۴).
+      operationId: patchSettings
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weightUnit: { type: string, enum: [kg, lb] }
+                volumeUnit: { type: string, enum: [ml, l] }
+      responses:
+        '200': { description: به‌روز شد, content: { application/json: { schema: { $ref: '#/components/schemas/UserSettings' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    put:
+      tags: [Privacy]
+      summary: فعال‌کردن یا لغو یک رضایت مشخص
+      description: >
+        هر رضایت صریح، نسخه‌دار و قابل لغو است. رضایت «داده‌های سلامت» برای کارکرد
+        سرویس لازم است و قابل لغو نیست؛ برای حذف داده‌ها باید حساب حذف شود
+        (سند ۱۵). رضایت‌های اختیاری به‌صورت پیش‌فرض فعال نیستند.
+      operationId: putConsent
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, granted]
+              properties:
+                key: { type: string, enum: [health_data, ai_personalization, ai_training, analytics, marketing] }
+                granted: { type: boolean }
+      responses:
+        '200': { description: رضایت ثبت شد, content: { application/json: { schema: { $ref: '#/components/schemas/ConsentState' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/privacy/export:
+    get:
+      tags: [Privacy]
+      summary: خروجی کامل داده‌های کاربر (حق کاربر — سند ۱۵)
+      description: >
+        یک سند JSON شامل همه چیزی که درباره کاربر نگه داشته‌ایم: پروفایل،
+        تاریخچه هدف، وزن‌کشی‌ها، اندازه‌گیری‌ها، وعده‌ها، آب، رضایت‌ها و تنظیمات.
+      operationId: exportUserData
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: فایل JSON داده‌های کاربر }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/privacy/delete:
+    delete:
+      tags: [Privacy]
+      summary: حذف حساب و پاک‌کردن داده‌های سلامت کاربر
+      description: >
+        حذف حساب یک کار برگشت‌پذیر نیست: همه ردیف‌های سلامت کاربر برای همیشه
+        پاک می‌شود و حساب غیرفعال می‌شود. برای جلوگیری از حذف تصادفی، بدنه باید
+        `{ "confirm": true }` باشد؛ در غیر این صورت ۴۲۲ برمی‌گردد.
+      operationId: deleteAccount
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              properties:
+                confirm: { type: boolean, const: true }
+      responses:
+        '200': { description: حساب و داده‌ها حذف شد }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/profile/onboarding:
+    post:
+      tags: [Profile]
+      summary: تکمیل آنبوردینگ و ساخت برنامه اولیه از موتور سلامت
+      operationId: completeOnboarding
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [profile, goal], properties: { profile: { $ref: '#/components/schemas/ProfileInput' }, goal: { $ref: '#/components/schemas/GoalInput' } } } } } }
+      responses:
+        '200': { description: برنامه اولیه, content: { application/json: { schema: { $ref: '#/components/schemas/HealthSummary' } } } }
+  /api/v1/health/summary:
+    get:
+      tags: [Health]
+      summary: خلاصه روز (کالری، ماکرو، آب، روند) از موتور سلامت
+      description: >
+        داده زنده صفحه خانه. هدف کالری و هدف ماکرو از snapshot نسخه‌دار هدف کاربر
+        می‌آید، مصرف از وعده‌های ثبت‌شده همان روز (به وقت خود کاربر) جمع می‌شود.
+      operationId: getHealthSummary
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: خلاصه روز, content: { application/json: { schema: { $ref: '#/components/schemas/Dashboard' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/health/weight:
+    post:
+      tags: [Health]
+      summary: ثبت وزن
+      description: >
+        یک وزن‌کشی ثبت می‌شود. راهنمای «شرایط یکسان» (ساعت ثابت صبح، لباس و ترازوی
+        یکسان) در رابط نمایش داده می‌شود. مقدار بیرون از ۲۰ تا ۴۰۰ کیلوگرم با ۴۲۲ رد می‌شود.
+      operationId: postWeight
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/WeightLogRequest' } } } }
+      responses:
+        '201': { description: ثبت شد, content: { application/json: { schema: { $ref: '#/components/schemas/WeightLogResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/health/weights:
+    get:
+      tags: [Health]
+      summary: تاریخچه و روند وزن (میانگین ۷روزه و میزان اطمینان سمت سرور محاسبه می‌شود)
+      description: >
+        روند بر پایه میانگین متحرک ۷ روزه است، نه یک وزن‌کشی تکی. با داده کمتر از
+        دو هفته هیچ نتیجه‌گیری درباره روند داده نمی‌شود و پیام عدم قطعیت برمی‌گردد.
+        BMI هرگز تنها برنمی‌گردد: همیشه کنار روند و دور کمر است.
+      operationId: getWeights
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { description: سری وزن و روند, content: { application/json: { schema: { $ref: '#/components/schemas/WeightReportResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/health/measurements:
+    post:
+      tags: [Health]
+      summary: ثبت اندازه‌های بدن (دور کمر، باسن و…)
+      description: دور کمر همان چیزی است که BMI را در کنار روند وزن معنادار می‌کند (سند ۴.۲).
+      operationId: postMeasurements
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/BodyMeasurementRequest' } } } }
+      responses:
+        '201': { description: ثبت شد, content: { application/json: { schema: { $ref: '#/components/schemas/BodyMeasurementResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    get:
+      tags: [Health]
+      summary: آخرین اندازه‌گیری بدن
+      operationId: getMeasurements
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: آخرین اندازه‌گیری, content: { application/json: { schema: { $ref: '#/components/schemas/BodyMeasurementResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/foods/search:
+    get:
+      tags: [Foods]
+      summary: جست‌وجوی فارسی غذا با مترادف و نرمال‌سازی نیم‌فاصله
+      description: |
+        جست‌وجو روی نام فارسی، نام انگلیسی و نام‌های جایگزین انجام می‌شود و متن
+        پیش از مقایسه نرمال می‌شود (نیم‌فاصله و فاصله یکی می‌شوند، ي/ك عربی و ة
+        به شکل فارسی، اعراب و کشیدگی حذف). رتبه‌بندی: تطابق دقیق نام، سپس مترادف
+        دقیق، سپس پیشوند و در پایان زیررشته. غذاهای شخصی خود کاربر هم در نتایج
+        می‌آیند ولی از غذای مرجع جدا نگه داشته می‌شوند.
+      operationId: searchFoods
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 1 } }
+        - { name: category, in: query, schema: { type: string } }
+        - { $ref: '#/components/parameters/LimitParam' }
+        - { $ref: '#/components/parameters/OffsetParam' }
+      responses:
+        '200':
+          description: نتایج جست‌وجو
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  query: { type: string }
+                  count: { type: integer }
+                  items: { type: array, items: { $ref: '#/components/schemas/FoodSummary' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/foods/frequent:
+    get:
+      tags: [Foods]
+      summary: غذاهای پرتکرار کاربر (Smart Food Memory)
+      operationId: frequentFoods
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/LimitParam' }]
+      responses:
+        '200':
+          description: پرتکرارها
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  count: { type: integer }
+                  items: { type: array, items: { $ref: '#/components/schemas/FrequentFood' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/foods:
+    post:
+      tags: [Foods]
+      summary: ساخت غذای شخصی کاربر (جدا از غذای مرجع)
+      description: >
+        غذای شخصی با برچسب «کاربر» و مالکیت کاربر ذخیره می‌شود، وارد دیتابیس مرجع
+        نمی‌شود و فقط برای صاحبش دیده می‌شود. مقادیر بر پایه ۱۰۰ گرم هستند.
+      operationId: createFood
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UserFoodCreate' } } } }
+      responses:
+        '201': { description: ساخته شد, content: { application/json: { schema: { $ref: '#/components/schemas/UserFoodResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/foods/{id}:
+    get:
+      tags: [Foods]
+      summary: جزئیات غذا با همه مواد مغذی، واحدها، منبع و سطح اعتبار
+      description: |
+        مقادیر همیشه به‌ازای ۱۰۰ گرم‌اند (سند ۵.۳). واحدها مخصوص همین غذا هستند
+        (سند ۵.۴): gramsPerUnit هر واحد از جدول food_portions خودِ همین غذا می‌آید
+        و بین غذاها یکسان نیست.
+      operationId: getFood
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: جزئیات غذا
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  food: { $ref: '#/components/schemas/FoodDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/foods/{id}/preference:
+    put:
+      tags: [Foods]
+      summary: ذخیره واحد انتخابی کاربر برای این غذا
+      description: |
+        واحد باید یکی از واحدهای تعریف‌شده برای همین غذا باشد؛ در غیر این صورت
+        ۴۲۲ برمی‌گردد (چگالی هر غذا متفاوت است).
+      operationId: setFoodUnitPreference
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [unit]
+              properties:
+                unit: { type: string, enum: [g, kg, ml, cup, tbsp, tsp, piece, slice, palm, scoop, serving] }
+      responses:
+        '200':
+          description: واحد ذخیره شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  foodItemId: { type: string }
+                  unit: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/meals:
+    post:
+      tags: [Foods]
+      summary: ثبت وعده (عدد نهایی از دیتابیس مرجع محاسبه می‌شود)
+      description: >
+        کلاینت فقط غذا، مقدار و واحد را می‌فرستد؛ کالری و درشت‌مغذی‌ها در سرور از
+        دیتابیس مرجع محاسبه و snapshot می‌شوند. واحد باید در portion همان غذا باشد
+        (واحدها مخصوص هر غذا هستند) وگرنه ۴۲۲ برمی‌گردد.
+      operationId: createMeal
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/MealCreate' } } } }
+      responses:
+        '201': { description: وعده ثبت شد, content: { application/json: { schema: { $ref: '#/components/schemas/MealResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    get:
+      tags: [Foods]
+      summary: وعده‌های یک روز
+      description: روز بر اساس منطقه زمانی کاربر (پیش‌فرض Asia/Tehran) محاسبه می‌شود.
+      operationId: getMealsByDay
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/DateParam' }]
+      responses:
+        '200': { description: وعده‌های روز, content: { application/json: { schema: { $ref: '#/components/schemas/MealListResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/meals/{id}:
+    patch:
+      tags: [Foods]
+      summary: ویرایش وعده ثبت‌شده
+      description: اعداد دوباره از دیتابیس مرجع محاسبه می‌شوند؛ تاریخچه بازنویسی نمی‌شود.
+      operationId: patchMeal
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/MealCreate' } } } }
+      responses:
+        '200': { description: به‌روز شد, content: { application/json: { schema: { $ref: '#/components/schemas/MealResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Foods]
+      summary: حذف وعده
+      operationId: deleteMeal
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: حذف شد }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/meals/copy:
+    post:
+      tags: [Foods]
+      summary: کپی وعده‌های یک روز به روز دیگر
+      description: اعداد از دیتابیس مرجع بازمحاسبه می‌شوند؛ فقط وعده‌های خود کاربر کپی می‌شوند.
+      operationId: copyMeals
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/MealCopyRequest' } } } }
+      responses:
+        '200': { description: کپی انجام شد, content: { application/json: { schema: { $ref: '#/components/schemas/MealCopyResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/meals/analyze-image:
+    post:
+      tags: [Foods]
+      summary: تحلیل عکس غذا؛ خروجی تخمینی است و بدون تأیید کاربر ثبت نمی‌شود
+      description: >-
+        عکس بررسی و (به‌صورت خصوصی) ذخیره می‌شود و اجزای غذا با «بازهٔ عدم‌قطعیت» و
+        «درجهٔ اطمینان» پیشنهاد می‌شوند. روغن و سس — که از عکس معلوم نیست — به‌صورت
+        پرسش از کاربر مطرح می‌شوند و قلم خودکار اضافه نمی‌شوند. هیچ وعده‌ای در این
+        مسیر ثبت نمی‌شود؛ ثبت فقط با مسیر preview → commit انجام می‌شود.
+        تا پیش از P4 مدل واقعی وصل نیست و «شبیه‌ساز قواعد قطعی» به‌جای آن کار می‌کند؛
+        کاربر غذای داخل عکس را انتخاب می‌کند.
+      operationId: analyzeMealImage
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image: { type: string, format: binary, description: 'JPEG، PNG یا WebP — حداکثر ۵ مگابایت' }
+                recipeId: { type: string, nullable: true, description: 'غذای انتخاب‌شده از کتابخانه' }
+                dishNameFa: { type: string, nullable: true, description: 'نام غذایی که کاربر دستی نوشته است' }
+                portions: { type: number, minimum: 0.5, maximum: 5, default: 1 }
+          application/json:
+            schema:
+              type: object
+              properties:
+                imageBase64: { type: string, nullable: true }
+                recipeId: { type: string, nullable: true }
+                dishNameFa: { type: string, nullable: true }
+                portions: { type: number, minimum: 0.5, maximum: 5, default: 1 }
+      responses:
+        '200': { description: اجزای پیشنهادی با اطمینان, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoAnalysisResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+    get:
+      tags: [Foods]
+      summary: فهرست غذاهای قابل انتخاب برای تحلیل عکس (انتخاب سریع دستی)
+      operationId: listPhotoDishes
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: فهرست غذاها
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  count: { type: integer }
+                  items: { type: array, items: { $ref: '#/components/schemas/PhotoDishOption' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/meals/analyze-image/photo:
+    get:
+      tags: [Foods]
+      summary: عکس ذخیره‌شدهٔ کاربر (فقط برای صاحب عکس)
+      operationId: getMealPhoto
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: عکس به‌صورت data URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  id: { type: string }
+                  mimeType: { type: string }
+                  byteSize: { type: integer }
+                  dataUrl: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/meals/analyze-image/preview:
+    post:
+      tags: [Foods]
+      summary: محاسبهٔ اعداد وعدهٔ عکس بدون ثبت آن
+      description: >-
+        اعداد از دیتابیس مرجع محاسبه می‌شوند (همان مسیر وعدهٔ دستی) و چیزی ذخیره
+        نمی‌شود — کاربر پیش از تأیید، کالری و درشت‌مغذی‌ها را می‌بیند.
+      operationId: previewPhotoMeal
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoMealRequest' } } } }
+      responses:
+        '200':
+          description: اعداد محاسبه‌شده
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  items: { type: array, items: { $ref: '#/components/schemas/MealItem' } }
+                  totals: { $ref: '#/components/schemas/MealTotals' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/meals/analyze-image/commit:
+    post:
+      tags: [Foods]
+      summary: ثبت وعدهٔ تأییدشدهٔ عکس
+      description: >-
+        فقط پس از تأیید کاربر وعده ثبت می‌شود؛ عکس به وعده وصل می‌ماند و اعداد
+        به‌صورت snapshot از دیتابیس مرجع ذخیره می‌شوند.
+      operationId: commitPhotoMeal
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoMealRequest' } } } }
+      responses:
+        '201':
+          description: وعده ثبت شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  meal: { $ref: '#/components/schemas/Meal' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/meals/barcode-lookup:
+    post:
+      tags: [Foods]
+      summary: جست‌وجوی محصول بسته‌بندی با بارکد
+      description: >-
+        بارکد پیش از هر کاری اعتبارسنجی می‌شود: فقط رقم، طول معتبر (۸ یا ۱۲ تا ۱۴ رقم)
+        و رقم کنترلی درست. جست‌وجو فقط در پایگاه دادهٔ داخلی محصولات بسته‌بندی
+        (جدول packaged_products) انجام می‌شود و به هیچ API خارجی وابسته نیست؛ دادهٔ
+        محصولات از پیش در دیتابیس خودمان نشانده شده است (قانون دادهٔ داخلی، بند ۵.۲).
+        پاسخ «برچسب» محصول است: ارزش غذایی در ۱۰۰ گرم و در یک واحد خودِ بسته، به‌علاوهٔ
+        مواد حساسیت‌زایی که روی برچسب آمده و هشدار تعارض با حساسیت‌های ثبت‌شدهٔ کاربر.
+        این مسیر چیزی ثبت نمی‌کند؛ ثبت فقط با مسیر commit انجام می‌شود.
+      operationId: barcodeLookup
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [barcode]
+              properties:
+                barcode:
+                  type: string
+                  description: 'بارکد محصول — فقط رقم؛ فاصله، خط تیره و ارقام فارسی پذیرفته و نرمال می‌شوند'
+                  examples: ['4062139005864', '20047559']
+      responses:
+        '200':
+          description: برچسب محصول
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  product: { $ref: '#/components/schemas/BarcodeProduct' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: این بارکد در پایگاه دادهٔ محصولات نیست
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, examples: ['BARCODE_NOT_FOUND'] }
+                  messageFa: { type: string }
+                  details:
+                    type: object
+                    properties:
+                      barcode: { type: string }
+                      reason: { type: string, enum: [not-found, invalid-barcode] }
+        '422':
+          description: بارکد نامعتبر است (طول یا رقم کنترلی)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, examples: ['INVALID_BARCODE'] }
+                  messageFa: { type: string }
+  /api/v1/meals/barcode-lookup/search:
+    get:
+      tags: [Foods]
+      summary: جست‌وجوی محصول بسته‌بندی با نام یا برند
+      description: >-
+        مسیر متنیِ همان پایگاه دادهٔ داخلی: کاربر می‌داند چه خریده اما شمارهٔ زیر
+        بارکد را نمی‌داند. محصولی که با نام پیدا می‌شود دقیقاً همان محصولی است که با
+        بارکد پیدا می‌شود، با همان برچسب.
+      operationId: searchPackagedProducts
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: 'نام یا برند محصول' }
+      responses:
+        '200':
+          description: فهرست محصولات
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  count: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        barcode: { type: string }
+                        brandFa: { type: string, nullable: true }
+                        productNameFa: { type: string, nullable: true }
+                        nameFa: { type: string }
+                        packageSizeG: { type: number, nullable: true }
+                        allergens:
+                          type: array
+                          items: { $ref: '#/components/schemas/Allergen' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/meals/barcode-lookup/commit:
+    post:
+      tags: [Foods]
+      summary: ثبت وعدهٔ محصولِ اسکن‌شده
+      description: >-
+        فقط پس از دیدن برچسب و تأیید کاربر وعده ثبت می‌شود. بارکد روی سرور دوباره
+        خوانده می‌شود (کلاینت نمی‌تواند شناسهٔ غذای تأییدنشده را بفرستد) و اعداد از
+        مسیر عادی وعده و از جدول food_nutrients حساب می‌شوند — نه از پاسخ جست‌وجو.
+        وعده با source برابر «barcode» ذخیره می‌شود.
+      operationId: commitBarcodeMeal
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [barcode]
+              properties:
+                barcode: { type: string, description: 'بارکد محصول' }
+                quantity: { type: number, minimum: 0.5, maximum: 20, default: 1, description: 'تعداد بسته' }
+                mealType: { type: string, description: 'نوع وعده' }
+                loggedAt: { type: string, format: date-time, nullable: true }
+                notes: { type: string, nullable: true }
+      responses:
+        '201':
+          description: وعده ثبت شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  meal: { $ref: '#/components/schemas/Meal' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/meals/analyze-voice:
+    post:
+      tags: [Foods]
+      summary: تبدیل گفتار فارسی به اجزای وعده (پیش‌نویس، نیازمند تأیید)
+      description: >-
+        متن گفتار (یا متن تایپ شده) دریافت می‌شود، اجزای غذا و مقدارها
+        استخراج می‌شوند و یک پیش‌نویس بازمی‌گردد. هیچčnosti در پیش‌نویس نیست
+        و Nothing is logged until the user confirms (P2-T07).
+      operationId: analyzeVoiceMeal
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [transcript]
+              properties:
+                transcript:
+                  type: string
+                  description: متن صحبت شده یا تایپ شده (فارسی)
+                mealTypeHint:
+                  type: string
+                  nullable: true
+                  description: نوع وعده استنباطی از متن
+                portions:
+                  type: number
+                  nullable: true
+                  description: تعداد پرس
+      responses:
+        '200':
+          description: پیش‌نویس اجزای صحبت شده
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoiceAnalysisResponse'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    get:
+      tags: [Foods]
+      summary: فهرست غذاها برای انتخاب سریع در ثبت صوتی
+      operationId: listVoiceFoods
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: جست‌وجوی نام غذا }
+      responses:
+        '200':
+          description: فهرست غذاها
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  count: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        titleFa: { type: string }
+                        units:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              unit: { type: string }
+                              labelFa: { type: string }
+                              gramsPerUnit: { type: number, nullable: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/meals/analyze-voice/recording:
+    post:
+      tags: [Foods]
+      summary: ذخیره ضبط صوتی خصوصی (P2-T07)
+      operationId: saveVoiceRecording
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: فایل صوتی ضبط شده
+                transcript:
+                  type: string
+                  nullable: true
+                  description: متن說ने‌شده (اختیاری)
+      responses:
+        '201':
+          description: ضبط ذخیره شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  recordingId: { type: string }
+                  byteSize: { type: integer }
+                  mimeType: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    get:
+      tags: [Foods]
+      summary: بازپخش ضبط صوتی (فقط مالک)
+      operationId: getVoiceRecording
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: query, required: true, schema: { type: string }, description: شناسه ضبط }
+      responses:
+        '200':
+          description: داده‌های ضبط صوتی
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  id: { type: string }
+                  mimeType: { type: string }
+                  byteSize: { type: integer }
+                  transcript: { type: string, nullable: true }
+                  dataUrl: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/meals/analyze-voice/preview:
+    post:
+      tags: [Foods]
+      summary: محاسبهٔ مقدارهای ضبط صوتی از دیتابیس مرجع (پیش تأیید)
+      operationId: previewVoiceMeal
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                mealType:
+                  type: string
+                  enum: [breakfast, morning_snack, lunch, afternoon_snack, dinner, other]
+                loggedAt:
+                  type: string
+                  format: date-time
+                  nullable: true
+                notes:
+                  type: string
+                  nullable: true
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [foodItemId, amountGrams]
+                    properties:
+                      foodItemId: { type: string }
+                      amountGrams: { type: number }
+      responses:
+        '200':
+          description: محاسبهٔ arvagh از دیتابیس مرجع
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoiceMealPreview'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/v1/meals/analyze-voice/commit:
+    post:
+      tags: [Foods]
+      summary: ثبت وعده از ضبط صوتی پس از تأیید کاربر (P2-T07)
+      description: >-
+        فقط پس از بررسی پیش‌نویس و تأیید کاربر، وعده با source برابر «voice»
+        ذخیره می‌شود. ضبط صوت به وعده پیوست می‌شود. اعداد از مسیر عادی وعده
+        و از جدول food_nutrients حساب می‌شوند.
+      operationId: commitVoiceMeal
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                recordingId:
+                  type: string
+                  nullable: true
+                  description: شناسه ضبط صوتی
+                mealType:
+                  type: string
+                  enum: [breakfast, morning_snack, lunch, afternoon_snack, dinner, other]
+                loggedAt:
+                  type: string
+                  format: date-time
+                  nullable: true
+                notes:
+                  type: string
+                  nullable: true
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [foodItemId, amountGrams]
+                    properties:
+                      foodItemId: { type: string }
+                      amountGrams: { type: number }
+      responses:
+        '201':
+          description: وعده ثبت شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  meal:
+                    $ref: '#/components/schemas/Meal'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/recipes:
+    get:
+      tags: [Recipes]
+      summary: کتابخانه رسپی با فیلتر زمان، سختی، کالری و رژیم
+      description: >-
+        ارزش غذایی رسپی هرگز ذخیره نمی‌شود؛ perServing و total در هر درخواست از
+        جدول food_nutrients محاسبه می‌شوند (P2-T01).
+      operationId: listRecipes
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: dietTag, in: query, schema: { type: string, enum: [vegetarian, vegan, gluten_free, dairy_free, nut_free, high_protein, low_carb, iranian] } }
+        - { name: difficulty, in: query, schema: { type: string, enum: [easy, medium, hard] } }
+        - { name: maxMinutes, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: maxKcalPerServing, in: query, schema: { type: number, minimum: 0 } }
+        - name: availableFoodIds
+          in: query
+          description: >-
+            شناسهٔ غذاهایی که کاربر در آشپزخانه دارد (با کاما جدا می‌شوند). با
+            maxMissingIngredients مشخص می‌شود حداکثر چند مادهٔ کم‌شده پذیرفته است
+            (P2-T02).
+          schema: { type: string }
+        - { name: maxMissingIngredients, in: query, schema: { type: integer, minimum: 0 } }
+        - { $ref: '#/components/parameters/LimitParam' }
+      responses:
+        '200':
+          description: رسپی‌ها
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  count: { type: integer }
+                  items: { type: array, items: { $ref: '#/components/schemas/RecipeSummary' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    post:
+      tags: [Recipes]
+      summary: ساخت رسپی شخصی (کالری خودکار از مواد محاسبه می‌شود)
+      operationId: createRecipe
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '201': { description: ساخته شد } }
+  /api/v1/recipes/{id}:
+    get:
+      tags: [Recipes]
+      summary: جزئیات رسپی، مواد، مراحل و ارزش غذایی هر پرس
+      description: >-
+        hasNutrition نشان می‌دهد ارزش غذایی از دیتابیس مرجع محاسبه شده است؛ اگر غذای
+        مرجعی پیدا نشود صفر می‌ماند و عدد ساختگی تولید نمی‌شود (P2-T01).
+      operationId: getRecipe
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: جزئیات رسپی
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  recipe: { $ref: '#/components/schemas/RecipeDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/meal-plans/week:
+    get:
+      tags: [Recipes]
+      summary: برنامه هفتگی (شنبه تا جمعه) برای هفته داده‌شده
+      description: >-
+        هفته همیشه از شنبه تا جمعه است، هر روزی که درخواست شود. مجموع کالری و
+        ماکرو هر روز از ارزش غذایی زندهٔ هر رسپی (محاسبه‌شده از food_nutrients)
+        به دست می‌آید، نه از تصویر ذخیره‌شده. هدف روزانه از snapshot هدف ذخیره‌شدهٔ
+        کاربر می‌آید؛ اگر کاربر هدفی نداشته باشد `targetKcal` تهی است و هیچ عددی
+        ساختگی نشان داده نمی‌شود (P2-T03).
+      operationId: getWeekPlan
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: startDate, in: query, schema: { type: string, format: date } }]
+      responses:
+        '200':
+          description: برنامه هفته
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  startDate: { type: string, format: date }
+                  endDate: { type: string, format: date }
+                  days: { type: array, items: { $ref: '#/components/schemas/PlanDay' } }
+                  totals: { $ref: '#/components/schemas/PlanTotals' }
+                  targetKcal: { type: number, nullable: true }
+                  hasCalorieTarget: { type: boolean }
+                  allergenConflicts:
+                    type: array
+                    items: { $ref: '#/components/schemas/PlanAllergenConflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    post:
+      tags: [Recipes]
+      summary: ذخیرهٔ پیش‌نویس تأییدشده به‌عنوان برنامه
+      description: >-
+        پیش‌نویس بدون تأیید کاربر فعال نمی‌شود؛ کاربر قلم‌هایی را که می‌پذیرد
+        اینجا می‌فرستد و همان‌ها در برنامه ثبت می‌شوند (P2-T03).
+      operationId: saveWeekPlan
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entries]
+              properties:
+                startDate: { type: string, format: date }
+                entries:
+                  type: array
+                  items:
+                    type: object
+                    required: [plannedDate, mealType, recipeId]
+                    properties:
+                      plannedDate: { type: string, format: date }
+                      mealType: { type: string, enum: [breakfast, morning_snack, lunch, afternoon_snack, dinner, other] }
+                      recipeId: { type: string }
+                      servings: { type: number, minimum: 1, default: 1 }
+      responses:
+        '201':
+          description: ذخیره شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  saved: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/meal-plans/entries/{id}:
+    patch:
+      tags: [Recipes]
+      summary: «تغییر تعداد پرس» — چند پرس از این غذا در برنامه باشد
+      description: >-
+        یک «پرس» یعنی یک سهم از همان غذا (اندازهٔ پرسِ خود رسپی)، نه کل رسپی؛
+        تصویر کالری از food_nutrients تازه می‌شود (P2-T03).
+      operationId: updateMealPlanEntry
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [servings]
+              properties:
+                servings: { type: number, minimum: 1 }
+      responses:
+        '200':
+          description: به‌روزرسانی شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  entry: { $ref: '#/components/schemas/PlanEntry' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/meal-plans/entries/{id}/swap:
+    get:
+      tags: [Recipes]
+      summary: رسپی‌های هم‌کالری که می‌توانند جای این قلم بنشینند
+      description: >-
+        هیچ‌کدام از گزینه‌ها حامل حساسیت ثبت‌شدهٔ کاربر نیست، پس جایگزینی
+        نمی‌تواند تعارض آلرژی تازه‌ای بسازد (P2-T03).
+      operationId: listMealPlanSwapCandidates
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: گزینه‌های جایگزین
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  current: { $ref: '#/components/schemas/PlanEntry' }
+                  candidates: { type: array, items: { $ref: '#/components/schemas/SwapCandidate' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Recipes]
+      summary: «جایگزینی غذای مشابه هم‌کالری»
+      description: >-
+        جایگزینی با آلرژیِ حساسیت‌های کاربر رد می‌شود (۴۲۲) — برنامه هرگز
+        غذایی نمی‌دهد که کاربر نمی‌تواند بخورد (P2-T03).
+      operationId: swapMealPlanEntry
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recipeId]
+              properties:
+                recipeId: { type: string }
+      responses:
+        '200':
+          description: جایگزین شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  entry: { $ref: '#/components/schemas/PlanEntry' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/recipes/{id}/log:
+    post:
+      tags: [Recipes]
+      summary: «ثبت به‌عنوان وعده» — ثبت رسپی به‌عنوان وعدهٔ واقعی
+      description: >-
+        کلاینت فقط می‌گوید کدام رسپی، کدام وعده و چند پرس؛ گرم‌ها از خود رسپی
+        برداشته می‌شود و کالری روی سرور از food_nutrients محاسبه می‌شود، بنابراین
+        کلاینت هرگز نمی‌تواند عددی را تحمیل کند (P2-T02).
+      operationId: logRecipeAsMeal
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mealType]
+              properties:
+                mealType: { type: string, enum: [breakfast, morning_snack, lunch, afternoon_snack, dinner, other] }
+                servings: { type: number, minimum: 1, default: 1 }
+                loggedAt: { type: string, format: date-time }
+                notes: { type: string }
+      responses:
+        '201':
+          description: وعده ثبت شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  meal: { $ref: '#/components/schemas/Meal' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/meal-plans/entries:
+    get:
+      tags: [Recipes]
+      summary: برنامهٔ یک روز
+      description: >-
+        برنامه یعنی «قصد کردن»؛ وعدهٔ واقعی هرگز با آن اشتباه گرفته نمی‌شود
+        (P2-T02).
+      operationId: listMealPlanEntries
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: date, in: query, required: true, schema: { type: string, format: date } }]
+      responses:
+        '200':
+          description: برنامهٔ روز
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  date: { type: string, format: date }
+                  count: { type: integer }
+                  entries: { type: array, items: { $ref: '#/components/schemas/MealPlanEntry' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Recipes]
+      summary: «افزودن به برنامه» — افزودن رسپی به یک روز و یک وعده
+      description: >-
+        kcalSnapshot تصویری از کالری رسپی در لحظهٔ افزودن است؛ ارزش غذایی خودِ
+        رسپی همچنان از food_nutrients محاسبه می‌شود و ذخیره نمی‌شود (P2-T02).
+      operationId: addMealPlanEntry
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plannedDate, mealType, recipeId]
+              properties:
+                plannedDate: { type: string, format: date }
+                mealType: { type: string, enum: [breakfast, morning_snack, lunch, afternoon_snack, dinner, other] }
+                recipeId: { type: string }
+                servings: { type: number, minimum: 1, default: 1 }
+      responses:
+        '201':
+          description: به برنامه اضافه شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  entry: { $ref: '#/components/schemas/MealPlanEntry' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Recipes]
+      summary: حذف یک وعده از برنامه
+      operationId: deleteMealPlanEntry
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: query, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: حذف شد }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/meal-plans/generate:
+    post:
+      tags: [Recipes]
+      summary: تولید پیش‌نویس برنامه هفتگی با قید کالری، آلرژی و زمان آشپزی
+      description: >-
+        پیش‌نویس ساخته می‌شود اما ذخیره نمی‌شود؛ تا وقتی کاربر آن را تأیید
+        نکند چیزی به برنامه اضافه نمی‌شود. قید کالری از snapshot هدف ذخیره‌شدهٔ
+        کاربر می‌آید؛ اگر هدفی نباشد `hasCalorieTarget` تهی است و عددی ساختگی
+        تولید نمی‌شود. رسپی‌ای که حامل حساسیت کاربر باشد هرگز در پیش‌نویس
+        نمی‌آید (P2-T03).
+      operationId: generateMealPlan
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                startDate: { type: string, format: date }
+                maxMinutes: { type: number, minimum: 0 }
+      responses:
+        '200':
+          description: پیش‌نویس تولید شد (بدون تأیید کاربر فعال نمی‌شود)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  isDraft: { type: boolean }
+                  startDate: { type: string, format: date }
+                  endDate: { type: string, format: date }
+                  entries: { type: array, items: { $ref: '#/components/schemas/WeekDraftEntry' } }
+                  hasCalorieTarget: { type: boolean }
+                  targetKcal: { type: number, nullable: true }
+                  offTargetDays: { type: array, items: { type: string, format: date } }
+                  daysWithoutNutrition: { type: array, items: { type: string, format: date } }
+                  allergenConflicts:
+                    type: array
+                    items: { $ref: '#/components/schemas/PlanAllergenConflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/shopping-lists:
+    get:
+      tags: [Recipes]
+      summary: فهرست خرید هوشمند از برنامهٔ هفته (ادغام مواد، دسته‌بندی، کسر موجودی)
+      description: >-
+        فهرست خریدِ یک هفتهٔ **جلالی** (شنبه تا جمعه). از برنامهٔ همان هفته ساخته
+        می‌شود: موادِ هر رسپی با تعداد پرس‌های برنامه‌ریزی‌شده مقیاس می‌شوند، با
+        **ادغام** یک غذا در چند رسپی **یک قلم** می‌شود (گرم‌ها جمع می‌شوند)، قلم‌ها
+        در دستهٔ غذا و به ترتیب قدم‌زدن در فروشگاه می‌آیند، و «موجود در خانه» از
+        هر قلم کم می‌شود. هیچ عددی ساخنگی نیست: گرم‌ها از رسپی‌های برنامه می‌آیند
+        (P2-T04).
+      operationId: getShoppingList
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: startDate
+          in: query
+          required: false
+          description: هر روزی از همان هفته هم درست است — هفته از روز داده‌شده تعیین می‌شود
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: فهرست خرید هفته
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/shopping-lists/checks:
+    post:
+      tags: [Recipes]
+      summary: تیک خریدِ یک قلم (یا برداشتن تیک)
+      description: >-
+        تیک خرید به **یک هفته** تعلق دارد؛ چون فهرست از برنامهٔ همان هفته ساخته
+        می‌شود، هفتهٔ بعد فهرست از نو شروع می‌شود. قلم‌های تیک‌خورده از شمارش
+        «خریدنی» و از مجموع گرم باقی‌مانده کنار گذاشته می‌شوند (P2-T04).
+      operationId: toggleShoppingCheck
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShoppingCheckRequest' }
+      responses:
+        '200':
+          description: تیک ثبت شد
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingCheckResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/shopping-lists/pantry:
+    get:
+      tags: [Recipes]
+      summary: فهرست «موجود در خانه»ٔ کاربر
+      description: >-
+        یادداشت خودِ کاربر دربارهٔ آشپزخانه‌اش. خصوصی است و هیچ‌کس جز صاحبش آن
+        را نمی‌بیند؛ روی ارزش غذایی هیچ رسپی اثری ندارد (P2-T04).
+      operationId: getPantry
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: موجودی اعلامی کاربر
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PantryListResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Recipes]
+      summary: ثبت یا به‌روزرسانی یک قلم «موجود در خانه»
+      operationId: setPantryItem
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PantryRequest' }
+      responses:
+        '201':
+          description: موجودی ثبت شد
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PantryResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Recipes]
+      summary: حذف یک قلم «موجود در خانه»
+      operationId: removePantryItem
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: foodItemId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: موجودی حذف شد
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  foodItemId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/water:
+    post:
+      tags: [Water]
+      summary: ثبت آب یا نوشیدنی (دسته جدا از آب)
+      description: >
+        ثبت یک‌لمسی از صفحه خانه؛ حجم پیش‌فرض اندازه لیوان شخصی کاربر است.
+        فقط «آب» به هدف روزانه اضافه می‌شود و بقیه نوشیدنی‌ها در دسته جدا ثبت می‌شوند.
+      operationId: postWater
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: false, content: { application/json: { schema: { $ref: '#/components/schemas/WaterLogRequest' } } } }
+      responses:
+        '201': { description: ثبت شد, content: { application/json: { schema: { $ref: '#/components/schemas/WaterLogResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    get:
+      tags: [Water]
+      summary: کارت آب امروز + تنظیمات + تاریخچه هفتگی
+      operationId: getWater
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: کارت آب, content: { application/json: { schema: { $ref: '#/components/schemas/WaterSummaryResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/water/{id}:
+    delete:
+      tags: [Water]
+      summary: حذف یک ثبت آب (واگرد)
+      operationId: deleteWater
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: حذف شد, content: { application/json: { schema: { $ref: '#/components/schemas/WaterSummaryResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/water/summary:
+    get:
+      tags: [Water]
+      summary: مجموع امروز و تاریخچه هفتگی آب
+      operationId: getWaterSummary
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: خلاصه آب, content: { application/json: { schema: { $ref: '#/components/schemas/WaterSummaryResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/water/preferences:
+    get:
+      tags: [Water]
+      summary: تنظیمات آب (هدف، لیوان، حجم‌های پرتکرار، یادآوری)
+      operationId: getWaterPreferences
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: تنظیمات, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, preferences: { $ref: '#/components/schemas/WaterPreferences' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [Water]
+      summary: تنظیم هدف قابل تنظیم، لیوان شخصی و یادآوری درون‌اپ
+      description: >
+        هدف آب یک راهنمای عمومی قابل تنظیم است نه دستور درمانی (سند ۷).
+        با `goalMl: null` به تخمین موتور برمی‌گردد.
+      operationId: putWaterPreferences
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/WaterPreferences' } } } }
+      responses:
+        '200': { description: ذخیره شد, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, preferences: { $ref: '#/components/schemas/WaterPreferences' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/exercises:
+    get:
+      tags: [Workouts]
+      summary: کتابخانه حرکات با فیلتر عضله، تجهیزات، سطح و محل
+      operationId: listExercises
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: muscle, in: query, schema: { type: string } }
+        - { name: equipment, in: query, schema: { type: string } }
+        - { name: level, in: query, schema: { type: string } }
+        - { $ref: '#/components/parameters/LimitParam' }
+      responses: { '200': { description: حرکات } }
+  /api/v1/exercises/{id}:
+    get:
+      tags: [Workouts]
+      summary: آموزش حرکت (روش، تنفس، خطای رایج، احتیاط، رسانه دارای مجوز)
+      operationId: getExercise
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: جزئیات حرکت }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/workouts/today:
+    get:
+      tags: [Workouts]
+      summary: تمرین امروز کاربر از برنامه فعال
+      operationId: getTodayWorkout
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: جلسه امروز } }
+  /api/v1/workout-plans:
+    get:
+      tags: [Workouts]
+      summary: برنامه‌های تمرینی کاربر و قالب‌های آماده
+      operationId: listWorkoutPlans
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: برنامه‌ها } }
+  /api/v1/workout-plans/generate:
+    post:
+      tags: [Workouts]
+      summary: ساخت برنامه تمرینی با هدف، سطح، تجهیزات و محدودیت حرکتی اعلامی
+      operationId: generateWorkoutPlan
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '200': { description: برنامه پیشنهادی } }
+  /api/v1/workout-sessions:
+    post:
+      tags: [Workouts]
+      summary: شروع جلسه تمرین
+      operationId: startWorkoutSession
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '201': { description: جلسه شروع شد } }
+  /api/v1/workout-sessions/{id}/sets:
+    post:
+      tags: [Workouts]
+      summary: ثبت واقعی ست (تکرار و وزن انجام‌شده)
+      operationId: postWorkoutSet
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '201': { description: ست ثبت شد } }
+  /api/v1/workout-sessions/{id}:
+    patch:
+      tags: [Workouts]
+      summary: پایان جلسه با سختی ادراک‌شده و یادداشت درد یا ناراحتی
+      operationId: finishWorkoutSession
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '200': { description: جلسه ذخیره شد } }
+  /api/v1/ai/chat:
+    post:
+      tags: [AI]
+      summary: گفتگو با دستیار؛ پاسخ عددی فقط از ابزارهای داخلی و با استناد
+      operationId: aiChat
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AiChatRequest' } } } }
+      responses:
+        '200': { description: پاسخ دستیار, content: { application/json: { schema: { $ref: '#/components/schemas/AiChatResponse' } } } }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { description: AI موقتاً از پنل ادمین خاموش است؛ بقیه اپ فعال می‌ماند }
+  /api/v1/ai/actions/{actionId}/confirm:
+    post:
+      tags: [AI]
+      summary: تأیید صریح کاربر برای اقدام نوشتنی دستیار (ثبت غذا، آب و…)
+      operationId: confirmAiAction
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: actionId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: اقدام اجرا شد } }
+  /api/v1/ai/usage:
+    get:
+      tags: [AI]
+      summary: مصرف و سقف مجاز هوش مصنوعی کاربر جاری
+      description: >
+        فقط مصرف خود کاربر شمرده می‌شود، نه آمار کل سیستم. سقف روزانه از
+        `limits_json` پلن اشتراک خوانده می‌شود، نه از مقدار ثابت در کد.
+      operationId: getAiUsage
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: مصرف و سقف
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  usage: { $ref: '#/components/schemas/AiUsageSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/ai/memory:
+    get:
+      tags: [AI]
+      summary: حافظه مجاز ذخیره‌شده دستیار برای کاربر
+      operationId: getAiMemory
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: حافظه کاربر } }
+  /api/v1/ai/memory/{id}:
+    delete:
+      tags: [AI]
+      summary: حذف یک آیتم حافظه دستیار توسط کاربر
+      operationId: deleteAiMemory
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: حذف شد } }
+  /api/v1/subscription:
+    get:
+      tags: [Subscription]
+      summary: پلن جاری، وضعیت و محدودیت‌ها
+      operationId: getSubscription
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: اشتراک, content: { application/json: { schema: { $ref: '#/components/schemas/SubscriptionInfo' } } } }
+  /api/v1/subscription/checkout:
+    post:
+      tags: [Subscription]
+      summary: شروع خرید از درگاه ایرانی؛ فعال‌سازی فقط پس از تأیید سروربه‌سرور درگاه
+      operationId: subscriptionCheckout
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [planKey, period], properties: { planKey: { type: string, enum: [premium, pro] }, period: { type: string, enum: [monthly, yearly] } } } } } }
+      responses:
+        '200': { description: لینک پرداخت درگاه }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/payments:
+    get:
+      tags: [Subscription]
+      summary: تاریخچه پرداخت‌های کاربر
+      operationId: listPayments
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: پرداخت‌ها } }
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      summary: اعلان‌های درون‌اپ کاربر
+      operationId: listNotifications
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: اعلان‌ها } }
+  /api/v1/notifications/{id}/read:
+    patch:
+      tags: [Notifications]
+      summary: علامت خوانده‌شدن اعلان
+      operationId: markNotificationRead
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: انجام شد } }
+  /api/v1/admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: شاخص‌های پنل (کاربران، درآمد، مصرف و هزینه AI، خطاها)
+      operationId: adminDashboard
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: داشبورد ادمین } }
+  /api/v1/admin/users:
+    get:
+      tags: [Admin]
+      summary: فهرست کاربران با جست‌وجو و فیلتر پلن و وضعیت
+      operationId: adminListUsers
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: plan, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { $ref: '#/components/parameters/LimitParam' }
+      responses: { '200': { description: کاربران } }
+  /api/v1/admin/users/{id}:
+    patch:
+      tags: [Admin]
+      summary: تغییر پلن، تعلیق یا فعال‌سازی (با دلیل، در Audit ثبت می‌شود)
+      operationId: adminPatchUser
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '200': { description: انجام شد } }
+  /api/v1/admin/foods:
+    get:
+      tags: [Admin]
+      summary: فهرست غذاها برای ویرایش و تأیید متخصص تغذیه
+      operationId: adminListFoods
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: غذاها } }
+    post:
+      tags: [Admin]
+      summary: افزودن غذای مرجع با منبع و اعتبار
+      operationId: adminCreateFood
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '201': { description: ساخته شد } }
+  /api/v1/admin/foods/{id}:
+    patch:
+      tags: [Admin]
+      summary: ویرایش، غیرفعال‌سازی یا تأیید غذا
+      operationId: adminPatchFood
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '200': { description: انجام شد } }
+  /api/v1/admin/foods/{id}/merge:
+    post:
+      tags: [Admin]
+      summary: ادغام غذای تکراری در غذای مرجع منتخب
+      operationId: adminMergeFood
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [intoId] } } } }
+      responses: { '200': { description: ادغام شد } }
+  /api/v1/admin/recipes:
+    get:
+      tags: [Admin]
+      summary: مدیریت رسپی‌ها (پیش‌نویس و انتشار)
+      operationId: adminListRecipes
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: رسپی‌ها } }
+    post:
+      tags: [Admin]
+      summary: ساخت رسپی در پنل محتوا
+      operationId: adminCreateRecipe
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '201': { description: ساخته شد } }
+  /api/v1/admin/exercises:
+    get:
+      tags: [Admin]
+      summary: مدیریت حرکات و رسانه دارای مجوز
+      operationId: adminListExercises
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: حرکات } }
+    post:
+      tags: [Admin]
+      summary: ساخت حرکت در پنل محتوا
+      operationId: adminCreateExercise
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '201': { description: ساخته شد } }
+  /api/v1/admin/ai/settings:
+    get:
+      tags: [Admin]
+      summary: تنظیمات AI شامل Provider و مدل‌ها (کلید هرگز برگردانده نمی‌شود)
+      operationId: adminGetAiSettings
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: تنظیمات AI } }
+    patch:
+      tags: [Admin]
+      summary: انتخاب Provider و مدل، سقف مصرف و وضعیت Kill Switch
+      operationId: adminPatchAiSettings
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '200': { description: ذخیره شد } }
+  /api/v1/admin/ai/keys:
+    post:
+      tags: [Admin]
+      summary: ثبت یا تعویض کلید API (فقط سرور ذخیره می‌شود، بعداً ماسک است)
+      operationId: adminSetAiKey
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [provider, apiKey], properties: { provider: { type: string }, apiKey: { type: string, format: password } } } } } }
+      responses: { '200': { description: کلید ذخیره شد } }
+  /api/v1/admin/ai/test-connection:
+    post:
+      tags: [Admin]
+      summary: تست اتصال و اعتبار کلید انتخاب‌شده
+      operationId: adminAiTestConnection
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: نتیجه تست } }
+  /api/v1/admin/ai/usage:
+    get:
+      tags: [Admin]
+      summary: مصرف و هزینه AI به تفکیک مدل و کاربر
+      operationId: adminAiUsage
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: گزارش مصرف } }
+  /api/v1/admin/notifications:
+    get:
+      tags: [Admin]
+      summary: فهرست اعلان‌های ارسالی و زمان‌بندی‌شده
+      operationId: adminListNotifications
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: اعلان‌ها } }
+    post:
+      tags: [Admin]
+      summary: ساخت اعلان هدفمند (پلن، فعالیت یا عمومی) با زمان ارسال
+      operationId: adminCreateNotification
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses: { '201': { description: ساخته شد } }
+  /api/v1/admin/qc/summary:
+    get:
+      tags: [Admin]
+      summary: پنل کنترل کیفیت (تست‌ها، داده مشکوک، پاسخ نامعتبر AI، خطاهای پرداخت)
+      operationId: adminQcSummary
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: خلاصه QC } }
+  /api/v1/admin/audit-logs:
+    get:
+      tags: [Admin]
+      summary: لاگ ممیزی عمل‌های حساس ادمین‌ها
+      operationId: adminAuditLogs
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: لاگ ممیزی } }

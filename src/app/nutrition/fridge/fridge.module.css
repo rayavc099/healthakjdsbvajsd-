@@ -1,0 +1,209 @@
+/* Fridge page (P2-T08) — colors from design tokens. */
+.main {
+  padding: var(--sp-4);
+  padding-bottom: 96px;
+}
+
+.loading {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin: var(--sp-6) 0;
+  text-align: center;
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0 0 var(--sp-4);
+  line-height: 1.8;
+}
+
+.section {
+  margin-bottom: var(--sp-6);
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0 0 var(--sp-3);
+}
+
+.foodGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--sp-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.foodOption {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  cursor: pointer;
+  transition: var(--motion-fast);
+}
+
+.foodOption:hover {
+  border-color: var(--sage);
+  background: color-mix(in srgb, var(--mint) 8%, var(--surface));
+}
+
+.foodOption input[type="checkbox"] {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--forest);
+}
+
+.foodOption span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.noIngredients {
+  font-size: 14px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: var(--sp-4);
+}
+
+.controlsRow {
+  display: flex;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.controlField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.controlLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest);
+}
+
+.controlInput {
+  width: 80px;
+  min-height: 42px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 0 var(--sp-3);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.recipeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.recipeItem {
+  display: flex;
+  flex-direction: column;
+}
+
+.recipeCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.recipeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.recipeName {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.recipeDesc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 4px 0 0;
+  line-height: 1.6;
+}
+
+.recipeMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.metaItem {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.recipeActions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.logButton {
+  width: 100%;
+  padding: var(--sp-2_5);
+  border: 1.5px solid var(--forest);
+  border-radius: var(--r-md);
+  background: var(--forest);
+  color: var(--text-on-forest);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: var(--motion-fast);
+}
+
+.logButton:hover {
+  background: color-mix(in srgb, var(--forest) 90%, var(--surface));
+}
+
+.emptyCard {
+  text-align: center;
+  padding: var(--sp-6) var(--sp-4);
+}
+
+.emptyTitle {
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0 0 var(--sp-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.errorCard {
+  text-align: center;
+  padding: var(--sp-6) var(--sp-4);
+}
+
+.errorText {
+  font-weight: 700;
+  color: var(--coral);
+  margin: 0 0 var(--sp-3);
+  font-size: 14px;
+}

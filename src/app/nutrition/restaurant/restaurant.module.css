@@ -1,0 +1,138 @@
+/* Restaurant page (P2-T08) — colors from design tokens. */
+.main {
+  padding: var(--sp-4);
+  padding-bottom: 96px;
+}
+
+.intro {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin-bottom: var(--sp-4);
+  line-height: 1.8;
+}
+
+.empty {
+  text-align: center;
+  padding: var(--sp-8) var(--sp-4);
+}
+
+.emptyTitle {
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0 0 var(--sp-2);
+  font-size: 16px;
+}
+
+.categorySection {
+  margin-bottom: var(--sp-6);
+}
+
+.categoryTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0 0 var(--sp-3);
+  padding-right: var(--sp-3);
+  border-right: 3px solid var(--sage);
+}
+
+.foodGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sp-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.foodCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  height: 100%;
+}
+
+.foodHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.foodName {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.foodMethod {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 4px 0 0;
+  line-height: 1.6;
+}
+
+.foodMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--sp-2);
+}
+
+.metaItem {
+  display: flex;
+  gap: var(--sp-1);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.metaLabel {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.foodActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.detailLink {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sage);
+  text-decoration: none;
+  border-bottom: 1px solid var(--sage);
+  align-self: flex-start;
+}
+
+.addButton {
+  width: 100%;
+  padding: var(--sp-3);
+  border: 1.5px solid var(--forest);
+  border-radius: var(--r-md);
+  background: var(--forest);
+  color: var(--text-on-forest);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--motion-fast);
+}
+
+.addButton:hover {
+  background: color-mix(in srgb, var(--forest) 90%, var(--surface));
+}
+
+.addButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--mint);
+}

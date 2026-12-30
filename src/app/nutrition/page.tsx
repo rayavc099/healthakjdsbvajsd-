@@ -59,6 +59,18 @@ export default async function NutritionPage() {
               ۴۰ رسپی ایرانی با فیلتر زمان، سختی، کالری و مواد موجود — ارزش غذایی از دیتابیس مرجع
             </span>
           </Link>
+          <Link href="/nutrition/restaurant" className={styles.recipeLink}>
+            <span className={styles.recipeLinkTitle}>منوی رستوران</span>
+            <span className={styles.recipeLinkBody}>
+              غذاهای آماده از دیتابیس مرجع — انتخاب و ثبت مستقیم به وعده امروز
+            </span>
+          </Link>
+          <Link href="/nutrition/fridge" className={styles.recipeLink}>
+            <span className={styles.recipeLinkTitle}>مواد موجود (یخچال)</span>
+            <span className={styles.recipeLinkBody}>
+              مواد خانه را انتخاب کنید، رسپيهاي سازگار پیشنهاد داده و ثبت می‌شوند
+            </span>
+          </Link>
           <Link href="/plans" className={styles.recipeLink}>
             <span className={styles.recipeLinkTitle}>برنامه غذایی هفته</span>
             <span className={styles.recipeLinkBody}>

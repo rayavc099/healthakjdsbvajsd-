@@ -188,6 +188,19 @@ components:
         provider: { type: string }
         baseUrl: { type: string }
         timeoutMs: { type: integer }
+    AiToolDescriptor:
+      type: object
+      description: >
+        یک ابزار دستیار AI. ابزارهای خواننده مستقیم اجرا می‌شوند؛
+        ابزارهای نویسنده فقط طرحی در انتظار تأیید می‌سازند.
+      properties:
+        id: { type: string }
+        nameFa: { type: string }
+        kind:
+          type: string
+          enum: [read, write]
+        descriptionFa: { type: string }
+        argsFa: { type: string }
     HealthSummary:
       type: object
       description: خروجی موتور سلامت برای یک روز؛ همه اعداد تخمینی و نسخه‌دار
@@ -2753,14 +2766,6 @@ paths:
         '200': { description: پاسخ دستیار, content: { application/json: { schema: { $ref: '#/components/schemas/AiChatResponse' } } } }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '503': { description: AI موقتاً از پنل ادمین خاموش است؛ بقیه اپ فعال می‌ماند }
-  /api/v1/ai/actions/{actionId}/confirm:
-    post:
-      tags: [AI]
-      summary: تأیید صریح کاربر برای اقدام نوشتنی دستیار (ثبت غذا، آب و…)
-      operationId: confirmAiAction
-      security: [{ bearerAuth: [] }]
-      parameters: [{ name: actionId, in: path, required: true, schema: { type: string } }]
-      responses: { '200': { description: اقدام اجرا شد } }
   /api/v1/ai/usage:
     get:
       tags: [AI]
@@ -2891,6 +2896,102 @@ paths:
                       messageFa: { type: string }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/ai/tools:
+    get:
+      tags: [AI]
+      summary: فهرست ۱۲ ابزار دستیار AI (۹ خواننده، ۳ نویسنده)
+      description: >
+        ابزارهای خواننده مستقیم در نشست کاربر اجرا می‌شوند؛ ابزارهای
+        نویسنده فقط طرحی در انتظار تأیید می‌سازند و چیزی نمی‌نویسند.
+      operationId: listAiTools
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: فهرست ابزارها
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  tools:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AiToolDescriptor'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/ai/tools/{toolId}/execute:
+    post:
+      tags: [AI]
+      summary: اجرای یک ابزار دستیار AI
+      description: >
+        ابزار خواننده پاسخ فوری می‌دهد. ابزار نویسنده (log_food،
+        log_water، create_meal_plan) هیچ‌چیز نمی‌نویسد — فقط یک طرح
+        در انتظار تأیید با پیش‌نمایش فهمیده‌انسان برمی‌گرداند.
+      operationId: executeAiTool
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: toolId, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: نتیجه اجرا (یا طرح در انتظار تأیید)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  toolId: { type: string }
+                  result: { type: object, additionalProperties: true }
+        '400': { description: ابزار نامعلوم یا اجرای ناموفق }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/ai/actions/{actionId}/confirm:
+    post:
+      tags: [AI]
+      summary: تأیید یا رد صریح کاربر یک طرح نویسنده دستیار
+      description: >
+        با تأیید، واقع‌گرابرداری می‌شود (مالکیت، زمان‌اعتبار، ارجاع‌ها) و
+        write انجام می‌شود. با `confirm: false` طرح رد می‌شود. طرحی که در
+        اجرا شکست می‌خورد وضعیت failed می‌گیرد و دوباره اجرا نمی‌شود.
+      operationId: confirmAiAction
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: actionId, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                confirm: { type: boolean, default: true }
+      responses:
+        '200':
+          description: وضعیت نهایی طرح
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  action:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      toolId: { type: string }
+                      status: { type: string, enum: [pending, confirmed, rejected, expired, failed] }
+                      args: { type: object, additionalProperties: true }
+                      result: { type: object, additionalProperties: true, nullable: true }
+                      expiresAt: { type: string, format: date-time }
+                      createdAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: طرح قبلاً پردازش شده است }
   /api/v1/ai/memory:
     get:
       tags: [AI]

@@ -24,7 +24,7 @@
 | Recipes | `recipes` · `recipes/{id}` · `meal-plans/week` · `meal-plans/entries` · `meal-plans/generate` · `shopping-lists` · `shopping-lists/checks` · `shopping-lists/pantry` |
 | Water | `water` · `water/summary` |
 | Workouts | `exercises` · `exercises/{id}` · `workouts/today` · `workout-plans` · `workout-plans/generate` · `workout-sessions` · `workout-sessions/{id}/sets` · `workout-sessions/{id}` |
-| AI | `ai/chat` · `ai/actions/{id}/confirm` · `ai/usage` · `ai/memory` · `ai/gateway/status` · `ai/gateway/kill-switch` · `ai/gateway/config` · `ai/gateway/test` |
+| AI | `ai/chat` · `ai/actions/{id}/confirm` · `ai/usage` · `ai/memory` · `ai/gateway/status` · `ai/gateway/kill-switch` · `ai/gateway/config` · `ai/gateway/test` · `ai/tools` · `ai/tools/{toolId}/execute` |
 | Subscription | `subscription` · `subscription/checkout` · `payments` |
 | Notifications | `notifications` · `notifications/{id}/read` |
 | Admin | `admin/dashboard` · `admin/users` · `admin/foods` (+verify/merge) · `admin/recipes` · `admin/exercises` · `admin/ai/settings` · `admin/ai/keys` · `admin/ai/test-connection` · `admin/ai/usage` · `admin/notifications` · `admin/qc/summary` · `admin/audit-logs` |
@@ -330,3 +330,19 @@
 - **Failure policy:** در حالت live، گیت‌وی primary → fallback Provider را تلاش می‌کند؛ اگر همه شکست بخورند، پاسخ خطا می‌آید. **هیچ‌کدام از مسیرهای live در صورت شکست Provider به شبیه‌ساز fallback نمی‌شود** — شبیه‌ساز فقط زمانی استفاده می‌شود که کلیدی تنظیم نشده باشد، و پاسخ شبیه‌ساز همیشه با برچسب مشخص نمایش داده می‌شود.
 - **هر درخواست گیت‌وی یک ردیف در `ai_usage_logs` می‌سازد:** توکن ورود/خروج، هزینه (micro-USD)، زمان تأخیر، وضعیت و `requestId` — مرجع گزارش مصرف و سقف (`GET /api/v1/ai/usage`).
 - **تست اتصال هیچ‌ردیفی از مصرف کاربر نمی‌سازد** (بدون کاربر است).
+
+## اندپوینت‌های پیاده‌سازی‌شده (P4-T02 — ابزارهای AI و تأیید کاربر)
+
+| متد | مسیر | ورودی | خروجی | خطاها |
+|---|---|---|---|---|
+| GET | `/api/v1/ai/tools` | — | `{ ok, tools }` — فهرست ۱۲ ابزار (۹ خواننده، ۳ نویسنده) با توضیح و نوع | ۴۰۱ |
+| POST | `/api/v1/ai/tools/{toolId}/execute` | args ابزار | `{ ok, toolId, result }` — ابزار خواننده پاسخ می‌دهد؛ ابزار نویسنده `{ actionId, proposal }` می‌سازد و چیزی نمی‌نویسد | ۴۰۱ · ۴۰۰ · ۴۲۲ |
+| POST | `/api/v1/ai/actions/{actionId}/confirm` | `{ confirm?: boolean }` | `{ ok, action }` — تأیید (یا رد با `confirm: false`) یک طرح نویسنده؛ در تأیید واقع‌گرابرداری و اجرای write | ۴۰۱ · ۴۰۴ · ۴۰۹ |
+
+**قواعد ثابت این بخش**
+
+- **خواننده‌ها در نشست کاربر آزادند:** تمام اعداد از دیتابیس واقعی و موتور سلامت می‌آیند؛ دستیار هیچ‌غذای ساختگی بر نمی‌گرداند و BMI هرگز بدون یادداشت غربالگری نمی‌آید.
+- **نویسنده‌ها بدون تأیید هیچ‌چیز نمی‌نویسند:** اجرا فقط یک طرح (`ai_pending_actions`) می‌سازد. ثبت غذا/آب/برنامه **فقط** از `confirm` با تأیید صریح کاربر انجام می‌شود.
+- **ثبت غذا از همان خط لوله عادی است:** کالری و ماکرو از `food_nutrients` از طریق `createMeal` محاسبه می‌شوند (`source: ai_assistant`) — هیچ عددی از خود دستیار نیست.
+- **تأیید واقع‌گرابرداری می‌کند:** مالکیت (فقط صاحب طرح)، زمان‌اعتبار (طرح منقضی‌شده نمی‌تواند تأیید شود) و ارجاع‌ها (غذای حذف‌شده/غیرفعال) دوباره بررسی می‌شوند. طرحی که در اجرا شکست می‌خورد وضعیت `failed` می‌گیرد و دوباره اجرا نمی‌شود.
+- **طرح‌ها محدود به مالک هستند:** کاربر دیگر حتی existence طرح را نمی‌بیند (۴۰۴).

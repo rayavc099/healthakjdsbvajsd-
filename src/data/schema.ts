@@ -617,6 +617,29 @@ export const aiGatewaySettings = sqliteTable("ai_gateway_settings", {
   updatedAt: updatedAt(),
 });
 
+/**
+ * P4-T02 — a write-tool draft awaiting the user's explicit confirmation.
+ *
+ * Executing a write tool (log_food, log_water, create_meal_plan) NEVER
+ * writes anything: it only stores this row. The actual meal / water log /
+ * plan entries are written by the confirm endpoint, which re-checks
+ * ownership, expiry and the draft's referents before executing.
+ */
+export const aiPendingActions = sqliteTable("ai_pending_actions", {
+  id: id(),
+  userId: text("user_id").notNull().references(() => users.id),
+  toolId: text("tool_id").notNull(), // log_food | log_water | create_meal_plan
+  argsJson: text("args_json").notNull(),
+  status: text("status").notNull().default("pending"), // pending|confirmed|rejected|expired|failed
+  resultJson: text("result_json"),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  index("ai_pending_actions_user_idx").on(t.userId, t.createdAt),
+  index("ai_pending_actions_status_idx").on(t.status),
+]);
+
 /* ------------------------------------------------------- subscription/pay */
 
 export const subscriptionPlans = sqliteTable("subscription_plans", {

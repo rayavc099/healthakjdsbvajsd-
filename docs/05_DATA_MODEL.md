@@ -30,11 +30,12 @@
 | exercises / exercise_media | حرکات و رسانه | هر رسانه licenseNote اجباری (سند ۸.۳) |
 | workout_plans / workout_sessions / workout_sets | برنامه و اجرای تمرین | ست واقعی کاربر جدا از هدف برنامه |
 | ai_conversations / ai_usage_logs | گفتگو و مصرف AI | توکن و هزینه (micro-USD) هر درخواست |
+| ai_gateway_settings | تنظیمات گیت‌وی AI (تک‌ردیف) | Kill Switch، نام مدل متن/تصویر، Provider و base URL — **کلید API هرگز در دیتابیس نیست** (فقط env سرور، ماسک‌شده در P6-T05) |
 | subscriptions / payments | اشتراک و پرداخت | پرداخت بدون هیچ داده سلامت (جداسازی سند ۱۴.۵) |
 | admin_roles / admin_permissions / audit_logs | نقش‌ها و ممیزی | همه عمل حساس ادمین audit می‌شود |
 
 ### کمکی (لازم فازهای بعد، در سند به‌صورت ماژول آمده بود)
-`otp_challenges` (کد هش‌شده، هرگز متن ساده) · `food_aliases` (جست‌وجوی فارسی/مترادف) · `user_food_preferences` (واحد انتخابی کاربر) · `meal_plan_entries` (برنامه غذایی) · `workout_plan_exercises` (چیدمان هفتگی تمرین) · `ai_messages` (پیام‌های چت و کارت ابزار) · `subscription_plans` (کاتالوگ پلن و محدودیت قابل‌تنظیم ادمین) · `admin_role_permissions` + `user_admin_roles` (RBAC) · `notifications` · `user_habits` + `habit_logs` (فاز عادت‌ها) · `content_pages` (FAQ/راهنما/حریم خصوصی از پنل) · `user_settings` + `user_consents` (تنظیمات و رضایت‌ها) · `user_water_preferences` (تنظیمات آب) · `recipe_substitutes` (جایگزین‌های رسپی — P2-T01) · `user_pantry_items` + `shopping_list_checks` (فهرست خرید — P2-T04) · `meal_photos` (عکس خصوصی کاربر — P2-T05) · `packaged_products` (محصول بسته‌بندی، بارکد و آلرژنِ برچسب — P2-T06)
+`otp_challenges` (کد هش‌شده، هرگز متن ساده) · `food_aliases` (جست‌وجوی فارسی/مترادف) · `user_food_preferences` (واحد انتخابی کاربر) · `meal_plan_entries` (برنامه غذایی) · `workout_plan_exercises` (چیدمان هفتگی تمرین) · `ai_messages` (پیام‌های چت و کارت ابزار) · `subscription_plans` (کاتالوگ پلن و محدودیت قابل‌تنظیم ادمین) · `admin_role_permissions` + `user_admin_roles` (RBAC) · `notifications` · `user_habits` + `habit_logs` (فاز عادت‌ها) · `content_pages` (FAQ/راهنما/حریم خصوصی از پنل) · `user_settings` + `user_consents` (تنظیمات و رضایت‌ها) · `user_water_preferences` (تنظیمات آب) · `recipe_substitutes` (جایگزین‌های رسپی — P2-T01) · `user_pantry_items` + `shopping_list_checks` (فهرست خرید — P2-T04) · `meal_photos` (عکس خصوصی کاربر — P2-T05) · `packaged_products` (محصول بسته‌بندی، بارکد و آلرژنِ برچسب — P2-T06) · `voice_recordings` (ضبط خصوصی و transcript — P2-T07) · `ai_gateway_settings` (تنظیمات تک‌ردیف گیت‌وی AI و Kill Switch — P4-T01)
 
 ## قوانین مدل (از سند ۱۴.۵)
 

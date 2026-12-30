@@ -24,7 +24,7 @@
 | Recipes | `recipes` · `recipes/{id}` · `meal-plans/week` · `meal-plans/entries` · `meal-plans/generate` · `shopping-lists` · `shopping-lists/checks` · `shopping-lists/pantry` |
 | Water | `water` · `water/summary` |
 | Workouts | `exercises` · `exercises/{id}` · `workouts/today` · `workout-plans` · `workout-plans/generate` · `workout-sessions` · `workout-sessions/{id}/sets` · `workout-sessions/{id}` |
-| AI | `ai/chat` · `ai/actions/{id}/confirm` · `ai/usage` · `ai/memory` |
+| AI | `ai/chat` · `ai/actions/{id}/confirm` · `ai/usage` · `ai/memory` · `ai/gateway/status` · `ai/gateway/kill-switch` · `ai/gateway/config` · `ai/gateway/test` |
 | Subscription | `subscription` · `subscription/checkout` · `payments` |
 | Notifications | `notifications` · `notifications/{id}/read` |
 | Admin | `admin/dashboard` · `admin/users` · `admin/foods` (+verify/merge) · `admin/recipes` · `admin/exercises` · `admin/ai/settings` · `admin/ai/keys` · `admin/ai/test-connection` · `admin/ai/usage` · `admin/notifications` · `admin/qc/summary` · `admin/audit-logs` |
@@ -312,3 +312,21 @@
 - **تیک خرید به یک هفته تعلق دارد:** چون فهرست از برنامهٔ همان هفته ساخته می‌شود، هفتهٔ بعد فهرست از نو شروع می‌شود (`shopping_list_checks.startDate` = شنبهٔ آن هفته). قلم‌های تیک‌خورده از شمارش «خریدنی» و از مجموع گرم باقی‌مانده کنار گذاشته می‌شوند.
 - **هفته همیشه شنبه تا جمعه است:** هر روزی که در `startDate` بیاید، همان هفته برمی‌گردد؛ تاریخ نامعتبر ۴۲۲ می‌گیرد.
 - **همه مسیرها احراز هویت می‌خواهند** (Bearer)، مثل بقیه APIهای کاربر.
+
+## اندپوینت‌های پیاده‌سازی‌شده (P4-T01 — گیت‌وی AI و Kill Switch)
+
+| متد | مسیر | ورودی | خروجی | خطاها |
+|---|---|---|---|---|
+| GET | `/api/v1/ai/gateway/status` | — | `{ ok, gateway }` — حالت (live/simulated)، وضعیت Kill Switch، مدل متن/تصویر و Provider (هیچ‌کلیدی برگردانده نمی‌شود) | ۴۰۱ |
+| POST | `/api/v1/ai/gateway/kill-switch` | `{ active: boolean }` | `{ ok, gateway }` — تغییر Kill Switch کلی (فقط super_admin) | ۴۰۱ · ۴۰۳ · ۴۲۲ |
+| PUT | `/api/v1/ai/gateway/config` | `{ textModel?, imageModel?, provider?, baseUrl? }` | `{ ok, gateway }` — تنظیم مدل و Provider غیرحجمی (فقط super_admin) | ۴۰۱ · ۴۰۳ |
+| POST | `/api/v1/ai/gateway/test` | — | `{ ok, connection }` — تست اتصال و میزان پاسخ‌گویی Provider (فقط super_admin) | ۴۰۱ · ۴۰۳ |
+
+**قواعد ثابت این بخش**
+
+- **کلید API فقط در env سرور است** (`AI_PROVIDER_API_KEY` / `AI_FALLBACK_API_KEY`)؛ هیچ‌کد زمانی در دیتابیس، لاگ یا پاسخ API نیست. جدول `ai_gateway_settings` فقط تنظیمات غیرحجمی (Kill Switch، مدل، Provider، base URL) نگه‌داری می‌کند.
+- **Kill Switch کلی:** وقتی فعال است، **هر** درخواست گیت‌وی با خطاى `AI_DISABLED` و وضعیت `blocked_kill_switch` رد و ثبت می‌شود؛ ثبت دستی غذا/آب/ورزش هرگز مسدود نمی‌شود. هر تغییر در `audit_logs` ثبت می‌شود (`ai.kill_switch`).
+- **سقف روزانه از پلن می‌آید:** `limits_json.aiRequestsPerDay` همان پلن اشتراک کاربر؛ درخواستی که سقف را تمام کند با `AI_LIMIT_EXCEEDED` و وضعیت `blocked_limit` رد می‌شود. درخواست‌های ردشده (Kill Switch یا سقف) **هيچ‌گاه از نظر کسر سقف حساب نمی‌شوند**.
+- **Failure policy:** در حالت live، گیت‌وی primary → fallback Provider را تلاش می‌کند؛ اگر همه شکست بخورند، پاسخ خطا می‌آید. **هیچ‌کدام از مسیرهای live در صورت شکست Provider به شبیه‌ساز fallback نمی‌شود** — شبیه‌ساز فقط زمانی استفاده می‌شود که کلیدی تنظیم نشده باشد، و پاسخ شبیه‌ساز همیشه با برچسب مشخص نمایش داده می‌شود.
+- **هر درخواست گیت‌وی یک ردیف در `ai_usage_logs` می‌سازد:** توکن ورود/خروج، هزینه (micro-USD)، زمان تأخیر، وضعیت و `requestId` — مرجع گزارش مصرف و سقف (`GET /api/v1/ai/usage`).
+- **تست اتصال هیچ‌ردیفی از مصرف کاربر نمی‌سازد** (بدون کاربر است).

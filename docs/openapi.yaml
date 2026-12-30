@@ -172,6 +172,22 @@ components:
             properties:
               feature: { type: string }
               requests: { type: integer }
+    AiGatewayStatus:
+      type: object
+      description: >
+        وضعیت گیت‌وی AI سرور. هیچ‌کلید API‌ای در این شیما نیست — کلیدها فقط
+        در env سرور نگه‌داری می‌شوند.
+      properties:
+        mode:
+          type: string
+          enum: [live, simulated]
+          description: live وقتی AI_PROVIDER_API_KEY تنظیم شده، شبیه‌ساز باکلیدی.
+        killSwitchActive: { type: boolean }
+        textModel: { type: string }
+        imageModel: { type: string }
+        provider: { type: string }
+        baseUrl: { type: string }
+        timeoutMs: { type: integer }
     HealthSummary:
       type: object
       description: خروجی موتور سلامت برای یک روز؛ همه اعداد تخمینی و نسخه‌دار
@@ -2765,6 +2781,116 @@ paths:
                   ok: { type: boolean }
                   usage: { $ref: '#/components/schemas/AiUsageSummary' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/ai/gateway/status:
+    get:
+      tags: [AI]
+      summary: وضعیت گیت‌وی AI (حالت، Kill Switch، مدل‌ها و Provider — بدون کلید)
+      description: >
+        هیچ‌ کلیدی هرگز برگردانده نمی‌شود. کلید Provider فقط در env سرور است.
+      operationId: getAiGatewayStatus
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: وضعیت گیت‌وی
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  gateway: { $ref: '#/components/schemas/AiGatewayStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/ai/gateway/kill-switch:
+    post:
+      tags: [AI]
+      summary: تغییر Kill Switch کلی هوش مصنوعی (فقط super_admin)
+      description: >
+        وقتی فعال است هر درخواست گیت‌وی رد و ثبت می‌شود (AI_DISABLED)؛
+        ثبت دستی همیشه در دسترس می‌ماند. تغییر در audit_logs ثبت می‌شود.
+      operationId: setAiKillSwitch
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [active]
+              properties:
+                active: { type: boolean }
+      responses:
+        '200':
+          description: وضعیت جدید گیت‌وی
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  gateway: { $ref: '#/components/schemas/AiGatewayStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/ai/gateway/config:
+    put:
+      tags: [AI]
+      summary: تنظیم مدل متن/تصویر، Provider و base URL گیت‌وی (فقط super_admin)
+      description: >
+        فقط تنظیمات غیرحجمی قابل تغییرند. کلید API هرگز از این مسیر
+        قوبۇل نمی‌شود و هرگز در دیتابیس نگه‌داری نمی‌شود.
+      operationId: updateAiGatewayConfig
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                textModel: { type: string }
+                imageModel: { type: string }
+                provider: { type: string }
+                baseUrl: { type: string }
+      responses:
+        '200':
+          description: تنظیمات جدید گیت‌وی
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  gateway: { $ref: '#/components/schemas/AiGatewayStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/ai/gateway/test:
+    post:
+      tags: [AI]
+      summary: تست اتصال گیت‌وی و Provider (فقط super_admin)
+      description: >
+        درخواست minimal یک‌تا مخابره می‌شود و میزان پاسخ‌گویی و وقت‌بندی
+        برمی‌گردد. هیچ‌ردیفی از مصرف کاربر ساخته نمی‌شود.
+      operationId: testAiGatewayConnection
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: نتیجه تست اتصال
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  connection:
+                    type: object
+                    properties:
+                      ok: { type: boolean }
+                      mode: { type: string, enum: [live, simulated] }
+                      provider: { type: string }
+                      latencyMs: { type: integer, nullable: true }
+                      messageFa: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /api/v1/ai/memory:
     get:
       tags: [AI]

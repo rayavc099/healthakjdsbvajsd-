@@ -383,6 +383,42 @@ components:
       properties:
         ok: { type: boolean }
         water: { $ref: '#/components/schemas/WaterOverview' }
+    ExerciseSummary:
+      type: object
+      required: [id, nameFa, category, primaryMuscle, difficulty, equipment, locationType]
+      properties:
+        id: { type: string }
+        nameFa: { type: string, description: نام فارسی حرکت }
+        nameEn: { type: string, nullable: true, description: نام انگلیسی حرکت }
+        descriptionFa: { type: string, nullable: true, description: توضیح کوتاه فارسی }
+        category: { type: string, enum: [strength, cardio, yoga, flexibility, pilates, functional, bodyweight] }
+        primaryMuscle: { type: string, enum: [chest, back, legs, shoulders, arms, abs, glutes, calves] }
+        difficulty: { type: string, enum: [beginner, intermediate, advanced] }
+        equipment: { type: array, items: { type: string } }
+        locationType: { type: string, enum: [home, gym, both] }
+    ExerciseDetail:
+      allOf:
+        - $ref: '#/components/schemas/ExerciseSummary'
+        - type: object
+          properties:
+            instructionsFa: { type: string, nullable: true, description: دستورالعمل انجام حرکت به فارسی }
+            breathingFa: { type: string, nullable: true, description: راهنمای نفس‌دهی به فارسی }
+            commonMistakesFa: { type: string, nullable: true, description: خطاهای رایج به فارسی }
+            precautionsFa: { type: string, nullable: true, description: احتیاط‌ها به فارسی }
+            media:
+              type: array
+              items:
+                type: object
+                required: [id, mediaType, url, licenseNote, sortOrder]
+                properties:
+                  id: { type: string }
+                  mediaType: { type: string, enum: [image, animation, video] }
+                  url: { type: string }
+                  thumbnailUrl: { type: string, nullable: true }
+                  durationSeconds: { type: integer, nullable: true }
+                  licenseNote: { type: string }
+                  licenseSource: { type: string, nullable: true }
+                  sortOrder: { type: integer }
     FoodSummary:
       type: object
       properties:
@@ -2594,15 +2630,34 @@ paths:
   /api/v1/exercises:
     get:
       tags: [Workouts]
-      summary: کتابخانه حرکات با فیلتر عضله، تجهیزات، سطح و محل
+      summary: کتابخانه حرکات با فیلتر دسته، سطح، عضله، تجهیزات و محل
       operationId: listExercises
       security: [{ bearerAuth: [] }]
       parameters:
-        - { name: muscle, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string, enum: [strength, cardio, yoga, flexibility, pilates, functional, bodyweight] } }
+        - { name: difficulty, in: query, schema: { type: string, enum: [beginner, intermediate, advanced] } }
+        - { name: muscle, in: query, schema: { type: string, enum: [chest, back, legs, shoulders, arms, abs, glutes, calves] } }
         - { name: equipment, in: query, schema: { type: string } }
-        - { name: level, in: query, schema: { type: string } }
+        - { name: locationType, in: query, schema: { type: string, enum: [home, gym, both] } }
+        - { name: search, in: query, schema: { type: string } }
         - { $ref: '#/components/parameters/LimitParam' }
-      responses: { '200': { description: حرکات } }
+        - { $ref: '#/components/parameters/OffsetParam' }
+      responses:
+        '200':
+          description: فهرست حرکات منتشرشده
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  count: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ExerciseSummary'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
   /api/v1/exercises/{id}:
     get:
       tags: [Workouts]
@@ -2611,7 +2666,17 @@ paths:
       security: [{ bearerAuth: [] }]
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
       responses:
-        '200': { description: جزئیات حرکت }
+        '200':
+          description: جزئیات کامل حرکت
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  exercise:
+                    $ref: '#/components/schemas/ExerciseDetail'
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
   /api/v1/workouts/today:
     get:

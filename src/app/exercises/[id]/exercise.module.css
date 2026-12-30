@@ -1,0 +1,71 @@
+/* Exercise detail page (P3-T01) — colors from design tokens. */
+.main {
+  padding: var(--sp-4);
+  padding-bottom: 96px;
+}
+
+.exerciseHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.info {
+  flex: 1;
+}
+
+.exerciseName {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0 0 var(--sp-3);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.metaItem {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: var(--sp-1_5) var(--sp-3);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+
+.imageWrap {
+  width: 100%;
+  max-width: 400px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.section {
+  margin-bottom: var(--sp-6);
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0 0 var(--sp-3);
+}
+
+.sectionText {
+  font-size: 15px;
+  color: var(--text);
+  margin: 0;
+  line-height: 1.8;
+}

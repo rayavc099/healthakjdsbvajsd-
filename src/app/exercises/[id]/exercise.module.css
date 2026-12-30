@@ -1,4 +1,4 @@
-/* Exercise detail page (P3-T01) — colors from design tokens. */
+/* Exercise detail page (P3-T02) — colors from design tokens. */
 .main {
   padding: var(--sp-4);
   padding-bottom: 96px;
@@ -38,18 +38,9 @@
   background: var(--surface);
 }
 
-.imageWrap {
+.imageSide {
   width: 100%;
-  max-width: 400px;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-
-.image {
-  width: 100%;
-  height: auto;
-  display: block;
+  max-width: 100%;
 }
 
 .section {

@@ -1,11 +1,12 @@
 /**
- * P3-T01 — exercise detail page.
+ * P3-T02 — exercise detail page with media.
  *
- * Shows exercise instructions, breathing cues, common mistakes, precautions
- * and media. All content comes from the database.
+ * Shows exercise media (image + animation with license), instructions,
+ * breathing cues, common mistakes and precautions. All content comes from
+ * the database.
  */
 import { redirect } from "next/navigation";
-import { BottomNav, Card, Chip, ScreenHeader } from "@/components/ui";
+import { BottomNav, Card, Chip, ExerciseMedia, ScreenHeader } from "@/components/ui";
 import { getCurrentUser } from "@/server/auth";
 import { getExercise } from "@/server/exercise-service";
 import type { ExerciseDetail } from "@/server/exercise-service";
@@ -52,6 +53,15 @@ export default async function ExercisePage({
               </span>
             </div>
           </div>
+          {exercise.media.length > 0 && (
+            <div className={styles.imageSide}>
+              <ExerciseMedia
+                media={exercise.media}
+                nameFa={exercise.nameFa}
+                showLicense
+              />
+            </div>
+          )}
         </div>
 
         <section className={styles.section}>

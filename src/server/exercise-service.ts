@@ -5,7 +5,7 @@
  * single exercise by id with its media. All data comes from the database;
  * nothing is computed here.
  */
-import { and, asc, eq, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/data/db";
 import * as schema from "@/data/schema";
 import type {
@@ -26,6 +26,7 @@ export interface ExerciseSummary {
   difficulty: ExerciseDifficulty;
   equipment: ExerciseEquipment[];
   locationType: ExerciseLocation;
+  imageUrl: string | null;
 }
 
 export interface ExerciseMediaItem {
@@ -114,6 +115,34 @@ export async function listExercises(
     .limit(limit)
     .offset(offset);
 
+  const exerciseIds = rows.map((r) => r.id);
+  const mediaRows = exerciseIds.length > 0
+    ? await db
+        .select({
+          exerciseId: schema.exerciseMedia.exerciseId,
+          url: schema.exerciseMedia.url,
+          mediaType: schema.exerciseMedia.mediaType,
+          sortOrder: schema.exerciseMedia.sortOrder,
+        })
+        .from(schema.exerciseMedia)
+        .where(
+          inArray(schema.exerciseMedia.exerciseId, exerciseIds),
+        )
+        .orderBy(asc(schema.exerciseMedia.sortOrder))
+    : [];
+
+  const firstImageByExercise = new Map<string, string | null>();
+  for (const m of mediaRows) {
+    if (m.mediaType === "image" && !firstImageByExercise.has(m.exerciseId)) {
+      firstImageByExercise.set(m.exerciseId, m.url);
+    }
+  }
+  for (const id of exerciseIds) {
+    if (!firstImageByExercise.has(id)) {
+      firstImageByExercise.set(id, null);
+    }
+  }
+
   return rows.map((r) => ({
     id: r.id,
     nameFa: r.nameFa,
@@ -124,6 +153,7 @@ export async function listExercises(
     difficulty: r.difficulty as ExerciseDifficulty,
     equipment: JSON.parse(r.equipmentJson ?? "[]") as ExerciseEquipment[],
     locationType: r.locationType as ExerciseLocation,
+    imageUrl: firstImageByExercise.get(r.id) ?? null,
   }));
 }
 
@@ -167,6 +197,8 @@ export async function getExercise(id: string): Promise<ExerciseDetail | null> {
     .where(eq(schema.exerciseMedia.exerciseId, id))
     .orderBy(asc(schema.exerciseMedia.sortOrder));
 
+  const firstImage = mediaRows.find((m) => m.mediaType === "image")?.url ?? null;
+
   return {
     id: exRow.id,
     nameFa: exRow.nameFa,
@@ -177,6 +209,7 @@ export async function getExercise(id: string): Promise<ExerciseDetail | null> {
     difficulty: exRow.difficulty as ExerciseDifficulty,
     equipment: JSON.parse(exRow.equipmentJson ?? "[]") as ExerciseEquipment[],
     locationType: exRow.locationType as ExerciseLocation,
+    imageUrl: firstImage,
     instructionsFa: exRow.instructionsFa,
     breathingFa: exRow.breathingFa,
     commonMistakesFa: exRow.commonMistakesFa,

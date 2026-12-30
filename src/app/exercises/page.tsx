@@ -6,7 +6,7 @@
  */
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { BottomNav, Card, Chip, ScreenHeader } from "@/components/ui";
+import { BottomNav, Card, Chip, ExerciseMedia, ScreenHeader } from "@/components/ui";
 import { getCurrentUser } from "@/server/auth";
 import { listExercises } from "@/server/exercise-service";
 import {
@@ -135,6 +135,22 @@ export default async function ExercisesPage({
               <li key={ex.id} className={styles.exerciseItem}>
                 <Card className={styles.exerciseCard}>
                   <Link href={`/exercises/${ex.id}`} className={styles.cardLink}>
+                    <ExerciseMedia
+                      media={ex.imageUrl
+                        ? [
+                            {
+                              mediaType: "image",
+                              url: ex.imageUrl,
+                              thumbnailUrl: null,
+                              durationSeconds: null,
+                              licenseNote: "",
+                              licenseSource: null,
+                              sortOrder: 0,
+                            },
+                          ]
+                        : []}
+                      nameFa={ex.nameFa}
+                    />
                     <div className={styles.exerciseHead}>
                       <h3 className={styles.exerciseName}>{ex.nameFa}</h3>
                       <Chip tone="mint">

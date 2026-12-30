@@ -589,7 +589,7 @@ export const aiUsageLogs = sqliteTable("ai_usage_logs", {
   /** Cost in micro-USD (1e-6) to avoid floats for money. */
   costMicroUsd: integer("cost_micro_usd").notNull().default(0),
   latencyMs: integer("latency_ms"),
-  status: text("status").notNull(), // success|error|blocked_limit
+  status: text("status").notNull(), // success|error|blocked_limit|blocked_kill_switch
   errorCode: text("error_code"),
   requestId: text("request_id").unique(),
   createdAt: createdAt(),
@@ -597,6 +597,25 @@ export const aiUsageLogs = sqliteTable("ai_usage_logs", {
   index("ai_usage_user_time_idx").on(t.userId, t.createdAt),
   index("ai_usage_status_idx").on(t.status),
 ]);
+
+/**
+ * P4-T01 — the AI Gateway's singleton configuration row (id = "global").
+ *
+ * Holds everything the admin panel may tune WITHOUT ever storing the API
+ * key: the kill switch, the text/image model names, and the provider
+ * display name / base URL. The provider API key itself lives ONLY in server
+ * env (AI_PROVIDER_API_KEY / AI_FALLBACK_API_KEY) — see Master Plan rule 7.
+ * The key vault UI lands in P6-T05; this table is its backing store.
+ */
+export const aiGatewaySettings = sqliteTable("ai_gateway_settings", {
+  id: text("id").primaryKey(),
+  killSwitchActive: integer("kill_switch_active", { mode: "boolean" }).notNull().default(false),
+  textModel: text("text_model").notNull().default(""),
+  imageModel: text("image_model").notNull().default(""),
+  provider: text("provider").notNull().default(""),
+  baseUrl: text("base_url").notNull().default(""),
+  updatedAt: updatedAt(),
+});
 
 /* ------------------------------------------------------- subscription/pay */
 

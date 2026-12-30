@@ -64,6 +64,13 @@
       "when": 1798546979992,
       "tag": "0008_voice_recordings",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "8",
+      "when": 1798620000000,
+      "tag": "0009_ai_gateway_settings",
+      "breakpoints": true
     }
   ]
 }

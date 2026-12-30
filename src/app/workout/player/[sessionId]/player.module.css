@@ -1,0 +1,5 @@
+/* Workout player (P3-T04) — colors from design tokens. */
+.wrapper {
+  min-height: 100vh;
+  padding-bottom: 96px;
+}

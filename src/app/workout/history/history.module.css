@@ -1,0 +1,223 @@
+/* Workout history page (P3-T05) — colors from design tokens. */
+.main {
+  padding: var(--sp-4);
+  padding-bottom: 96px;
+}
+
+.section {
+  margin-bottom: var(--sp-6);
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--forest);
+  margin: 0 0 var(--sp-3);
+}
+
+.empty {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  padding: var(--sp-4);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+  text-align: center;
+}
+
+.cardValue {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+.cardLabel {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.chartWrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+}
+
+.volumeBars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.volumeBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  width: 100%;
+}
+
+.barLabel {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.barFill {
+  width: 24px;
+  background: var(--sage);
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease;
+}
+
+.barValue {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--forest);
+}
+
+.recordList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.recordItem {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+}
+
+.recordName {
+  font-weight: 700;
+  color: var(--forest);
+  font-size: 15px;
+  margin-bottom: var(--sp-1);
+}
+
+.recordMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.recordBest {
+  font-weight: 600;
+  color: var(--mint);
+}
+
+.recordNone {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.suggestionCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+}
+
+.suggestionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-4);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.suggestionLabel {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.suggestionValue {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+.suggestionList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.suggestionItem {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+}
+
+.suggestionName {
+  font-weight: 700;
+  color: var(--forest);
+  font-size: 15px;
+  margin-bottom: var(--sp-1);
+}
+
+.suggestionMeta {
+  display: flex;
+  gap: var(--sp-3);
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: var(--sp-2);
+}
+
+.suggestionSet,
+.suggestionRep,
+.suggestionWeight {
+  font-weight: 600;
+  color: var(--sage);
+}
+
+.suggestionReason {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.btnStartSession {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-6);
+  background: var(--forest);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 15px;
+  border-radius: var(--r-md);
+  text-decoration: none;
+  min-height: 52px;
+  margin-top: var(--sp-4);
+}
+
+.btnStartSession:hover {
+  opacity: 0.9;
+}

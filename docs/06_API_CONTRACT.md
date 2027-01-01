@@ -135,6 +135,10 @@
 | PATCH | `/api/v1/settings` | `{ weightUnit?, volumeUnit? }` | `{ ok, settings }` — به‌روزرسانی جزئی، بقیه واحدها دست‌نخورده | ۴۰۱ · ۴۲۲ |
 | PUT | `/api/v1/settings` | `{ key, granted }` | `{ ok, consent, consents }` | ۴۰۱ · ۴۲۲ |
 | GET | `/api/v1/ai/usage` | — | `{ ok, usage }` — مصرف کاربر و سقف روزانه پلن | ۴۰۱ |
+| GET | `/api/v1/ai/memory` | — | `{ ok, entries, suggestions }` — یادداشت‌های دستی کاربر + پیشنهادهای مشتق‌شده از داده‌های خودش | ۴۰۱ |
+| POST | `/api/v1/ai/memory` | `{ kind, title, content? }` — kind ∈ `favorite_food|frequent_meal|preference|goal|feedback|meal_time|adherence` | `{ ok, entry }` | ۴۰۱ · ۴۰۰ |
+| PATCH | `/api/v1/ai/memory/{id}` | فیلدهای قابل‌ویرایش (`kind`، `title`، `content`) | `{ ok, entry }` — یادداشت مشتق‌شده ویرایش‌شده به خودِ کاربر تبدیل می‌شود | ۴۰۱ · ۴۰۰ · ۴۰۴ |
+| DELETE | `/api/v1/ai/memory/{id}` | — | `{ ok, id }` | ۴۰۱ · ۴۰۴ |
 | GET | `/api/v1/privacy/export` | — | فایل JSON کامل داده‌های کاربر (با هدر دانلود) | ۴۰۱ |
 | DELETE | `/api/v1/privacy/delete` | `{ confirm: true }` | `{ ok, purged, accountStatus }` | ۴۰۱ · ۴۲۲ |
 | PATCH | `/api/v1/profile` | فیلدهای پروفایل + `goal?` | `{ ok, profile, goal, summary }` | ۴۰۱ · ۴۲۲ |
@@ -351,7 +355,7 @@
 
 | متد | مسیر | ورودی | خروجی | خطاها |
 |---|---|---|---|---|
-| POST | `/api/v1/ai/chat` | `{ conversationId?, message, imageBase64?, mimeType? }` | `{ conversationId, replyFa, confidence?, toolsUsed, cards[], actions[], sources[], label: "پیشنهاد AI" }` — پاسخ فارسی با کارت داده؛ هر کارت `source` (منبع) خود را نویسد؛ پیشنهادهای نوشتنی در `actions` با `actionId` و `proposal` | ۴۰۰ · ۴۰۱ · ۴۲۹ (سقف روزانه AI) · ۵۰۳ (Kill Switch) |
+| POST | `/api/v1/ai/chat` | `{ conversationId?, message, imageBase64?, mimeType? }` | `{ conversationId, replyFa, confidence?, toolsUsed, cards[], actions[], sources[], label: "پیشنهاد AI" }` — پاسخ فارسی با کارت داده؛ هر کارت `source` (منبع) خود را نویسد؛ پیشنهادهای نوشتنی در `actions` با `actionId` و `proposal`؛ `label` = «پیشنهاد AI» یا «ارجاع» برای پاسخ‌های گاردریل (علائم خطر / درخواست پزشکی) | ۴۰۰ · ۴۰۱ · ۴۲۹ (سقف روزانه AI) · ۵۰۳ (Kill Switch) |
 | GET | `/api/v1/ai/chat?conversationId=…` | `conversationId` | `{ conversationId, title, messages: [{ id, role, contentText, content, createdAt }] }` — گفتگو و تاريخچه پیام‌ها (فقط مالک) | ۴۰۰ · ۴۰۱ · ۴۰۴ |
 
 **قواعد ثابت این بخش**
@@ -362,3 +366,6 @@
 - **تحلیل تصویر از گیت‌وی می‌رود:** در صورت دادن `imageBase64`، خروجی همیشه `confidence` (یا null در حالت شبیه‌ساز) و تذکر «شبیه‌ساز» دارد؛ هیچ ادعای تحلیل واقعی در حالت شبیه‌ساز وجود ندارد.
 - **Kill Switch و سقف یکسان با گیت‌وی P4-T01:** فعال‌سازی Kill Switch (۵۰۳) و سقف روزانه از پلن (۴۲۹) روی چت هم اعمال می‌شوند؛ بقیه اپ (ثبت دستی) همیشه در دسترس می‌ماند.
 - **گفتگو ذخیره می‌شود:** هر دور گفتگو در `ai_conversations` (و پیام‌ها در `ai_messages`) ثبت می‌شود و GET history مالکیت کاربر را بررسی می‌کند (گفتگوی کاربر دیگر ۴۰۴ می‌دهد).
+- **گاردریل قفل‌شده (سند ۹.۴) به سراغ هر پاسخ می‌آید:** پرامپت سیستمی گیت‌وی (`src/lib/ai-guardrails.ts`) ممنوعیت‌های سند را در **هر فراخوانی text** القا می‌کند (جعل داده غذایی، ادعای وزن دقیق از عکس، تشخیص پزشکی، تجویز دارو، ثبت بدون اجازه، منبع و اطمینان در تحلیل مهم). **علائم خطر و درخواست تشخیص/تجویز دارو در router چت، قبل از هر ابزار یا تصویر، با پاسخ «ارجاع» (`label` = `ارجاع`، `toolsUsed` = `[]`) به خدمات پزشکی پاسخ می‌گیرد** — بدون رفتن به ابزارها.
+- **حافظه مجاز مالک است:** GET/POST/PATCH/DELETE `/api/v1/ai/memory` فقط یادداشت‌های کاربر جاری را می‌بیند و تغییر می‌دهد؛ یادداشت کاربر دیگر همیشه ۴۰۴ می‌دهد. پیشنهادهای مشتق‌شده (غذاهای پرتکرار، زمان‌های معمول غذا) فقط از داده‌های **ثبت‌شده خود کاربر** می‌آیند و با ویرایش به یادداشت خودِ کاربر تبدیل می‌شوند.
+- **پاسخ‌های تکراری کاش می‌شوند:** پاسخ‌های راهنمای AI (داده‌های معمول، نه داده‌های زنده) با TTL کوتاه (۱۰ دقیقه) کاش می‌شوند تا مصرف توکن در سؤالهای تکراری صفر شود؛ داده‌های پرس‌وجو یا داده‌های زنده کاش نمی‌شوند.

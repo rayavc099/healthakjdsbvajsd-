@@ -1161,6 +1161,26 @@ components:
         toolId: { type: string }
         labelFa: { type: string }
         proposal: { type: object }
+    AiMemoryEntry:
+      type: object
+      description: یک یادداشت حافظه مجاز — فقط مالک آن را می‌بیند
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [favorite_food, frequent_meal, preference, goal, feedback, meal_time, adherence] }
+        kindLabelFa: { type: string }
+        title: { type: string }
+        content: { type: string, nullable: true }
+        source: { type: string, enum: [manual, derived] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AiMemorySuggestion:
+      type: object
+      description: پیشنهاد مشتق‌شده از داده‌های ثبت‌شده خود کاربر (غذاهای پرتکرار، زمان‌های معمول غذا)
+      properties:
+        kind: { type: string, enum: [favorite_food, meal_time] }
+        title: { type: string }
+        content: { type: string, nullable: true }
+        count: { type: integer }
     AiChatResponse:
       type: object
       properties:
@@ -1171,7 +1191,7 @@ components:
         cards: { type: array, items: { $ref: '#/components/schemas/AiChatCard' } }
         actions: { type: array, items: { $ref: '#/components/schemas/AiChatAction' }, description: پیشنهادهای نوشتنی؛ بدون تأیید هیچ‌کدام ثبت نمی‌شوند }
         sources: { type: array, items: { type: string } }
-        label: { type: string, description: همیشه «پیشنهاد AI» }
+        label: { type: string, description: «پیشنهاد AI» برای پاسخ‌های معمول؛ «ارجاع» برای پاسخ‌های گاردریل (علائم خطر / درخواست پزشکی) }
     PendingAction:
       type: object
       description: اقدام نوشتنی AI؛ فقط با تأیید صریح کاربر اجرا می‌شود
@@ -2793,7 +2813,10 @@ paths:
         نوشتنی (ثبت غذا/آب) فقط به‌صورت پیشنهادِ قابل‌تأیید
         برمی‌گردد و دستیار هرگز مستقیم نمی‌نویسد. سقف روزانه هوش مصنوعی
         با گیت‌وی P4-T01 یکسان است و Kill Switch پاسخ را با 503 قطع می‌کند.
-        پاسخ برچسب «پیشنهاد AI» دارد. گفتگو و پیام‌ها در جدول‌های
+        گاردریل قفل‌شده (سند ۹.۴): علائم خطر و درخواست تشخیص/تجویز دارو
+        بدون رفتن به ابزارها، با پاسخ «ارجاع» به خدمات پزشکی پاسخ می‌دهد.
+        پاسخ‌های راهنمای تکراری در بازه‌ی زمانی کوتاه ذخیره می‌شوند. پاسخ
+        برچسب «پیشنهاد AI» دارد. گفتگو و پیام‌ها در جدول‌های
         ai_conversations و ai_messages ذخیره می‌شوند.
       operationId: aiChat
       security: [{ bearerAuth: [] }]
@@ -2858,6 +2881,87 @@ paths:
                   ok: { type: boolean }
                   usage: { $ref: '#/components/schemas/AiUsageSummary' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/ai/memory:
+    get:
+      tags: [AI]
+      summary: حافظه مجاز کاربر (غذاهای علاقه، پرتکرار، هدف، بازخورد، زمان‌های معمول غذا)
+      description: >
+        یادداشت‌های دستی کاربر و پیشنهادهای مشتق‌شده از داده‌های ثبت‌شده خودش
+        (غذاهای پرتکرار، زمان‌های معمول غذا). هر یادداشت فقط مالک می‌بیند.
+      operationId: getAiMemory
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: یادداشت‌ها و پیشنهادها
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  entries:
+                    type: array
+                    items: { $ref: '#/components/schemas/AiMemoryEntry' }
+                  suggestions:
+                    type: array
+                    items: { $ref: '#/components/schemas/AiMemorySuggestion' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [AI]
+      summary: افزودن یادداشت به حافظه مجاز
+      description: >
+        یادداشت دستی (منبع manual). برای قبول پیشنهاد مشتق‌شده هم همین مسیر
+        با محتوای پیشنهادی استفاده می‌شود.
+      operationId: addAiMemoryEntry
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, title]
+              properties:
+                kind: { type: string, enum: [favorite_food, frequent_meal, preference, goal, feedback, meal_time, adherence] }
+                title: { type: string }
+                content: { type: string, nullable: true }
+      responses:
+        '201': { description: یادداشت افزوده شد, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, entry: { $ref: '#/components/schemas/AiMemoryEntry' } } } } } }
+        '400': { description: VALIDATION_ERROR }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/ai/memory/{id}:
+    patch:
+      tags: [AI]
+      summary: ویرایش یادداشت حافظه مجاز
+      description: یادداشت مشتق‌شده وقتی ویرایش می‌شود، خودِ کاربر می‌شود (منبع manual).
+      operationId: updateAiMemoryEntry
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind: { type: string, enum: [favorite_food, frequent_meal, preference, goal, feedback, meal_time, adherence] }
+                title: { type: string }
+                content: { type: string, nullable: true }
+      responses:
+        '200': { description: یادداشت به‌روزرسانی شد, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, entry: { $ref: '#/components/schemas/AiMemoryEntry' } } } } } }
+        '400': { description: VALIDATION_ERROR }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [AI]
+      summary: حذف یادداشت حافظه مجاز
+      operationId: deleteAiMemoryEntry
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: حذف شد, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, id: { type: string } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/v1/ai/gateway/status:
     get:
       tags: [AI]
@@ -3064,21 +3168,6 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: طرح قبلاً پردازش شده است }
-  /api/v1/ai/memory:
-    get:
-      tags: [AI]
-      summary: حافظه مجاز ذخیره‌شده دستیار برای کاربر
-      operationId: getAiMemory
-      security: [{ bearerAuth: [] }]
-      responses: { '200': { description: حافظه کاربر } }
-  /api/v1/ai/memory/{id}:
-    delete:
-      tags: [AI]
-      summary: حذف یک آیتم حافظه دستیار توسط کاربر
-      operationId: deleteAiMemory
-      security: [{ bearerAuth: [] }]
-      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
-      responses: { '200': { description: حذف شد } }
   /api/v1/subscription:
     get:
       tags: [Subscription]

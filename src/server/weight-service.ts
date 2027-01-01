@@ -11,7 +11,14 @@ import { getDb } from "@/data/db";
 import { bodyMeasurements, userGoals, userProfiles, weightLogs } from "@/data/schema";
 import { ageInYearsAt } from "@/lib/jalali";
 import { calculateBmi, waistToHeightRatio } from "@/lib/health-engine";
-import { computeWeightTrend, validateWeight, type WeightPoint, type WeightTrend } from "@/lib/weight";
+import {
+  buildWeightGoalLine,
+  computeWeightTrend,
+  validateWeight,
+  type WeightGoalLine,
+  type WeightPoint,
+  type WeightTrend,
+} from "@/lib/weight";
 
 export interface WeightEntryView {
   id: string;
@@ -53,6 +60,8 @@ export interface WeightReport {
   measurements: BodyMeasurementView | null;
   /** Persian guidance about consistent weigh-in conditions. */
   guidanceFa: string[];
+  /** The weight-goal trajectory line (P4-T12): anchor + motivating goal. */
+  goalLine: WeightGoalLine | null;
 }
 
 function round1(value: number): number {
@@ -244,6 +253,27 @@ export async function getWeightReport(
     .limit(1);
   const goal = goals[0] ?? null;
 
+  // P4-T12 — the goal line: anchor (خط منبری) + motivating trajectory (هدف محرک).
+  // The anchor is the weight at the moment the goal became effective: the
+  // earliest weigh-in on/after effectiveFrom, else the earliest weigh-in,
+  // else the profile's current weight. Never invented.
+  let goalLine: WeightGoalLine | null = null;
+  if (goal) {
+    const chronological = [...entries].reverse();
+    const effectiveTime = goal.effectiveFrom.getTime();
+    const anchorEntry =
+      chronological.find((e) => new Date(e.measuredAt).getTime() >= effectiveTime) ??
+      chronological[0];
+    const anchorDate = (anchorEntry?.measuredAt ?? goal.effectiveFrom.toISOString()).slice(0, 10);
+    const anchorWeightKg = anchorEntry?.weightKg ?? profile?.currentWeightKg ?? null;
+    goalLine = buildWeightGoalLine({
+      anchorWeightKg,
+      anchorDate,
+      targetWeightKg: goal.targetWeightKg,
+      goalType: goal.goalType,
+    });
+  }
+
   const measurements = await latestMeasurement(userId);
   const currentWeightKg = entries.length > 0 ? entries[0].weightKg : (profile?.currentWeightKg ?? null);
 
@@ -282,5 +312,6 @@ export async function getWeightReport(
     },
     measurements,
     guidanceFa: WEIGH_IN_GUIDANCE_FA,
+    goalLine,
   };
 }

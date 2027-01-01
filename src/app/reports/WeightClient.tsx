@@ -21,6 +21,18 @@ interface WeightTrend {
   messageFa: string;
 }
 
+interface WeightGoalLinePayload {
+  available: boolean;
+  anchorWeightKg: number;
+  anchorDate: string;
+  targetWeightKg: number | null;
+  weeklyRateKg: number;
+  projectedWeeks: number;
+  projectedDate: string | null;
+  points: Array<{ date: string; weightKg: number }>;
+  noteFa: string;
+}
+
 interface WeightReportPayload {
   entries: Array<{ id: string; weightKg: number; measuredAt: string }>;
   points: WeightPoint[];
@@ -42,6 +54,7 @@ interface WeightReportPayload {
     bodyFatPercent: number | null;
   } | null;
   guidanceFa: string[];
+  goalLine: WeightGoalLinePayload | null;
 }
 
 const CONFIDENCE_FA: Record<WeightTrend["confidence"], string> = {
@@ -56,6 +69,87 @@ const BMI_CATEGORY_FA: Record<string, string> = {
   overweight: "اضافه‌وزن",
   obese: "چاقی",
 };
+
+interface ChartAxisProps {
+  points: WeightPoint[];
+  goalLine: WeightGoalLinePayload | null;
+  minWeight: number;
+  span: number;
+}
+
+const PLOT_W = 190;
+const TOP = 15;
+const BOTTOM = 105;
+
+/**
+ * The weight chart (P1-T08 data, P4-T12 goal line): x maps DATES across the
+ * combined timeline (data + goal trajectory) so the dashed goal line aligns
+ * with the real weigh-ins. y maps weight, clamped so an out-of-range goal
+ * point still renders inside the plot.
+ */
+function ChartAxis({ points, goalLine, minWeight, span }: ChartAxisProps) {
+  const startOptions = [points[0]?.date, goalLine?.anchorDate].filter(Boolean) as string[];
+  const timelineStart = startOptions.sort((a, b) => (a < b ? -1 : 1))[0];
+  const endOptions = [points[points.length - 1]?.date, goalLine?.projectedDate].filter(
+    Boolean,
+  ) as string[];
+  const timelineEnd = endOptions.sort((a, b) => (a < b ? -1 : 1)).slice(-1)[0];
+
+  const toX = (date: string) => {
+    const start = Date.parse(`${timelineStart}T00:00:00Z`);
+    const end = Date.parse(`${timelineEnd}T00:00:00Z`);
+    const t = Date.parse(`${date}T00:00:00Z`);
+    const frac = end === start ? 0 : (t - start) / (end - start);
+    return 20 + frac * PLOT_W;
+  };
+  const toY = (weightKg: number) => {
+    const y = BOTTOM - ((weightKg - minWeight) / span) * (BOTTOM - TOP);
+    return Math.min(BOTTOM, Math.max(TOP, y));
+  };
+
+  return (
+    <>
+      {points.map((point) => {
+        const x = toX(point.date);
+        const y = toY(point.weightKg);
+        const avgY = point.movingAverageKg == null ? null : toY(point.movingAverageKg);
+        return (
+          <g key={point.date}>
+            <circle cx={x} cy={y} r={3} className={styles.dot} />
+            {avgY != null ? <circle cx={x} cy={avgY} r={2.5} className={styles.avgDot} /> : null}
+          </g>
+        );
+      })}
+      {points.length > 1 ? (
+        <polyline
+          className={styles.avgLine}
+          points={points
+            .map((point) => {
+              if (point.movingAverageKg == null) return null;
+              return `${toX(point.date)},${toY(point.movingAverageKg)}`;
+            })
+            .filter(Boolean)
+            .join(" ")}
+        />
+      ) : null}
+      {goalLine?.available ? (
+        <>
+          <line
+            className={styles.anchorLine}
+            x1={toX(goalLine.anchorDate)}
+            x2={PLOT_W + 20}
+            y1={toY(goalLine.anchorWeightKg)}
+            y2={toY(goalLine.anchorWeightKg)}
+          />
+          <polyline
+            className={styles.goalLine}
+            points={goalLine.points.map((p) => `${toX(p.date)},${toY(p.weightKg)}`).join(" ")}
+          />
+        </>
+      ) : null}
+    </>
+  );
+}
 
 /**
  * Weight and trend (P1-T08).
@@ -156,39 +250,29 @@ export function WeightClient({ initial }: { initial: WeightReportPayload }) {
         {points.length > 0 ? (
           <div className={styles.chart}>
             <svg viewBox={`0 0 ${Math.max(points.length * 40, 200)} 120`} className={styles.svg}>
-              {points.map((point, index) => {
-                const x = 20 + index * 40;
-                const y = 110 - ((point.weightKg - minWeight) / span) * 90;
-                const avgY =
-                  point.movingAverageKg == null
-                    ? null
-                    : 110 - ((point.movingAverageKg - minWeight) / span) * 90;
-                return (
-                  <g key={point.date}>
-                    <circle cx={x} cy={y} r={3} className={styles.dot} />
-                    {avgY != null ? <circle cx={x} cy={avgY} r={2.5} className={styles.avgDot} /> : null}
-                  </g>
-                );
-              })}
-              {points.length > 1 ? (
-                <polyline
-                  className={styles.avgLine}
-                  points={points
-                    .map((point, index) => {
-                      if (point.movingAverageKg == null) return null;
-                      const x = 20 + index * 40;
-                      const y = 110 - ((point.movingAverageKg - minWeight) / span) * 90;
-                      return `${x},${y}`;
-                    })
-                    .filter(Boolean)
-                    .join(" ")}
-                />
-              ) : null}
+              {/* P4-T12: date-based x axis so the goal trajectory aligns with the data. */}
+              <ChartAxis
+                points={points}
+                goalLine={report.goalLine}
+                minWeight={minWeight}
+                span={span}
+              />
             </svg>
             <p className={styles.legend}>
               <span className={styles.legendDot} /> هر ثبت · <span className={styles.legendAvg} /> میانگین
               متحرک ۷ روزه
+              {report.goalLine?.available ? (
+                <>
+                  {" · "}
+                  <span className={styles.legendDash} /> خط منبری
+                  {" · "}
+                  <span className={styles.legendGoal} /> هدف محرک
+                </>
+              ) : null}
             </p>
+            {report.goalLine?.available ? (
+              <p className={styles.trendMessage}>{report.goalLine.noteFa}</p>
+            ) : null}
           </div>
         ) : (
           <p className={styles.empty}>هنوز وزنی ثبت نکرده‌ای.</p>
@@ -209,6 +293,27 @@ export function WeightClient({ initial }: { initial: WeightReportPayload }) {
                 : "—"}
             </span>
           </div>
+          {report.goalLine?.available ? (
+            <>
+              <div className={styles.stat}>
+                <span className={styles.statLabel}>خط منبری</span>
+                <span className={styles.statValue}>
+                  {toFaDigits(report.goalLine.anchorWeightKg)} کیلوگرم
+                </span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statLabel}>هدف محرک</span>
+                <span className={styles.statValue}>
+                  {report.goalLine.targetWeightKg != null
+                    ? `${toFaDigits(report.goalLine.targetWeightKg)} کیلوگرم`
+                    : "—"}
+                  {report.goalLine.projectedDate
+                    ? ` · ${report.goalLine.projectedDate.slice(5).replace("-", "/")}`
+                    : ""}
+                </span>
+              </div>
+            </>
+          ) : null}
           <div className={styles.stat}>
             <span className={styles.statLabel}>دور کمر</span>
             <span className={styles.statValue}>

@@ -248,6 +248,130 @@ function toFaDigits(value: number): string {
   return String(value).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 }
 
+/**
+ * The weight-goal trajectory line (P4-T12): the anchor (خط منبری) and the
+ * motivating goal path (هدف محرک) toward the target weight.
+ *
+ * The trajectory is a conservative PLAN, never a promise: the weekly rate is
+ * kept inside a safe band and the note always says the real pace depends on
+ * the user's adherence. When there is no goal or no target, `available` is
+ * false and the payload carries no invented numbers.
+ */
+export interface WeightGoalLine {
+  /** False when there is no usable goal (nothing is invented). */
+  available: boolean;
+  /** The anchor weight the trajectory starts from (خط منبری). */
+  anchorWeightKg: number;
+  /** The anchor date (YYYY-MM-DD), UTC-stable. */
+  anchorDate: string;
+  /** The motivating goal weight (هدف محرک). */
+  targetWeightKg: number | null;
+  /** Planned weekly change in kg, kept inside the safe band. */
+  weeklyRateKg: number;
+  /** Weeks to the projected target (0 when already at the target). */
+  projectedWeeks: number;
+  /** Projected target date (YYYY-MM-DD), or null when unknown. */
+  projectedDate: string | null;
+  /** Weekly trajectory points from the anchor to the target. */
+  points: Array<{ date: string; weightKg: number }>;
+  /** Persian note: the trajectory is an estimate, not a promise. */
+  noteFa: string;
+}
+
+/** Safe planned weekly change, in kg (P4-T12). */
+export const SAFE_WEEKLY_LOSE_KG = 0.75;
+export const SAFE_WEEKLY_GAIN_KG = 0.5;
+
+/**
+ * Build the goal-line trajectory from an anchor weight to a target weight.
+ * Pure function — no database, no clock: the caller supplies both dates.
+ */
+export function buildWeightGoalLine(input: {
+  anchorWeightKg: number | null | undefined;
+  anchorDate: string | null | undefined;
+  targetWeightKg: number | null | undefined;
+  goalType: string | null | undefined;
+}): WeightGoalLine {
+  const unavailable: WeightGoalLine = {
+    available: false,
+    anchorWeightKg: 0,
+    anchorDate: "",
+    targetWeightKg: input.targetWeightKg ?? null,
+    weeklyRateKg: 0,
+    projectedWeeks: 0,
+    projectedDate: null,
+    points: [],
+    noteFa: "تا زمانی که هدف وزن مشخص باشد، خط هدف نمایش داده می‌شود.",
+  };
+
+  const anchor = input.anchorWeightKg;
+  const target = input.targetWeightKg;
+  if (
+    anchor == null ||
+    target == null ||
+    !input.anchorDate ||
+    (input.goalType !== "lose" && input.goalType !== "gain" && input.goalType !== "maintain")
+  ) {
+    return unavailable;
+  }
+  if (anchor < MIN_WEIGHT_KG || anchor > MAX_WEIGHT_KG) return unavailable;
+  if (target < MIN_WEIGHT_KG || target > MAX_WEIGHT_KG) return unavailable;
+
+  const anchorDate = input.anchorDate.slice(0, 10);
+  const anchorTime = Date.parse(`${anchorDate}T00:00:00Z`);
+  if (Number.isNaN(anchorTime)) return unavailable;
+
+  const diff = target - anchor;
+  const plannedRate =
+    input.goalType === "gain"
+      ? SAFE_WEEKLY_GAIN_KG
+      : input.goalType === "lose"
+        ? SAFE_WEEKLY_LOSE_KG
+        : 0;
+  // Never plan a weekly change that overshoots the remaining distance.
+  // Rounded to 2 decimals (one decimal would turn 0.75 into 0.8, and the
+  // projected-week count subtracts an epsilon so a float remainder just
+  // above a whole week does not add a phantom extra week.
+  const weeklyRateKg = Math.round(Math.min(plannedRate, Math.max(Math.abs(diff), 0.05)) * 100) / 100;
+  const projectedWeeks =
+    Math.abs(diff) < 0.05 || weeklyRateKg === 0
+      ? 0
+      : Math.ceil(Math.abs(diff) / weeklyRateKg - 1e-6);
+
+  const step = Math.sign(diff);
+  const points: Array<{ date: string; weightKg: number }> = [];
+  for (let week = 0; week <= projectedWeeks; week += 1) {
+    const date = new Date(anchorTime + week * 7 * 24 * 3600 * 1000)
+      .toISOString()
+      .slice(0, 10);
+    const isLast = week === projectedWeeks;
+    const weightKg = isLast ? round1(target) : round1(anchor + step * weeklyRateKg * week);
+    points.push({ date, weightKg });
+  }
+
+  const projectedDate =
+    projectedWeeks > 0 ? points[points.length - 1].date : new Date(anchorTime).toISOString().slice(0, 10);
+
+  const goalWord =
+    input.goalType === "lose" ? "کاهش" : input.goalType === "gain" ? "افزایش" : "حفظ";
+  const noteFa =
+    projectedWeeks === 0
+      ? "هدف حفظ وزن است؛ خط هدف همان خط منبری است."
+      : `خط هدف یک پیش‌بینی محافظه‌کارانه است، نه وعده: با نرخ ${weeklyRateKg} کیلوگرم در هفته ${goalWord} وزنی پیش‌بینی شده، ولی سرعت واقعی به التزام شما به تغذیه و تمرین بستگی دارد.`;
+
+  return {
+    available: true,
+    anchorWeightKg: round1(anchor),
+    anchorDate,
+    targetWeightKg: round1(target),
+    weeklyRateKg,
+    projectedWeeks,
+    projectedDate,
+    points,
+    noteFa,
+  };
+}
+
 /** The guidance shown next to the weight input (consistent conditions). */
 export const WEIGH_IN_GUIDANCE_FA = [
   "وزن‌کشی در ساعت ثابت صبح، بعد از دستشویی و پیش از خوردن صبحانه",

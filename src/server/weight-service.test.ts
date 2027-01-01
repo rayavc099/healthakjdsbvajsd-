@@ -184,3 +184,109 @@ describe("a real three-week history (P1-T08)", () => {
     expect(report.points[20].movingAverageKg).not.toBe(report.points[20].weightKg);
   });
 });
+
+describe("getWeightReport goal line (P4-T12)", () => {
+  it("returns the goal line: anchor from the earliest weigh-in, decreasing to the target", async () => {
+    const report = await service.getWeightReport(USER);
+    const line = report.goalLine;
+    expect(line).not.toBeNull();
+    expect(line!.available).toBe(true);
+    // The existing entries predate the goal's effectiveFrom, so the anchor is
+    // the earliest weigh-in overall — never an invented number.
+    expect(line!.anchorWeightKg).toBe(report.entries[report.entries.length - 1].weightKg);
+    expect(line!.anchorDate).toBe(report.entries[report.entries.length - 1].measuredAt.slice(0, 10));
+    expect(line!.targetWeightKg).toBe(68);
+    expect(line!.weeklyRateKg).toBeGreaterThan(0);
+    expect(line!.projectedDate).not.toBeNull();
+    expect(line!.points[0].weightKg).toBe(line!.anchorWeightKg);
+    expect(line!.points[line!.points.length - 1].weightKg).toBe(68);
+    for (let i = 1; i < line!.points.length; i += 1) {
+      expect(line!.points[i].weightKg).toBeLessThan(line!.points[i - 1].weightKg);
+    }
+    expect(line!.noteFa).toContain("پیش‌بینی");
+  });
+
+  it("returns null when the user has no active goal", async () => {
+    const db = (await import("@/data/db")).getDb();
+    await db.insert(schema.users).values({ id: "user_nogoal_t12", timezone: "Asia/Tehran", locale: "fa" });
+    await db.insert(schema.userProfiles).values({
+      id: "profile_nogoal_t12",
+      userId: "user_nogoal_t12",
+      sexForFormula: "male",
+      birthDate: "1995-04-12",
+      heightCm: 175,
+      currentWeightKg: 75,
+      activityLevel: "moderate",
+      consentHealthDataAt: new Date(),
+    });
+    const report = await service.getWeightReport("user_nogoal_t12");
+    expect(report.goalLine).toBeNull();
+  });
+
+  it("falls back to the profile weight as the anchor when nothing was weighed in", async () => {
+    const db = (await import("@/data/db")).getDb();
+    await db.insert(schema.users).values({ id: "user_noweight_t12", timezone: "Asia/Tehran", locale: "fa" });
+    await db.insert(schema.userProfiles).values({
+      id: "profile_noweight_t12",
+      userId: "user_noweight_t12",
+      sexForFormula: "female",
+      birthDate: "1990-01-01",
+      heightCm: 165,
+      currentWeightKg: 65,
+      activityLevel: "light",
+      consentHealthDataAt: new Date(),
+    });
+    await db.insert(schema.userGoals).values({
+      id: "goal_noweight_t12",
+      userId: "user_noweight_t12",
+      goalType: "lose",
+      activityLevel: "light",
+      sessionsPerWeek: 2,
+      estimatedBmr: 1300,
+      estimatedTdee: 1750,
+      goalKcal: 1750,
+      targetWeightKg: 60,
+      formulaVersion: "v1",
+      effectiveFrom: new Date("2026-11-01T00:00:00Z"),
+    });
+    const report = await service.getWeightReport("user_noweight_t12");
+    expect(report.goalLine).not.toBeNull();
+    expect(report.goalLine!.anchorWeightKg).toBe(65);
+    expect(report.goalLine!.anchorDate).toBe("2026-11-01");
+  });
+
+  it("anchors on the earliest weigh-in on/after the goal's effective date", async () => {
+    const db = (await import("@/data/db")).getDb();
+    await db.insert(schema.users).values({ id: "user_anchor_t12", timezone: "Asia/Tehran", locale: "fa" });
+    await db.insert(schema.userProfiles).values({
+      id: "profile_anchor_t12",
+      userId: "user_anchor_t12",
+      sexForFormula: "male",
+      birthDate: "1995-04-12",
+      heightCm: 175,
+      currentWeightKg: 72,
+      activityLevel: "moderate",
+      consentHealthDataAt: new Date(),
+    });
+    await db.insert(schema.userGoals).values({
+      id: "goal_anchor_t12",
+      userId: "user_anchor_t12",
+      goalType: "lose",
+      activityLevel: "moderate",
+      sessionsPerWeek: 3,
+      estimatedBmr: 1700,
+      estimatedTdee: 2550,
+      goalKcal: 2050,
+      targetWeightKg: 68,
+      formulaVersion: "v1",
+      effectiveFrom: new Date("2026-11-01T00:00:00Z"),
+    });
+    await service.logWeight("user_anchor_t12", 74.5, new Date("2026-10-20T06:00:00Z"));
+    await service.logWeight("user_anchor_t12", 74.1, new Date("2026-11-10T06:00:00Z"));
+    await service.logWeight("user_anchor_t12", 73.9, new Date("2026-11-25T06:00:00Z"));
+    const report = await service.getWeightReport("user_anchor_t12");
+    expect(report.goalLine).not.toBeNull();
+    expect(report.goalLine!.anchorDate).toBe("2026-11-10");
+    expect(report.goalLine!.anchorWeightKg).toBe(74.1);
+  });
+});

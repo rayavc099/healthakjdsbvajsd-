@@ -198,10 +198,20 @@ describe("P2-T05 — the analysis endpoint", () => {
     expect((await res.json()).code).toBe("PHOTO_TOO_LARGE");
   });
 
-  it("asks for the dish when the user picked none", async () => {
-    const res = await analyzeRoute.POST(photoForm());
+  it("asks for the dish when the user picked none and sent no photo", async () => {
+    const res = await analyzeRoute.POST(
+      jsonRequest("http://localhost/api/v1/meals/analyze-image", {}),
+    );
     expect(res.status).toBe(422);
     expect((await res.json()).code).toBe("DISH_REQUIRED");
+  });
+
+  it("reports that vision is unavailable when no dish was picked and the gateway is simulated", async () => {
+    // No AI_PROVIDER_API_KEY in the test environment → the gateway is in
+    // simulated mode and makes no claim about the photo.
+    const res = await analyzeRoute.POST(photoForm());
+    expect(res.status).toBe(422);
+    expect((await res.json()).code).toBe("VISION_UNAVAILABLE");
   });
 
   it("lists the dishes for the quick selection", async () => {

@@ -240,12 +240,22 @@ describe("P2-T05 — the proposal", () => {
     expect(result.value.proposal.warnings.length).toBeGreaterThan(0);
   });
 
-  it("asks for the dish when the user picked none", async () => {
+  it("asks for the dish when the user picked none and sent no photo", async () => {
     await givePremiumPlan(userId);
-    const result = await photo.analyzePhoto({ userId, bytes: JPEG_BYTES });
+    const result = await photo.analyzePhoto({ userId });
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.code).toBe("DISH_REQUIRED");
+  });
+
+  it("reports that vision is unavailable when a photo is sent but no dish was picked", async () => {
+    await givePremiumPlan(userId);
+    // No provider key in the test environment → the gateway is simulated
+    // and makes no claim about the photo.
+    const result = await photo.analyzePhoto({ userId, bytes: JPEG_BYTES });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.code).toBe("VISION_UNAVAILABLE");
   });
 
   it("refuses a dish that does not exist", async () => {

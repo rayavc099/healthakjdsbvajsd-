@@ -206,6 +206,14 @@ export function buildSimulatorProposal(input: {
   portions?: number;
   /** True when the dish was typed by hand rather than picked from the library. */
   freeText?: boolean;
+  /**
+   * P4-T04 — when the dish came from the gateway's vision model (not the
+   * manual selection), the proposal carries the model as its source, the
+   * model's version and the model's dish confidence.
+   */
+  source?: PhotoAnalysisSource;
+  modelVersion?: string;
+  confidence?: number;
 }): PhotoAnalysisProposal {
   const portions = isValidPortions(input.portions) ? input.portions : 1;
   const components: PhotoComponent[] = [];
@@ -270,17 +278,22 @@ export function buildSimulatorProposal(input: {
     });
   }
 
+  const fromModel = input.source === "model";
   warnings.push(
-    "عکس هنوز با مدل واقعی تحلیل نشده است — اجزا از روی غذایی که خودتان انتخاب کردید پیشنهاد شده است.",
+    fromModel
+      ? "عکس با مدل تصویری گیت‌وی تحلیل شد — اجزا از روی دستور واقعی این غذا پیشنهاد شده‌اند."
+      : "عکس هنوز با مدل واقعی تحلیل نشده است — اجزا از روی غذایی که خودتان انتخاب کردید پیشنهاد شده است.",
   );
   warnings.push("مقدارها تخمینی‌اند و بازهٔ عدم‌قطعیت دارند؛ عدد نهایی بعد از تأیید شما از دیتابیس مرجع حساب می‌شود.");
 
   return {
-    source: "simulator",
-    modelVersion: PHOTO_SIMULATOR_VERSION,
+    source: input.source ?? "simulator",
+    modelVersion: input.modelVersion ?? PHOTO_SIMULATOR_VERSION,
     isFoodImage: true,
     dishNameFa: input.dishNameFa,
-    confidence: input.freeText ? DISH_CONFIDENCE_FREE_TEXT : DISH_CONFIDENCE_KNOWN,
+    confidence:
+      input.confidence ??
+      (input.freeText ? DISH_CONFIDENCE_FREE_TEXT : DISH_CONFIDENCE_KNOWN),
     portions,
     components,
     questions,

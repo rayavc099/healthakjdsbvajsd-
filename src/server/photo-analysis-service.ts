@@ -32,6 +32,7 @@ import {
   type SimulatorIngredient,
 } from "@/lib/photo-analysis";
 import { faSearchKey, normalizeFaText } from "@/lib/fa";
+import { analyzeImage } from "@/server/ai-gateway";
 import {
   computeMealNutrition,
   createMeal,
@@ -373,6 +374,13 @@ export async function analyzePhoto(input: {
   let ingredients: SimulatorIngredient[] = [];
   let dishNameFa = input.dishNameFa?.trim() || null;
   let freeText = false;
+  let modelConfidence: number | null = null;
+  let modelVersion: string | null = null;
+  let resolvedRecipeId: string | null = null;
+  // True when the gateway already logged this analysis (vision path) — the
+  // gateway writes the usage row itself, so the local log must not repeat
+  // it (that would double-count against the plan's daily photo cap).
+  let visionLogged = false;
 
   if (input.recipeId) {
     const loaded = await loadDishIngredients(input.recipeId);
@@ -396,6 +404,60 @@ export async function analyzePhoto(input: {
     // The proposal is then only as good as the user's own list — so the
     // confidence stays low and the components are the ones they add.
     freeText = true;
+  } else if (input.bytes && input.bytes.length > 0) {
+    // ---- P4-T04: no dish picked — ask the gateway's vision model ----
+    const sniffed = sniffPhotoType(input.bytes);
+    if (!sniffed) {
+      await logAnalysis({ userId: input.userId, status: "error", errorCode: "PHOTO_TYPE_NOT_ALLOWED" });
+      return {
+        ok: false,
+        code: "PHOTO_TYPE_NOT_ALLOWED",
+        messageFa: "این فایل یک تصویر معتبر نیست (JPEG، PNG یا WebP).",
+      };
+    }
+    const vision = await analyzePhotoVision({
+      userId: input.userId,
+      bytes: input.bytes,
+      mimeType: sniffed,
+    });
+    visionLogged = true;
+    if (!vision.ok) {
+      // Safe response: the model did not (or could not) identify the dish.
+      // The manual dish selection stays available; nothing is stored yet.
+      return { ok: false, code: vision.code, messageFa: vision.messageFa };
+    }
+    modelConfidence = vision.value.confidence;
+    modelVersion = "vision-gateway";
+    const found = await findDishByName(input.userId, vision.value.dishNameFa!);
+    if (found && "recipeId" in found) {
+      const loaded = await loadDishIngredients(found.recipeId);
+      if (loaded && loaded.length > 0) {
+        ingredients = loaded;
+        resolvedRecipeId = found.recipeId;
+        const [recipe] = await db
+          .select({ titleFa: schema.recipes.titleFa })
+          .from(schema.recipes)
+          .where(eq(schema.recipes.id, found.recipeId))
+          .limit(1);
+        dishNameFa = recipe?.titleFa ?? vision.value.dishNameFa;
+      } else {
+        freeText = true;
+        dishNameFa = vision.value.dishNameFa;
+      }
+    } else if (found && "foodItemId" in found) {
+      // The user's own food: we know the name, not the composition.
+      freeText = true;
+      dishNameFa = vision.value.dishNameFa;
+    } else {
+      // The model named a dish the library does not know: do NOT guess
+      // its components. Ask the user to pick manually.
+      await logAnalysis({ userId: input.userId, status: "error", errorCode: "DISH_NOT_IN_LIBRARY" });
+      return {
+        ok: false,
+        code: "DISH_NOT_IN_LIBRARY",
+        messageFa: `غذای «${vision.value.dishNameFa}» در کتابخانه یافت نشد. از انتخاب دستی غذا استفاده کنید.`,
+      };
+    }
   } else {
     await logAnalysis({ userId: input.userId, status: "error", errorCode: "DISH_REQUIRED" });
     return {
@@ -422,7 +484,7 @@ export async function analyzePhoto(input: {
       bytes: input.bytes,
       mimeType: sniffed,
       dishNameFa,
-      recipeId: input.recipeId ?? null,
+      recipeId: input.recipeId ?? resolvedRecipeId ?? null,
     });
     if (!saved.ok) {
       await logAnalysis({ userId: input.userId, status: "error", errorCode: saved.code });
@@ -436,10 +498,152 @@ export async function analyzePhoto(input: {
     ingredients,
     portions: isValidPortions(input.portions) ? input.portions : 1,
     freeText,
+    source: modelVersion ? "model" : undefined,
+    modelVersion: modelVersion ?? undefined,
+    confidence: modelConfidence ?? undefined,
   });
 
-  await logAnalysis({ userId: input.userId, status: "success" });
+  if (!visionLogged) {
+    await logAnalysis({ userId: input.userId, status: "success" });
+  }
   return { ok: true, value: { proposal, photoId } };
+}
+
+/* ------------------------------------------------- P4-T04: the vision model */
+
+/**
+ * What the gateway's vision model is asked to return.
+ *
+ * The prompt demands strict JSON; the gateway extracts the JSON object from
+ * the completion and hands it back as `analysis`. Anything else means the
+ * model did not answer in the shape the flow needs.
+ */
+const VISION_PROMPT =
+  "این عکس را تحلیل کن. اگر غذا است، نام دقیق آن را به فارسی بنویس و اطمینان (۰ تا ۱) خود را بفرست. " +
+  "پاسخ را فقط در قالب JSON بساز: {\"dishNameFa\": string|null, \"isFood\": boolean, \"confidence\": number}. " +
+  "اگر عکس غذا نیست یا تار است، dishNameFa را null و isFood را false بگذار.";
+
+export interface VisionDishResult {
+  dishNameFa: string | null;
+  isFood: boolean;
+  confidence: number;
+}
+
+/**
+ * Ask the gateway's vision model what the photo shows (P4-T04).
+ *
+ * This is the REAL model path — it goes through the same gateway as every
+ * other AI feature (kill switch, daily cap, provider chain, usage log).
+ * The result is only ever a PROPOSAL: nothing is logged from it.
+ *
+ * The model never decides the components directly. Its answer is only the
+ * dish's NAME — the proposal's ingredients always come from the dish's
+ * real recipe in the reference database (or from the user's own foods),
+ * so every number still traces back to `food_nutrients`.
+ */
+export async function analyzePhotoVision(input: {
+  userId: string;
+  bytes: Uint8Array;
+  mimeType: string;
+}): Promise<PhotoResult<VisionDishResult>> {
+  const base64 = Buffer.from(input.bytes).toString("base64");
+  const result = await analyzeImage({
+    userId: input.userId,
+    feature: "photo_analysis",
+    imageBase64: base64,
+    mimeType: input.mimeType,
+    prompt: VISION_PROMPT,
+  });
+
+  if (!result.ok) {
+    // The gateway refused (kill switch, cap, provider error): surface its
+    // safe message; the manual path stays available.
+    return {
+      ok: false,
+      code: result.code ?? "AI_ERROR",
+      messageFa: result.messageFa ?? "تحلیل تصویر ممکن نبود. از ثبت دستی استفاده کنید.",
+    };
+  }
+
+  if (result.simulated) {
+    // No real model is configured: the gateway's simulator makes NO claim
+    // about the photo. The dish must come from the user's own selection.
+    return {
+      ok: false,
+      code: "VISION_UNAVAILABLE",
+      messageFa:
+        "در این حالت مالی واقعی تحلیل تصویر فعال نیست. غذای عکس را از لیست دستی انتخاب کنید.",
+    };
+  }
+
+  if (!result.parsed || !result.analysis || typeof result.analysis !== "object") {
+    return {
+      ok: false,
+      code: "VISION_UNREADABLE",
+      messageFa:
+        "پاسخ مدل تصویر قابل خواندن نبود. غذای عکس را از لیست دستی انتخاب کنید.",
+    };
+  }
+
+  const analysis = result.analysis as {
+    dishNameFa?: unknown;
+    isFood?: unknown;
+    confidence?: unknown;
+  };
+  const isFood = analysis.isFood === true;
+  const dishNameFa =
+    typeof analysis.dishNameFa === "string" && analysis.dishNameFa.trim().length > 0
+      ? analysis.dishNameFa.trim()
+      : null;
+  const confidence =
+    typeof analysis.confidence === "number" &&
+    Number.isFinite(analysis.confidence) &&
+    analysis.confidence >= 0 &&
+    analysis.confidence <= 1
+      ? analysis.confidence
+      : 0;
+
+  if (!isFood || !dishNameFa) {
+    return {
+      ok: false,
+      code: "PHOTO_NOT_FOOD",
+      messageFa:
+        "این عکس غذا به نظر نمی‌رسد یا تحلیل نشده است. از ثبت دستی استفاده کنید.",
+    };
+  }
+
+  return { ok: true, value: { dishNameFa, isFood, confidence } };
+}
+
+/**
+ * Find the dish the vision model named in the recipe library (or the
+ * user's own foods). Returns the recipe id (to load real ingredients) or
+ * a user-food id, or null when nothing matches.
+ */
+async function findDishByName(
+  userId: string,
+  dishNameFa: string,
+): Promise<{ recipeId: string } | { foodItemId: string } | null> {
+  const db = getDb();
+  const needle = faSearchKey(normalizeFaText(dishNameFa));
+
+  // Published recipes first — their ingredients are real and complete.
+  const recipes = await loadRecipes({ status: "published" });
+  const recipe = recipes.find(
+    (r) => faSearchKey(normalizeFaText(r.titleFa)) === needle,
+  );
+  if (recipe) return { recipeId: recipe.id };
+
+  // Then the user's own foods — they may photograph their own dish.
+  const ownFoods = await db
+    .select({ id: schema.foodItems.id, nameFa: schema.foodItems.nameFa })
+    .from(schema.foodItems)
+    .where(eq(schema.foodItems.ownerUserId, userId))
+    .limit(100);
+  const ownFood = ownFoods.find(
+    (f) => faSearchKey(normalizeFaText(f.nameFa ?? "")) === needle,
+  );
+  return ownFood ? { foodItemId: ownFood.id } : null;
 }
 
 /* ------------------------------------------------------- the final meal */

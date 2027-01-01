@@ -1660,8 +1660,12 @@ paths:
         «درجهٔ اطمینان» پیشنهاد می‌شوند. روغن و سس — که از عکس معلوم نیست — به‌صورت
         پرسش از کاربر مطرح می‌شوند و قلم خودکار اضافه نمی‌شوند. هیچ وعده‌ای در این
         مسیر ثبت نمی‌شود؛ ثبت فقط با مسیر preview → commit انجام می‌شود.
-        تا پیش از P4 مدل واقعی وصل نیست و «شبیه‌ساز قواعد قطعی» به‌جای آن کار می‌کند؛
-        کاربر غذای داخل عکس را انتخاب می‌کند.
+        از P4-T04، اگر کاربر غذایی انتخاب نکرده باشد، گیت‌وی با مدل تصویری خود
+        غذای عکس را شناسایی می‌کند و پیشنهاد روی اجزای واقعی همان غذا در کتابخانه
+        ساخته می‌شود (proposal.source = model). اگر مدل غذای عکس را نمی‌شناسد
+        (عکس غیرغذایی، تار، یا غذای خارج از کتابخانه)، پاسخ امن برمی‌گردد و
+        مسیر انتخاب دستی غذا باز می‌ماند. در حالت شبیه‌ساز گیت‌وی (بدون کلید
+        Provider) تحلیل تصویر دعوی ندارد و VISION_UNAVAILABLE برمی‌گردد.
       operationId: analyzeMealImage
       security: [{ bearerAuth: [] }]
       requestBody:
@@ -1687,7 +1691,7 @@ paths:
         '200': { description: اجزای پیشنهادی با اطمینان, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoAnalysisResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '422': { $ref: '#/components/responses/ValidationError' }
+        '422': { description: 'VALIDATION_ERROR · PHOTO_TYPE_NOT_ALLOWED · DISH_NOT_FOUND · DISH_REQUIRED · VISION_UNAVAILABLE (شبیه‌ساز) · VISION_UNREADABLE (پاسخ مدل ناخوانده است) · PHOTO_NOT_FOOD (عکس غیرغذایی) · DISH_NOT_IN_LIBRARY (غذای مدل در کتابخانه نیست)' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
     get:
       tags: [Foods]

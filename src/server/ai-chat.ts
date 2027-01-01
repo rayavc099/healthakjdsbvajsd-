@@ -36,6 +36,7 @@ import {
 import { aiReplyCache } from "@/lib/ai-cache";
 import { normalizeFaText, smoothFaText, formatFaNumber, parseFaNumber } from "@/lib/fa";
 import { aiErrorReply, isAiErrorCode } from "@/lib/ai-errors";
+import { generateAssistantText } from "@/server/ai-text";
 
 /* ------------------------------------------------------------------ types */
 
@@ -207,7 +208,7 @@ function extractFoodDescription(text: string): string | null {
 type RouteResult =
   | { kind: "reply"; reply: ChatReply }
   | { kind: "tool"; toolId: string; args: Record<string, unknown>; build: (data: unknown) => ChatReply | null }
-  | { kind: "guidance"; text: string; cards: ChatCard[] };
+  | { kind: "guidance"; text: string; cards: ChatCard[]; generic?: boolean };
 
 /**
  * The deterministic router. Ordered rules; the first match wins. Write
@@ -320,9 +321,14 @@ function routeMessage(text: string): RouteResult {
     };
   }
 
-  /* ---- fallback ---- */
+  /* ---- fallback: free-form / unmatched question ----
+     P4-T08 generic text generation: instead of only a static capability
+     list, ask the gateway to generate a natural-language answer. The
+     guardrail system prompt (added by the gateway) keeps it from
+     fabricating data, and the reply carries no data card. */
   return {
     kind: "guidance",
+    generic: true,
     text: "من دستیار سلامت شما هستم. می‌توانم درباره کالری، ماکرو، آب، BMI، انرژی، جست‌وجوی غذا، رسپی، برنامه تمرینی و پیشرفت شما پاسخ دهم؛ و می‌توانم برایتان غذا یا آب ثبت کنم — بعد از تأیید شما.",
     cards: [
       infoCard("کاربری‌های دستیار", "کالری و ماکرو امروز · آب · BMI · انرژی و هدف · جست‌وجوی غذا · رسپی · برنامه تمرینی · پیشرفت"),
@@ -773,6 +779,10 @@ export async function handleChat(input: {
   // P4-T06 adds the allergy-conflict guardrail: a food that matches the
   // user's declared allergy is refused before any data tool or photo flow.
   let reply: ChatReply;
+  // True when this turn already went through the gateway (photo analysis or
+  // generic text generation), which logs its own usage row. We then skip the
+  // extra chat-turn row so each turn counts exactly once against the cap.
+  let gatewayLogged = false;
   const allergyReply = message ? await checkAllergyConflict(input.userId, message) : null;
   if (message && hasDangerSymptom(message)) {
     reply = referralReply(DANGER_REFERRAL_FA, "ارجاع پزشکی");
@@ -783,6 +793,7 @@ export async function handleChat(input: {
   } else if (input.imageBase64 && input.mimeType) {
     // Photo input takes priority over text routing.
     reply = await handlePhotoInput(input.userId, input.imageBase64, input.mimeType);
+    gatewayLogged = true; // analyzeImage already logged this turn.
   } else {
     const route = routeMessage(message);
     if (route.kind === "guidance") {
@@ -794,6 +805,17 @@ export async function handleChat(input: {
       const cached = aiReplyCache.get<ChatReply>(input.userId, cacheKey);
       if (cached) {
         reply = cached;
+      } else if (route.generic) {
+        // P4-T08 generic text generation: for free-form questions, ask the
+        // gateway for a natural-language answer (guardrail-injected, no data
+        // card). The result is cached like any other guidance reply.
+        reply = await generateAssistantText({
+          userId: input.userId,
+          question: message,
+          conversationId: input.conversationId ?? null,
+        });
+        gatewayLogged = true; // completeText already logged this turn.
+        aiReplyCache.set(input.userId, cacheKey, reply);
       } else {
         reply = {
           text: route.text,
@@ -885,7 +907,9 @@ export async function handleChat(input: {
     createdAt: new Date(),
   });
 
-  await logAiUsageForChat(input.userId, "chat", requestId, "success", null, conversationId);
+  if (!gatewayLogged) {
+    await logAiUsageForChat(input.userId, "chat", requestId, "success", null, conversationId);
+  }
   return { ok: true, conversationId, reply };
 }
 

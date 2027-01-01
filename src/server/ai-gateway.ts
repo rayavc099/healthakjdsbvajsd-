@@ -38,6 +38,7 @@ import {
   subscriptions,
 } from "@/data/schema";
 import { SYSTEM_PROMPT_FA } from "@/lib/ai-guardrails";
+import { smoothFaText } from "@/lib/fa";
 
 /* ------------------------------------------------------------------ types */
 
@@ -640,7 +641,8 @@ export async function completeText(input: {
     });
     return {
       ok: true,
-      text,
+      // P4-T07 character smoothing on the simulator's own text too.
+      text: smoothFaText(text),
       requestId,
       provider: "simulated",
       model: "simulated-text",
@@ -686,7 +688,8 @@ export async function completeText(input: {
       });
       return {
         ok: true,
-        text: completion.text,
+        // P4-T07: smooth provider text before it reaches any caller.
+        text: smoothFaText(completion.text),
         requestId,
         provider: provider.name,
         model,

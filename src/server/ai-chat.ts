@@ -34,7 +34,8 @@ import {
   isMedicalRequest,
 } from "@/lib/ai-guardrails";
 import { aiReplyCache } from "@/lib/ai-cache";
-import { normalizeFaText, formatFaNumber, parseFaNumber } from "@/lib/fa";
+import { normalizeFaText, smoothFaText, formatFaNumber, parseFaNumber } from "@/lib/fa";
+import { aiErrorReply, isAiErrorCode } from "@/lib/ai-errors";
 
 /* ------------------------------------------------------------------ types */
 
@@ -552,15 +553,19 @@ async function handlePhotoInput(
 ): Promise<ChatReply> {
   const outcome = await executeAiTool(userId, "analyze_meal_image", { imageBase64, mimeType });
   if (!outcome.ok) {
-    return {
-      text: outcome.messageFa ?? "تحلیل تصویر ممکن نبود.",
-      cards: [infoCard("تحلیل تصویر", "تحلیل تصویر در این لحظه ممکن نیست؛ از مسیر دستی ثبت غذا استفاده کنید.")],
-      actions: [],
-      label: LABEL,
-      confidence: null,
-      toolsUsed: ["analyze_meal_image"],
-      sources: [],
-    };
+    // P4-T07 error strategy: an AI-layer failure (unreachable/timeout/etc.)
+    // becomes one honest reply; other failures keep the photo-specific note.
+    return isAiErrorCode(outcome.code)
+      ? aiErrorReply(outcome.code)
+      : {
+          text: outcome.messageFa ?? "تحلیل تصویر ممکن نبود.",
+          cards: [infoCard("تحلیل تصویر", "تحلیل تصویر در این لحظه ممکن نیست؛ از مسیر دستی ثبت غذا استفاده کنید.")],
+          actions: [],
+          label: LABEL,
+          confidence: null,
+          toolsUsed: ["analyze_meal_image"],
+          sources: [],
+        };
   }
   const data = outcome.data as {
     simulated: boolean;
@@ -573,7 +578,7 @@ async function handlePhotoInput(
   const analysisText =
     data.simulated
       ? "تحلیل در حالت شبیه‌ساز است؛ هیچ‌عددی از آن اعتبار ندارد."
-      : data.content ?? "تحلیل pristine نشد.";
+      : smoothFaText(data.content ?? "تحلیل انجام نشد.");
   return {
     text: data.simulated
       ? "عکس را دریافت کردم، اما در حالتِ شبیه‌ساز گیت‌وی، تحلیل واقعی تولید نمی‌شود. از مسیر دستی ثبت غذا استفاده کنید یا یک Provider واقعی تنظیم کنید."
@@ -807,15 +812,20 @@ export async function handleChat(input: {
       } else {
         const outcome = await executeAiTool(input.userId, route.toolId, route.args);
         if (!outcome.ok) {
-          reply = {
-            text: outcome.messageFa ?? "این سؤال را به این شکل پاسخ دادنم ممکن نبود.",
-            cards: [infoCard("دستیار", "برای پاسخ دقیق‌تر، پروفایل خود را کامل کنید یا سؤال را دقیق‌تر بنویسید.")],
-            actions: [],
-            label: LABEL,
-            confidence: null,
-            toolsUsed: [route.toolId],
-            sources: [],
-          };
+          // P4-T07 error strategy: an AI-layer failure becomes one honest,
+          // safe reply (no data card, no tool) instead of a raw error. Other
+          // tool failures keep the guidance-style message.
+          reply = isAiErrorCode(outcome.code)
+            ? aiErrorReply(outcome.code)
+            : {
+                text: outcome.messageFa ?? "این سؤال را به این شکل پاسخ دادنم ممکن نبود.",
+                cards: [infoCard("دستیار", "برای پاسخ دقیق‌تر، پروفایل خود را کامل کنید یا سؤال را دقیق‌تر بنویسید.")],
+                actions: [],
+                label: LABEL,
+                confidence: null,
+                toolsUsed: [route.toolId],
+                sources: [],
+              };
         } else if (route.build) {
           reply =
             route.build(outcome.data) ??
@@ -854,6 +864,9 @@ export async function handleChat(input: {
   }
 
   const conversationId = await ensureConversation(input.userId, message || "گفتگو", input.conversationId);
+  // P4-T07 character smoothing: present the assistant's Persian cleanly
+  // (quotes, spacing, punctuation) in the stored message and the response.
+  reply = { ...reply, text: smoothFaText(reply.text) };
   const db = getDb();
   await db.insert(aiMessages).values({
     id: randomUUID(),

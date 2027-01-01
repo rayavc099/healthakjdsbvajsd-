@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { faSearchKey, formatFaNumber, normalizeFaText, parseFaNumber, toFaDigits } from "./fa";
+import { faSearchKey, formatFaNumber, normalizeFaText, parseFaNumber, smoothFaText, toFaDigits } from "./fa";
 
 describe("toFaDigits", () => {
   it("converts latin digits and separators", () => {
@@ -65,5 +65,29 @@ describe("faSearchKey (compact food-search key)", () => {
   });
   it("is empty for blank input", () => {
     expect(faSearchKey("   ")).toBe("");
+  });
+});
+
+describe("smoothFaText (P4-T07 display character smoothing)", () => {
+  it("converts ASCII double quotes to alternating Persian « »", () => {
+    expect(smoothFaText('گفت "کالری" و "پروتئین"')).toBe("گفت «کالری» و «پروتئین»");
+  });
+  it("converts ASCII single quotes to Persian curly quotes", () => {
+    expect(smoothFaText("وعده‌ی 'غذا'")).toBe("وعده‌ی ‘غذا’");
+  });
+  it("collapses stray whitespace to a single space", () => {
+    expect(smoothFaText("  کالری   امروز  ")).toBe("کالری امروز");
+  });
+  it("preserves ZWNJ inside food names", () => {
+    expect(smoothFaText("عدس‌پلو وته‌دیگ")).toBe("عدس‌پلو وته‌دیگ");
+  });
+  it("removes space before closing punctuation and keeps one after opening quotes", () => {
+    expect(smoothFaText("انرژی  «هدف»")).toBe("انرژی «هدف»");
+  });
+  it("keeps digits and units intact", () => {
+    expect(smoothFaText("۱۵۰۰ کالری و ۸ گرم پروتئین")).toBe("۱۵۰۰ کالری و ۸ گرم پروتئین");
+  });
+  it("is empty for blank input", () => {
+    expect(smoothFaText("   ")).toBe("");
   });
 });

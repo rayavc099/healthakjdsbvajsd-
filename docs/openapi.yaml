@@ -353,6 +353,54 @@ components:
           type: array
           items: { $ref: '#/components/schemas/HabitPreset' }
         summary: { $ref: '#/components/schemas/HabitsSummary' }
+    ReportMacros:
+      type: object
+      properties:
+        proteinG: { type: number }
+        carbsG: { type: number }
+        fatG: { type: number }
+        fiberG: { type: number }
+    ReportWorkouts:
+      type: object
+      properties:
+        sessions: { type: integer }
+        minutes: { type: integer }
+    ReportWeight:
+      type: object
+      properties:
+        entries: { type: integer }
+        firstWeightKg: { type: number, nullable: true }
+        lastWeightKg: { type: number, nullable: true }
+        changeKg: { type: number, nullable: true }
+    SmartCoachWeekly:
+      type: object
+      description: متن قطعی Smart Coach — صرفاً بر اساس اعداد محاسبه‌شده.
+      properties:
+        titleFa: { type: string }
+        sectionsFa:
+          type: array
+          items: { type: string }
+        noteFa: { type: string }
+    ReportResponse:
+      type: object
+      description: گزارش بازه (روزانه/هفتگی/ماهانه). اعداد صرفاً جمع‌بندی داده‌های ثبت‌شده کاربر.
+      properties:
+        period: { type: string, enum: [daily, weekly, monthly] }
+        kcal: { type: number }
+        avgKcalPerDay: { type: number, nullable: true }
+        goalKcal: { type: number, nullable: true }
+        macros: { $ref: '#/components/schemas/ReportMacros' }
+        water:
+          type: object
+          properties:
+            consumedMl: { type: number }
+            goalMl: { type: number }
+        workouts: { $ref: '#/components/schemas/ReportWorkouts' }
+        weight: { $ref: '#/components/schemas/ReportWeight' }
+        date: { type: string, format: date }
+        mealCount: { type: integer }
+        habits: { type: object }
+        smartCoach: { $ref: '#/components/schemas/SmartCoachWeekly' }
     HabitCreateRequest:
       type: object
       properties:
@@ -1643,6 +1691,36 @@ paths:
         '200': { description: حذف شد, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/reports:
+    get:
+      tags: [Reports]
+      summary: گزارش روزانه/هفتگی/ماهانه + Smart Coach هفتگی
+      description: >
+        جمع‌بندی داده‌های ثبت‌شده کاربر (کالری، ماکرو، آب، تمرین، وزن روند،
+        عادت‌ها) برای بازه‌ی روزانه، هفتگی (شنبه‌محور، هفته جلالی) یا ماهانه.
+        متن Smart Coach هفتگی قطعی و بر اساس همین اعداد است — پیش‌بینی
+        دقیق درباره وزن ندارد.
+      operationId: getReports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: period
+          in: query
+          schema: { type: string, enum: [daily, weekly, monthly] }
+        - name: date
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: گزارش
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  report: { $ref: '#/components/schemas/ReportResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
   /api/v1/foods/search:
     get:
       tags: [Foods]

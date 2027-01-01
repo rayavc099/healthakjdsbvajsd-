@@ -24,6 +24,7 @@
 | Recipes | `recipes` · `recipes/{id}` · `meal-plans/week` · `meal-plans/entries` · `meal-plans/generate` · `shopping-lists` · `shopping-lists/checks` · `shopping-lists/pantry` |
 | Water | `water` · `water/summary` |
 | Habits | `habits` · `habits/{id}/complete` · `habits/{id}` |
+| Reports | `reports` (period=daily/weekly/monthly) |
 | Workouts | `exercises` · `exercises/{id}` · `workouts/today` · `workout-plans` · `workout-plans/generate` · `workout-sessions` · `workout-sessions/{id}/sets` · `workout-sessions/{id}` |
 | AI | `ai/chat` · `ai/actions/{id}/confirm` · `ai/usage` · `ai/memory` · `ai/gateway/status` · `ai/gateway/kill-switch` · `ai/gateway/config` · `ai/gateway/test` · `ai/tools` · `ai/tools/{toolId}/execute` |
 | Subscription | `subscription` · `subscription/checkout` · `payments` |
@@ -390,3 +391,16 @@
 - **لحن بدون تنبیه (سند ۱۱.۴):** تمام متن‌ها تشویقی است؛ شکست استریک هرگز تقصیر، پشیمانی یا فشار روانی القاء نمی‌کند — فقط دعوت به شروع دوباره.
 - **مالکیت کاربر:** تکمیل و حذف فقط روی عادت‌های خود کاربر کار می‌کند؛ عادت کاربر دیگر همیشه ۴۰۴ می‌دهد.
 - **یادآور درون‌اپ:** خلاصه امروز (`summary`) در صفحه عادت‌ها نمایش داده می‌شود و از داشبورد نیز راهی برای تماشای عادت‌های امروز وجود دارد.
+
+## اندپوینت‌های پیاده‌سازی‌شده (P5-T02 — گزارش‌ها و Smart Coach هفتگی)
+
+| روش | مسیر | خروجی | خطای استاندارد |
+|---|---|---|---|
+| GET | `/api/v1/reports?period=daily\|weekly\|monthly&date=YYYY-MM-DD` | `{ ok, report }` — کالری، ماکرو، آب، تمرین، وزن روند، عادت‌ها (هفتگی: `smartCoach` با متن Smart Coach) | ۴۰۱ · ۴۲۲ |
+
+**قواعد ثابت این بخش**
+
+- **گزارش فقط جمع‌بندی داده واقعی است:** هر عدد از ردیف‌های ثبت‌شده کاربر (`meal_log_items` snapshots، `water_logs`، `workout_sessions`، `weight_logs`، `habit_completions`) می‌آید؛ هیچ تخمین، متوسط‌گیری نامتعارفی یا عدد تخیلی وجود ندارد.
+- **Smart Coach قطعی و بر اساس داده است:** متن هفته‌ی Smart Coach یک قالب تایپ‌شده است که صرفاً اعداد محاسبه‌شده را استناد می‌کند — لفاظی AI آزاد ندارد و هرگز ادعای پیش‌بینی دقیق وزن نمی‌کند (تذکر «روند، رقم دقیق نیست» همیشه همراه است).
+- **هفته، هفته جلالی است** (شنبه‌محور): `date` هر روز هفته، هفته‌ی که آن روز در آن قرار دارد را انتخاب می‌کند. ماه، ماه تقویمی است.
+- **در بازه‌ی خالی، اعداد صفر و متن صادقانه است:** گزارش با صفر و تفسیر «هنوز داده ثبت‌نشده» برمی‌گردد، نه عدد تخیلی.

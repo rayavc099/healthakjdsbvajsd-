@@ -24,7 +24,7 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/data/db";
-import { aiConversations, aiMessages, aiUsageLogs } from "@/data/schema";
+import { aiConversations, aiMessages, aiUsageLogs, userProfiles } from "@/data/schema";
 import { isKillSwitchActive, getAiCapState, logAiUsageForChat } from "@/server/ai-gateway";
 import { executeAiTool } from "@/server/ai-tools";
 import {
@@ -127,6 +127,38 @@ function referralReply(text: string, title: string): ChatReply {
     toolsUsed: [],
     sources: [],
   };
+}
+
+/**
+ * P4-T06 allergy-conflict guardrail (spec 9.4): when the user mentions a
+ * food that matches one of their own declared allergies, the assistant must
+ * warn and refuse to recommend/log it — the data tools are never consulted.
+ * Returns null when there is no declared allergy or no match, so normal
+ * routing continues.
+ */
+async function checkAllergyConflict(userId: string, message: string): Promise<ChatReply | null> {
+  const db = getDb();
+  const profile = await db.select().from(userProfiles).where(eq(userProfiles.userId, userId)).get();
+  const declared = profile?.allergiesJson;
+  if (!declared) return null;
+
+  const allergens: string[] = JSON.parse(declared) as string[];
+  const haystack = normalizeFaText(message);
+  for (const allergen of allergens) {
+    const needle = normalizeFaText(allergen);
+    if (needle.length >= 2 && haystack.includes(needle)) {
+      return {
+        text: `«${allergen}» در آلرژی‌های ثبت‌شده شماست. دستیار برای احتیاط از مصرف یا ثبت این غذا یار نمی‌دهد؛ در صورت نیاز با پزشک مشورت کنید.`,
+        cards: [infoCard("تعارض آلرژی", `«${allergen}» در آلرژی‌های شماست؛ این غذا را ثبت یا پیشنهاد نکنیم.`)],
+        actions: [],
+        label: "پیشنهاد AI",
+        confidence: null,
+        toolsUsed: [],
+        sources: [],
+      };
+    }
+  }
+  return null;
 }
 
 /** Extract a Persian number + unit from text like «۲۵۰ میلی‌لیتر» or «۲ لیوان». */
@@ -733,11 +765,16 @@ export async function handleChat(input: {
 
   // ---- P4-T05 guardrails: danger symptoms and medical requests never
   // reach the data tools — they are answered with a referral/refusal.
+  // P4-T06 adds the allergy-conflict guardrail: a food that matches the
+  // user's declared allergy is refused before any data tool or photo flow.
   let reply: ChatReply;
+  const allergyReply = message ? await checkAllergyConflict(input.userId, message) : null;
   if (message && hasDangerSymptom(message)) {
     reply = referralReply(DANGER_REFERRAL_FA, "ارجاع پزشکی");
   } else if (message && isMedicalRequest(message)) {
     reply = referralReply(MEDICAL_REFUSAL_FA, "ارجاع پزشکی");
+  } else if (allergyReply) {
+    reply = allergyReply;
   } else if (input.imageBase64 && input.mimeType) {
     // Photo input takes priority over text routing.
     reply = await handlePhotoInput(input.userId, input.imageBase64, input.mimeType);

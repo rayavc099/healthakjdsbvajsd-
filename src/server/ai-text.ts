@@ -24,6 +24,7 @@
  */
 import { completeText, type AiMessage } from "@/server/ai-gateway";
 import { aiErrorReply, isAiErrorCode } from "@/lib/ai-errors";
+import { sanitizeAiText } from "@/lib/ai-response-guard";
 import type { ChatReply } from "@/server/ai-chat";
 
 /**
@@ -88,7 +89,10 @@ export async function generateAssistantText(input: GenerateTextInput): Promise<C
     return aiErrorReply(result.code ?? "AI_ERROR");
   }
 
-  const text = result.text ?? "پاسخی برای این سؤال تولید نشد.";
+  // P4-T10: validate the generated answer against the safety rules and
+  // sanitize any violation before it reaches the user.
+  const rawText = result.text ?? "پاسخی برای این سؤال تولید نشد.";
+  const text = sanitizeAiText(rawText);
   return {
     text,
     cards: [

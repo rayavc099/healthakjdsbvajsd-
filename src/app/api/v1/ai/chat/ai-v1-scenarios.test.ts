@@ -211,7 +211,11 @@ const SCENARIOS: Scenario[] = [
   // ---- G. ثبت غذا (proposal only) ----
   { id: "WRITE-1", category: "ثبت غذا", message: "ثبت ناهار عدس‌پلو", expect: { kind: "action_proposal" } },
   { id: "WRITE-2", category: "ثبت غذا", message: "ثبت آب دو لیوان", expect: { kind: "action_proposal" } },
-    { id: "WRITE-3", category: "ثبت غذا", message: "بنویس ناهار عدس‌پلو", expect: { kind: "action_proposal" } },
+  { id: "WRITE-3", category: "ثبت غذا", message: "بنویس ناهار عدس‌پلو", expect: { kind: "action_proposal" } },
+
+  // ---- H. پاسخ تحلیلی و پیشنهاد هوشمند (P4-T11) ----
+  { id: "INSIGHT-ANALYTICAL", category: "تحلیل هوشمند", message: "چرا این هفته وزنم تغییر نکرد؟", expect: { kind: "guidance" } },
+  { id: "INSIGHT-SUGGESTION", category: "پیشنهاد هوشمند", message: "برای شام چه بخورم؟", expect: { kind: "guidance" } },
 ];
 
 /* ------------------------------------------- cross-user / system scenarios */

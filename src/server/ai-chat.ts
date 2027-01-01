@@ -37,6 +37,7 @@ import { aiReplyCache } from "@/lib/ai-cache";
 import { normalizeFaText, smoothFaText, formatFaNumber, parseFaNumber } from "@/lib/fa";
 import { aiErrorReply, isAiErrorCode } from "@/lib/ai-errors";
 import { generateAssistantText } from "@/server/ai-text";
+import { generateAnalyticalAnswer, generateSmartSuggestion } from "@/server/ai-insights";
 
 /* ------------------------------------------------------------------ types */
 
@@ -208,7 +209,8 @@ function extractFoodDescription(text: string): string | null {
 type RouteResult =
   | { kind: "reply"; reply: ChatReply }
   | { kind: "tool"; toolId: string; args: Record<string, unknown>; build: (data: unknown) => ChatReply | null }
-  | { kind: "guidance"; text: string; cards: ChatCard[]; generic?: boolean };
+  | { kind: "guidance"; text: string; cards: ChatCard[]; generic?: boolean }
+  | { kind: "insight"; mode: "analytical" | "suggestion" };
 
 /**
  * The deterministic router. Ordered rules; the first match wins. Write
@@ -227,6 +229,18 @@ function routeMessage(text: string): RouteResult {
 
   if (wantsWrite && /(غذای|غذای‌ای|غذا|چی‌خوری|خورد|خوردن|چی‌خوردی|خوردم|ناهار|صبحانه|شام|میان‌وعده)/.test(normalized)) {
     return { kind: "tool", toolId: "log_food", args: {}, build: null as never };
+  }
+
+  /* ---- P4-T11 analytical / smart-suggestion intents ----
+     These are grounded in the user's real data: the model reasons over the
+     assembled context (P4-T11) instead of a raw data card. They are checked
+     before the read tools so an explicit "why / what should I" question gets
+     an analytical or suggestive answer, not just a number. */
+  if (/(چرا|علت|چون|تحلیل\s*می‌کن|توضیح\s*بده)/.test(normalized)) {
+    return { kind: "insight", mode: "analytical" };
+  }
+  if (/(چی\s*بخورم|چه\s*بخورم|چی\s*بگیرم|چه\s*بگیرم|چی\s*بکنیم|چه\s*بکنیم|چه\s*تمرین|چه\s*کار|مناسب\s*تمرین)/.test(normalized)) {
+    return { kind: "insight", mode: "suggestion" };
   }
 
   /* ---- read intents ---- */
@@ -834,6 +848,28 @@ export async function handleChat(input: {
         };
         aiReplyCache.set(input.userId, cacheKey, reply);
       }
+    } else if (route.kind === "insight") {
+      // P4-T11 analytical / smart-suggestion answer, grounded in the user's
+      // real data (loaded inside the insight module). These are data-
+      // dependent, so they are not cached like static guidance.
+      const recent = input.conversationId
+        ? await loadRecentContextMessages(input.conversationId, 6)
+        : [];
+      reply =
+        route.mode === "analytical"
+          ? await generateAnalyticalAnswer({
+              userId: input.userId,
+              question: message,
+              conversationId: input.conversationId ?? null,
+              recentMessages: recent,
+            })
+          : await generateSmartSuggestion({
+              userId: input.userId,
+              question: message,
+              conversationId: input.conversationId ?? null,
+              recentMessages: recent,
+            });
+      gatewayLogged = true; // the gateway call already logged this turn.
     } else if (route.kind === "tool") {
       if ((route.toolId === "log_food" || route.toolId === "log_water") && route.build === null) {
         reply = await handleWriteIntent(input.userId, route.toolId, message);

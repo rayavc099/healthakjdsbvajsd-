@@ -285,6 +285,35 @@ async function logAiUsage(entry: UsageLogInput) {
   });
 }
 
+/**
+ * Log one chat-turn usage row (P4-T03). Text routing is a deterministic
+ * local router — it consumes no provider tokens, so tokens/cost are 0 —
+ * but the turn still counts against the user's shared daily AI budget.
+ */
+export async function logAiUsageForChat(
+  userId: string,
+  feature: string,
+  requestId: string,
+  status: AiUsageStatus,
+  errorCode: string | null,
+  conversationId?: string | null,
+) {
+  await logAiUsage({
+    userId,
+    feature,
+    conversationId,
+    provider: "deterministic-router",
+    model: "rules-v1",
+    tokensIn: 0,
+    tokensOut: 0,
+    costMicroUsd: 0,
+    latencyMs: null,
+    status,
+    errorCode,
+    requestId,
+  });
+}
+
 /** Estimate tokens from text (~4 chars/token) — used only in simulated mode. */
 function estimateTokens(text: string): number {
   return Math.max(1, Math.ceil(text.length / 4));
@@ -326,11 +355,12 @@ export async function getUserDailyAiLimit(userId: string): Promise<number | null
 }
 
 /**
- * Counts today's requests that actually consumed quota (reached a provider
- * or the simulator). Refused calls (kill switch, over-limit) never consume
- * quota and are never counted against the user.
+ * The user's AI budget state: how many of today's requests actually reached
+ * a provider (or the simulator) versus the plan's daily cap. Refused calls
+ * (kill switch, over-limit) never consume quota and are never counted.
+ * One shared budget across all AI features (chat, photo analysis, …).
  */
-async function checkDailyCap(
+export async function getAiCapState(
   userId: string,
 ): Promise<{ blocked: boolean; limit: number | null; used: number }> {
   const limit = await getUserDailyAiLimit(userId);
@@ -350,6 +380,10 @@ async function checkDailyCap(
     );
   const used = row?.count ?? 0;
   return { blocked: used >= limit, limit, used };
+}
+
+async function checkDailyCap(userId: string) {
+  return getAiCapState(userId);
 }
 
 /* --------------------------------------------------------- provider chain */

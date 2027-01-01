@@ -281,6 +281,26 @@ components:
         current: { $ref: '#/components/schemas/WeightCurrent' }
         measurements: { type: object, nullable: true }
         guidanceFa: { type: array, items: { type: string } }
+        goalLine: { oneOf: [{ $ref: '#/components/schemas/WeightGoalLine' }, { type: 'null' }] }
+    WeightGoalLine:
+      type: object
+      description: خط منبری (anchor) و مسیر هدف محرک تا هدف وزن (P4-T12) — پیش‌بینی محافظه‌کارانه، نه وعده.
+      properties:
+        available: { type: boolean }
+        anchorWeightKg: { type: number }
+        anchorDate: { type: string, format: date }
+        targetWeightKg: { type: number, nullable: true }
+        weeklyRateKg: { type: number }
+        projectedWeeks: { type: integer }
+        projectedDate: { type: string, format: date, nullable: true }
+        points:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string, format: date }
+              weightKg: { type: number }
+        noteFa: { type: string }
     BodyMeasurementRequest:
       type: object
       properties:
@@ -1459,6 +1479,9 @@ paths:
         روند بر پایه میانگین متحرک ۷ روزه است، نه یک وزن‌کشی تکی. با داده کمتر از
         دو هفته هیچ نتیجه‌گیری درباره روند داده نمی‌شود و پیام عدم قطعیت برمی‌گردد.
         BMI هرگز تنها برنمی‌گردد: همیشه کنار روند و دور کمر است.
+        خروجی goalLine (P4-T12) خط منبری (anchor: وزن مرجع هدف) و مسیر هدف
+        محرک تا هدف وزن را می‌دهد — یک پیش‌بینی محافظه‌کارانه با نرخ امن
+        هفتگی، نه وعده؛ با فقدان هدف فعال برابر null برمی‌گردد.
       operationId: getWeights
       security: [{ bearerAuth: [] }]
       parameters:

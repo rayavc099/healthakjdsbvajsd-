@@ -401,6 +401,39 @@ components:
         mealCount: { type: integer }
         habits: { type: object }
         smartCoach: { $ref: '#/components/schemas/SmartCoachWeekly' }
+    PhotoEntryResponse:
+      type: object
+      description: یک،ه ژورنال تصویری خصوصی — ماهیت و بدون بایت تصویر. تصویر فقط از این endpoint لود می‌شود.
+      properties:
+        ok: { type: boolean }
+        entry:
+          type: object
+          properties:
+            id: { type: string }
+            imageMime: { type: string }
+            imageByteSize: { type: integer }
+            caption: { type: string, nullable: true }
+            weightKg: { type: number, nullable: true }
+            date: { type: string, format: date }
+            aiTrainingConsent: { type: boolean }
+            aiTrainingEligible: { type: boolean }
+            createdAt: { type: string, format: date-time }
+    PhotoEntryListResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        entries: { type: array, items: { $ref: '#/components/schemas/PhotoEntryResponse' } }
+    PhotoCompareResponse:
+      type: object
+      description: مقایسه کنار هم (۲–۴ تصویر، قدیمی به جدید).
+      properties:
+        ok: { type: boolean }
+        entries: { type: array, items: { $ref: '#/components/schemas/PhotoEntryResponse' } }
+    PhotoDeleteResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        deleted: { type: boolean }
     HabitCreateRequest:
       type: object
       properties:
@@ -3605,3 +3638,107 @@ paths:
       operationId: adminAuditLogs
       security: [{ bearerAuth: [] }]
       responses: { '200': { description: لاگ ممیزی } }
+  /api/v1/photo-journal:
+    post:
+      tags: [PhotoJournal]
+      summary: ثبت تصویر پیشرفت خصوصی (قفل‌شده)
+      description: >
+        ثبت یک عکس پیشرفت بدن به‌صورت خصوصی. تصویر و metadata متعلق به کاربر
+        هستند و تنها خود کاربر می‌تواند آن‌ها را بخواند. رضایت استخدام برای
+        آموزش AI جداگانه و صریح است و پیش‌فرض این رضایت «عدم استفاده» است.
+      operationId: createPhotoEntry
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image: { type: string, format: binary }
+                caption: { type: string, nullable: true }
+                weightKg: { type: number, nullable: true }
+                date: { type: string, format: date }
+                consentToAiTraining: { type: boolean, default: false }
+      responses:
+        '201': { description:照片 ثبت شد, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoEntryResponse' } } } }
+        '401': { description: غيرصورت وارد شده }
+        '422': { description: رویداد نامعتبر }
+    get:
+      tags: [PhotoJournal]
+      summary: فهرست تصاویر خصوصی (فقط metadata)
+      operationId: listPhotoEntries
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: dateFrom, in: query, schema: { type: string, format: date } }
+        - { name: dateTo, in: query, schema: { type: string, format: date } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200 } }
+      responses:
+        '200': { description: فهرست, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoEntryListResponse' } } } }
+        '401': { description: غيرصورت وارد شده }
+        '422': { description: رویداد نامعتبر }
+  /api/v1/photo-journal/compare:
+    post:
+      tags: [PhotoJournal]
+      summary: مقایسه کنار هم ۲–۴ تصویر خصوصی
+      operationId: comparePhotoEntries
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids: { type: array, items: { type: string }, minItems: 2, maxItems: 4 }
+      responses:
+        '200': { description: مقایسه, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoCompareResponse' } } } }
+        '401': { description: غيرصورت وارد شده }
+        '404': { description: تصویر يافت نشد }
+        '422': { description: رویداد نامعتبر }
+  /api/v1/photo-journal/{id}:
+    get:
+      tags: [PhotoJournal]
+      summary: metadata یک تصویر خصوصی (فقط صاحب)
+      operationId: getPhotoEntry
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: metadata, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoEntryResponse' } } } }
+        '401': { description: غيرصورت وارد شده }
+        '404': { description: تصویر يافت نشد }
+    delete:
+      tags: [PhotoJournal]
+      summary: حذف دائمی یک تصویر خصوصی
+      description: حذف سخت (hard delete) با تأیید صریح confirmPermanent.
+      operationId: deletePhotoEntry
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                confirmPermanent: { type: boolean }
+      responses:
+        '200': { description: حذف شد, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoDeleteResponse' } } } }
+        '401': { description: غيرصورت وارد شده }
+        '404': { description: تصویر يافت نشد }
+        '422': { description: تأیید صریح الزامی }
+  /api/v1/photo-journal/{id}/image:
+    get:
+      tags: [PhotoJournal]
+      summary: بایت تصویر (فقط صاحب، private و no-store)
+      description: تنها صورت‌دهی که بایت عکس را منتشر می‌کند. private و قفل‌شده.
+      operationId: getPhotoEntryImage
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: بایت بازي, content: { image/jpeg: { schema: { type: string, format: binary } } } }
+        '401': { description: غيرصورت وارد شده }
+        '404': { description: تصویر يافت نشد }

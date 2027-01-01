@@ -92,6 +92,13 @@
       "when": 1798860000000,
       "tag": "0012_habits",
       "breakpoints": true
+    },
+    {
+      "tag": "0013_photo_journal",
+      "breakpoints": true,
+      "idx": 13,
+      "version": "8",
+      "when": 1798860000000
     }
   ]
 }

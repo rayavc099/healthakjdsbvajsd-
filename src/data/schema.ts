@@ -881,6 +881,43 @@ export const userConsents = sqliteTable("user_consents", {
 ]);
 
 /**
+ * Body-progress photo journal entries (P5-T03).
+ *
+ * Photos are stored privately and locked: nothing but the owner (with the
+ * account password re-verified) or an explicit user action can expose or
+ * delete them. Every entry records, separately and explicitly, whether the
+ * user allowed this photo to be used for AI training — the default is
+ * always "not used" (false).
+ */
+export const photoJournalEntries = sqliteTable(
+  "photo_journal_entries",
+  {
+    id: id(),
+    userId: text("user_id").notNull().references(() => users.id),
+    /** Body-progress photo bytes (jpeg/png/webp). Stored encrypted-at-rest style: only the app's upload path writes it. */
+    imageMime: text("image_mime").notNull(),
+    imageBytes: blob("image_bytes", { mode: "buffer" }).notNull(),
+    imageByteSize: integer("image_byte_size").notNull(),
+    /** Optional caption the user wrote (Persian), max 120 chars. */
+    caption: text("caption"),
+    /** Weight recorded together with the photo, when the user adds one. */
+    weightKg: real("weight_kg"),
+    date: text("date").notNull(),
+    /**
+     * Separate explicit consent for AI training — default "no use".
+     * Only ever true when the user explicitly opts in AND the account-level
+     * ai_training consent is granted.
+     */
+    aiTrainingConsent: integer("ai_training_consent", { mode: "boolean" }).notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("photo_journal_entries_user_date_idx").on(t.userId, t.date),
+    index("photo_journal_entries_user_idx").on(t.userId),
+  ],
+);
+
+/**
  * The pantry the user declares (P2-T04 — «موجودی اعلامی کاربر»).
  *
  * The shopping list subtracts what the user says they already have. This is

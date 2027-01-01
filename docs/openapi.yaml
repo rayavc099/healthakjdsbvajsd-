@@ -301,6 +301,81 @@ components:
               date: { type: string, format: date }
               weightKg: { type: number }
         noteFa: { type: string }
+    HabitView:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        presetKey: { type: string, nullable: true }
+        schedule:
+          type: array
+          items: { type: integer }
+        scheduleLabelsFa:
+          type: array
+          items: { type: string }
+        color: { type: string, nullable: true }
+        active: { type: boolean }
+        scheduledToday: { type: boolean }
+        doneCountToday: { type: integer }
+        doneToday: { type: boolean }
+        streak: { type: integer }
+        sortOrder: { type: integer }
+    HabitPreset:
+      type: object
+      properties:
+        key: { type: string }
+        title: { type: string }
+        description: { type: string }
+        color: { type: string }
+        schedule:
+          type: array
+          items: { type: integer }
+        scheduleLabelsFa:
+          type: array
+          items: { type: string }
+    HabitsSummary:
+      type: object
+      properties:
+        todayIso: { type: string, format: date }
+        total: { type: integer }
+        doneToday: { type: integer }
+        remainingToday: { type: integer }
+        messageFa: { type: string }
+    HabitsListResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        habits:
+          type: array
+          items: { $ref: '#/components/schemas/HabitView' }
+        presets:
+          type: array
+          items: { $ref: '#/components/schemas/HabitPreset' }
+        summary: { $ref: '#/components/schemas/HabitsSummary' }
+    HabitCreateRequest:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 60 }
+        description: { type: string, nullable: true }
+        presetKey: { type: string, nullable: true }
+        schedule:
+          type: array
+          items: { type: integer, minimum: 0, maximum: 6 }
+        color: { type: string, nullable: true }
+    HabitCreateResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        habit: { $ref: '#/components/schemas/HabitView' }
+    HabitCompleteResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        alreadyDone: { type: boolean }
+        dateIso: { type: string, format: date }
+        habit: { $ref: '#/components/schemas/HabitView' }
+        summary: { $ref: '#/components/schemas/HabitsSummary' }
     BodyMeasurementRequest:
       type: object
       properties:
@@ -1511,6 +1586,63 @@ paths:
       responses:
         '200': { description: آخرین اندازه‌گیری, content: { application/json: { schema: { $ref: '#/components/schemas/BodyMeasurementResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/habits:
+    get:
+      tags: [Habits]
+      summary: عادت‌ها، پیش‌تراش‌ها و خلاصه امروز
+      description: >
+        عادت‌های فعال کاربر با وضعیت امروز و استریک، کاتالوگ پیش‌تراش‌های آماده
+        (تمرین، آب، خواب، سبزی، قدم‌زنی) و خلاصه امروز. لحن همیشه تشویقی است
+        (سند ۱۱.۴ — بدون تنبیه).
+      operationId: getHabits
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: عادت‌ها و خلاصه, content: { application/json: { schema: { $ref: '#/components/schemas/HabitsListResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Habits]
+      summary: ساخت عادت شخصی یا از پیش‌تراش
+      operationId: createHabit
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/HabitCreateRequest' } } } }
+      responses:
+        '201': { description: ساخته شد, content: { application/json: { schema: { $ref: '#/components/schemas/HabitCreateResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '409': { description: عنوان تکراری }
+  /api/v1/habits/{id}/complete:
+    post:
+      tags: [Habits]
+      summary: تکمیل عادت برای امروز (ایده‌مولد)
+      description: >
+        تکمیل عادت برای تاریخ معین یا امروز. تکرار در همان روز بی‌اثر است
+        (alreadyDone). تکمیل روز غیربرنامه‌ریزی‌شده با ۴۰۹ و لحن ملایم رد می‌شود.
+      operationId: completeHabit
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content: { application/json: { schema: { type: object, properties: { onDate: { type: string, format: date } } } } }
+      responses:
+        '200': { description: از قبل تکمیل‌شده, content: { application/json: { schema: { $ref: '#/components/schemas/HabitCompleteResponse' } } } }
+        '201': { description: تکمیل شد, content: { application/json: { schema: { $ref: '#/components/schemas/HabitCompleteResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: روز غیربرنامه‌ریزی‌شده }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/habits/{id}:
+    delete:
+      tags: [Habits]
+      summary: حذف عادت (و تکمیل‌هایش)
+      operationId: deleteHabit
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: حذف شد, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/v1/foods/search:
     get:
       tags: [Foods]

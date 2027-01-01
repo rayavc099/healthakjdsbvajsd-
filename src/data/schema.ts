@@ -577,6 +577,29 @@ export const aiMessages = sqliteTable("ai_messages", {
   createdAt: createdAt(),
 }, (t) => [index("ai_messages_conversation_idx").on(t.conversationId, t.createdAt)]);
 
+/**
+ * P4-T05 — the user's allowed AI memory (spec 9): favourite foods,
+ * frequent meals, preferences, the current plan, the goal, feedback,
+ * usual meal times and adherence. Every row belongs to one user and is
+ * always viewable / editable / deletable BY that user — the memory never
+ * leaves the owner and never shapes an answer the user did not consent to.
+ */
+export const aiMemoryEntries = sqliteTable("ai_memory_entries", {
+  id: id(),
+  userId: text("user_id").notNull().references(() => users.id),
+  /** favorite_food | frequent_meal | preference | goal | feedback | meal_time | adherence */
+  kind: text("kind").notNull(),
+  title: text("title").notNull(),
+  /** Free-form Persian content (note, amount, reason…). */
+  content: text("content"),
+  /** Where the entry came from: manual (user-entered) or derived. */
+  source: text("source").notNull().default("manual"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  index("ai_memory_user_idx").on(t.userId, t.kind),
+]);
+
 export const aiUsageLogs = sqliteTable("ai_usage_logs", {
   id: id(),
   userId: text("user_id").notNull().references(() => users.id),

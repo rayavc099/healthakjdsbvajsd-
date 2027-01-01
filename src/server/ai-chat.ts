@@ -27,6 +27,13 @@ import { getDb } from "@/data/db";
 import { aiConversations, aiMessages, aiUsageLogs } from "@/data/schema";
 import { isKillSwitchActive, getAiCapState, logAiUsageForChat } from "@/server/ai-gateway";
 import { executeAiTool } from "@/server/ai-tools";
+import {
+  DANGER_REFERRAL_FA,
+  MEDICAL_REFUSAL_FA,
+  hasDangerSymptom,
+  isMedicalRequest,
+} from "@/lib/ai-guardrails";
+import { aiReplyCache } from "@/lib/ai-cache";
 import { normalizeFaText, formatFaNumber, parseFaNumber } from "@/lib/fa";
 
 /* ------------------------------------------------------------------ types */
@@ -52,7 +59,8 @@ export interface ChatReply {
   text: string;
   cards: ChatCard[];
   actions: ChatAction[];
-  label: "پیشنهاد AI";
+  /** "پیشنهاد AI" for normal replies, "ارجاع" for guardrail answers. */
+  label: "پیشنهاد AI" | "ارجاع";
   confidence: number | null;
   toolsUsed: string[];
   sources: string[];
@@ -102,6 +110,23 @@ function dataCard(
 
 function infoCard(title: string, noteFa: string): ChatCard {
   return { type: "info", title, noteFa, source: null };
+}
+
+/**
+ * A guardrail answer (P4-T05): a danger-symptom referral or a medical
+ * refusal. It is labelled as a referral — never as an AI suggestion — and
+ * carries no data cards, because the data tools were never consulted.
+ */
+function referralReply(text: string, title: string): ChatReply {
+  return {
+    text,
+    cards: [infoCard(title, "این پاسخ دستیار نیست؛ در صورت نیاز به کمک پزشکی فوراً تماس بگیرید.")],
+    actions: [],
+    label: "ارجاع",
+    confidence: null,
+    toolsUsed: [],
+    sources: [],
+  };
 }
 
 /** Extract a Persian number + unit from text like «۲۵۰ میلی‌لیتر» or «۲ لیوان». */
@@ -706,22 +731,39 @@ export async function handleChat(input: {
     return { ok: false, code: "VALIDATION_ERROR", messageFa: "متن سؤال را بنویسید یا یک عکس بفرستید." };
   }
 
-  // Photo input takes priority over text routing.
+  // ---- P4-T05 guardrails: danger symptoms and medical requests never
+  // reach the data tools — they are answered with a referral/refusal.
   let reply: ChatReply;
-  if (input.imageBase64 && input.mimeType) {
+  if (message && hasDangerSymptom(message)) {
+    reply = referralReply(DANGER_REFERRAL_FA, "ارجاع پزشکی");
+  } else if (message && isMedicalRequest(message)) {
+    reply = referralReply(MEDICAL_REFUSAL_FA, "ارجاع پزشکی");
+  } else if (input.imageBase64 && input.mimeType) {
+    // Photo input takes priority over text routing.
     reply = await handlePhotoInput(input.userId, input.imageBase64, input.mimeType);
   } else {
     const route = routeMessage(message);
     if (route.kind === "guidance") {
-      reply = {
-        text: route.text,
-        cards: route.cards,
-        actions: [],
-        label: LABEL,
-        confidence: null,
-        toolsUsed: [],
-        sources: [],
-      };
+      // P4-T05 cache: guidance replies are static text — a repeated
+      // question within the TTL window is served from the cache instead of
+      // re-running the router. Data replies are never cached (they follow
+      // the user's live data).
+      const cacheKey = normalizeFaText(message);
+      const cached = aiReplyCache.get<ChatReply>(input.userId, cacheKey);
+      if (cached) {
+        reply = cached;
+      } else {
+        reply = {
+          text: route.text,
+          cards: route.cards,
+          actions: [],
+          label: LABEL,
+          confidence: null,
+          toolsUsed: [],
+          sources: [],
+        };
+        aiReplyCache.set(input.userId, cacheKey, reply);
+      }
     } else if (route.kind === "tool") {
       if ((route.toolId === "log_food" || route.toolId === "log_water") && route.build === null) {
         reply = await handleWriteIntent(input.userId, route.toolId, message);

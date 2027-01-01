@@ -361,4 +361,35 @@ describe("P4-T03 chat routes", () => {
     const res = await chatRoute.GET(new Request("http://localhost/api/v1/ai/chat"));
     expect(res.status).toBe(400);
   });
+
+  it("answers danger symptoms with a medical referral, never with an AI answer", async () => {
+    setSession(USER);
+    const res = await chat({ message: "درد قفسه سینه دارم و تنگی نفس" });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.label).toBe("ارجاع");
+    expect(body.replyFa).toContain("۱۲۰");
+    expect(body.toolsUsed).toEqual([]);
+  });
+
+  it("refuses diagnosis and prescription requests with a referral", async () => {
+    setSession(USER);
+    const res = await chat({ message: "دارو تجویز کن" });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.label).toBe("ارجاع");
+    expect(body.replyFa).toContain("پزشک");
+  });
+
+  it("caches repeated guidance replies within the TTL window", async () => {
+    setSession(USER);
+    const first = await chat({ message: "امروز هوا كيفيه؟" });
+    expect(first.status).toBe(200);
+    const firstBody = await first.json();
+    const second = await chat({ message: "امروز هوا كيفيه؟" });
+    expect(second.status).toBe(200);
+    const secondBody = await second.json();
+    expect(secondBody.replyFa).toBe(firstBody.replyFa);
+    expect(secondBody.toolsUsed).toEqual([]);
+  });
 });

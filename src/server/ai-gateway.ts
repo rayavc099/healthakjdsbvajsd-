@@ -37,6 +37,7 @@ import {
   subscriptionPlans,
   subscriptions,
 } from "@/data/schema";
+import { SYSTEM_PROMPT_FA } from "@/lib/ai-guardrails";
 
 /* ------------------------------------------------------------------ types */
 
@@ -654,10 +655,15 @@ export async function completeText(input: {
   // Live: primary → fallback → error. Never silently simulated.
   const chain = buildProviderChain();
   let lastCode = "AI_PROVIDER_ERROR";
-  const providerMessages: ProviderMessage[] = input.messages.map((m) => ({
-    role: m.role,
-    content: m.content,
-  }));
+  // P4-T05: the locked guardrail system prompt goes to EVERY provider
+  // completion, so no call can escape the safety rules (spec 9.4).
+  const providerMessages: ProviderMessage[] = [
+    { role: "system", content: SYSTEM_PROMPT_FA },
+    ...input.messages.map((m) => ({
+      role: m.role,
+      content: m.content,
+    })),
+  ];
   for (const provider of chain) {
     const baseUrl = resolveBaseUrl(settings, provider);
     try {

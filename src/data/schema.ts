@@ -931,6 +931,56 @@ export const shoppingListChecks = sqliteTable(
   ],
 );
 
+/* ----------------------------------------------------------------- habits */
+
+/**
+ * The user's habits (P5-T01, spec 11.4). Habits come from a fixed preset
+ * catalog or are fully user-defined; the schedule is a set of weekday
+ * indices 0..6 (0 = Saturday … 6 = Friday, see weekdayIndex in meal-plan).
+ */
+export const habits = sqliteTable(
+  "habits",
+  {
+    id: id(),
+    userId: text("user_id").notNull().references(() => users.id),
+    title: text("title").notNull(),
+    description: text("description"),
+    /** Preset catalog key when created from a preset; null for custom. */
+    presetKey: text("preset_key"),
+    /** Serialized weekday indices 0..6, e.g. "[0,1,2,3,4]". */
+    scheduleJson: text("schedule_json").notNull().default("[0,1,2,3,4,5,6]"),
+    color: text("color"),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("habits_user_title_unique").on(t.userId, t.title),
+    index("habits_user_active_idx").on(t.userId, t.active),
+  ],
+);
+
+/**
+ * One check-off per habit per calendar day (unique). Dates are YYYY-MM-DD;
+ * a re-check on the same day is an idempotent no-op, so the streak math
+ * always has at most one row per (habit, day).
+ */
+export const habitCompletions = sqliteTable(
+  "habit_completions",
+  {
+    id: id(),
+    habitId: text("habit_id").notNull().references(() => habits.id),
+    userId: text("user_id").notNull().references(() => users.id),
+    completedDate: text("completed_date").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("habit_completions_habit_day_unique").on(t.habitId, t.completedDate),
+    index("habit_completions_user_date_idx").on(t.userId, t.completedDate),
+  ],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type FoodItemRow = typeof foodItems.$inferSelect;
 export type MealLogRow = typeof mealLogs.$inferSelect;

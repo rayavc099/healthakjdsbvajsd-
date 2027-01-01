@@ -265,6 +265,9 @@ export function LiveDashboard({ data, todayLabel }: { data: DashboardPayload; to
           <Link className={styles.secondaryLink} href="/reports">
             روند وزن و شاخص‌های بدن
           </Link>
+          <Link className={styles.secondaryLink} href="/habits">
+            عادت‌های امروز و استریک
+          </Link>
           <Link className={styles.secondaryLink} href="/settings">
             تنظیمات و حریم خصوصی
           </Link>

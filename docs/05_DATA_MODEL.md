@@ -29,7 +29,7 @@
 | water_logs | آب و نوشیدنی‌ها | نوشیدنی غیرآب جدا حساب می‌شود |
 | exercises / exercise_media | حرکات و رسانه | هر رسانه licenseNote اجباری (سند ۸.۳) |
 | workout_plans / workout_sessions / workout_sets | برنامه و اجرای تمرین | ست واقعی کاربر جدا از هدف برنامه |
-| ai_conversations / ai_usage_logs | گفتگو و مصرف AI | توکن و هزینه (micro-USD) هر درخواست |
+| ai_conversations / ai_messages / ai_usage_logs | گفتگوی AI، پیام‌ها و مصرف AI | گفتگو و history پیام‌های دستیار (P4-T03) · توکن و هزینه (micro-USD) هر درخواست |
 | ai_gateway_settings | تنظیمات گیت‌وی AI (تک‌ردیف) | Kill Switch، نام مدل متن/تصویر، Provider و base URL — **کلید API هرگز در دیتابیس نیست** (فقط env سرور، ماسک‌شده در P6-T05) |
 | ai_pending_actions | طرح‌های ابزار نویسنده AI در انتظار تأیید | پیش‌نویس ثبت غذا/آب/برنامه — اجرای writes فقط بعد از تأیید صریح کاربر |
 | subscriptions / payments | اشتراک و پرداخت | پرداخت بدون هیچ داده سلامت (جداسازی سند ۱۴.۵) |

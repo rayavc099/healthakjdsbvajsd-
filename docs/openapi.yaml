@@ -1138,17 +1138,40 @@ components:
       type: object
       required: [message]
       properties:
-        conversationId: { type: string, nullable: true }
-        message: { type: string }
-        imageFoodItemId: { type: string, nullable: true }
+        conversationId: { type: string, nullable: true, description: گفتگوی قبلی برای ادامه (از گیت‌وی رد می‌شود اگر متعلق به کاربر نباشد) }
+        message: { type: string, description: متن سؤال فارسی کاربر }
+        imageBase64: { type: string, nullable: true, description: base64 یک تصویر غذا (با یا بدون data URL) — اولویت با تصویر است }
+        mimeType: { type: string, nullable: true, description: نوع MIME تصویر، مثلاً image/jpeg }
+    AiChatCard:
+      type: object
+      description: کارت داده‌ای هر پاسخ؛ منبع هر کارت علناً نمایش داده می‌شود
+      properties:
+        type: { type: string, enum: [data, action, info] }
+        title: { type: string }
+        value: { type: [string, number], nullable: true }
+        unit: { type: string, nullable: true }
+        source: { type: string, nullable: true, description: "منبع داده — داده‌های ثبت‌شده شما، دیتابیس مرجع غذا، موتور سلامت یا snapshot هدف شما" }
+        noteFa: { type: string, nullable: true }
+        confidence: { type: number, nullable: true }
+    AiChatAction:
+      type: object
+      description: پیشنهاد نوشتن AI؛ اجرای آن فقط با تأیید صریح کاربر از مسیر تأیید اقدام ممکن است
+      properties:
+        actionId: { type: string }
+        toolId: { type: string }
+        labelFa: { type: string }
+        proposal: { type: object }
     AiChatResponse:
       type: object
       properties:
         conversationId: { type: string }
-        replyFa: { type: string }
-        confidence: { type: number, nullable: true }
-        toolsUsed: { type: array, items: { type: string } }
-        pendingAction: { $ref: '#/components/schemas/PendingAction' }
+        replyFa: { type: string, description: پاسخ فارسی دستیار }
+        confidence: { type: number, nullable: true, description: اطمینان تحلیل تصویر (null در حالت شبیه‌ساز) }
+        toolsUsed: { type: array, items: { type: string }, description: ابزارهای داخلی که برای پاسخ استفاده شدند }
+        cards: { type: array, items: { $ref: '#/components/schemas/AiChatCard' } }
+        actions: { type: array, items: { $ref: '#/components/schemas/AiChatAction' }, description: پیشنهادهای نوشتنی؛ بدون تأیید هیچ‌کدام ثبت نمی‌شوند }
+        sources: { type: array, items: { type: string } }
+        label: { type: string, description: همیشه «پیشنهاد AI» }
     PendingAction:
       type: object
       description: اقدام نوشتنی AI؛ فقط با تأیید صریح کاربر اجرا می‌شود
@@ -2758,14 +2781,59 @@ paths:
   /api/v1/ai/chat:
     post:
       tags: [AI]
-      summary: گفتگو با دستیار؛ پاسخ عددی فقط از ابزارهای داخلی و با استناد
+      summary: گفتگو با دستیار فارسی؛ پاسخ عددی فقط از ابزارهای داخلی و با استناد
+      description: >
+        مسیر‌یابی متن سؤال غیرخطی و تله‌ای است: سؤال را به ابزارهای
+        داخلی (کالری، ماکرو، آب، BMI، انرژی، جست‌وجو، رسپی، تمرین،
+        پیشرفت) می‌کماشد. هر کارت داده منبع خود را نویسد. قبولی
+        نوشتنی (ثبت غذا/آب) فقط به‌صورت پیشنهادِ قابل‌تأیید
+        برمی‌گردد و دستیار هرگز مستقیم نمی‌نویسد. سقف روزانه هوش مصنوعی
+        با گیت‌وی P4-T01 یکسان است و Kill Switch پاسخ را با 503 قطع می‌کند.
+        پاسخ برچسب «پیشنهاد AI» دارد. گفتگو و پیام‌ها در جدول‌های
+        ai_conversations و ai_messages ذخیره می‌شوند.
       operationId: aiChat
       security: [{ bearerAuth: [] }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AiChatRequest' } } } }
       responses:
         '200': { description: پاسخ دستیار, content: { application/json: { schema: { $ref: '#/components/schemas/AiChatResponse' } } } }
+        '400': { description: سؤال یا تصویر نامناسب، یا گفتگوی ناموجود }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '503': { description: AI موقتاً از پنل ادمین خاموش است؛ بقیه اپ فعال می‌ماند }
+    get:
+      tags: [AI]
+      summary: خواندن گفتگو و تاريخچه‌ی پیام‌های آن
+      description: فقط گفتگوی کاربر جاری برمی‌گردد؛ گفتگوی کاربر دیگر با 404 قطع می‌شود.
+      operationId: getAiChatHistory
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: conversationId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: گفتگو و تاريخچه
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversationId: { type: string }
+                  title: { type: string, nullable: true }
+                  messages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        role: { type: string, enum: [user, assistant, tool, system] }
+                        contentText: { type: string, nullable: true }
+                        content: { type: object, nullable: true }
+                        createdAt: { type: string, format: date-time }
+        '400': { description: conversationId ناقص }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: گفتگو پیدا نشد یا متعلق به کاربر جاری نیست }
   /api/v1/ai/usage:
     get:
       tags: [AI]

@@ -533,9 +533,15 @@ function providerErrorMessage(code: string): string {
 
 /** Deterministic, clearly-labelled simulator answer (used when no key set). */
 function simulatedCompletion(messages: AiMessage[]): string {
-  const lastUser = [...messages].reverse().find((m) => m.role === "user");
+  const userMessages = messages.filter((m) => m.role === "user");
+  const lastUser = userMessages[userMessages.length - 1];
   const topic = (lastUser?.content ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
-  return `[شبیه‌ساز گیت‌وی AI — حالت بدون کلید Provider] سوال شما را دریافت کردم: «${topic || "سؤال"}». در این حالت، پاسخ واقعی از Provider تولید نمی‌شود؛ این مسیر برای توسعه و تست است و هرگز به‌عنوان تحلیل واقعی نمایش داده نمی‌شود.`;
+  const priorCount = userMessages.length - 1;
+  const contextNote =
+    priorCount > 0
+      ? ` این پاسخ بر اساس گفتگوی قبلی شما (${priorCount} سوال پیش‌تر) در این نشست است.`
+      : "";
+  return `[شبیه‌ساز گیت‌وی AI — حالت بدون کلید Provider] سوال شما را دریافت کردم: «${topic || "سؤال"}».${contextNote} در این حالت، پاسخ واقعی از Provider تولید نمی‌شود؛ این مسیر برای توسعه و تست است و هرگز به‌عنوان تحلیل واقعی نمایش داده نمی‌شود.`;
 }
 
 /* ------------------------------------------------------------- public API */

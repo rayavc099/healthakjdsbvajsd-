@@ -25,7 +25,7 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/data/db";
 import { aiConversations, aiMessages, aiUsageLogs, userProfiles } from "@/data/schema";
-import { isKillSwitchActive, getAiCapState, logAiUsageForChat } from "@/server/ai-gateway";
+import { isKillSwitchActive, getAiCapState, logAiUsageForChat, type AiMessage } from "@/server/ai-gateway";
 import { executeAiTool } from "@/server/ai-tools";
 import {
   DANGER_REFERRAL_FA,
@@ -806,13 +806,19 @@ export async function handleChat(input: {
       if (cached) {
         reply = cached;
       } else if (route.generic) {
-        // P4-T08 generic text generation: for free-form questions, ask the
-        // gateway for a natural-language answer (guardrail-injected, no data
-        // card). The result is cached like any other guidance reply.
+        // P4-T08/T09 generic text generation: for free-form questions, ask
+        // the gateway for a natural-language answer (guardrail-injected, no
+        // data card). For an ongoing conversation, pass the recent turns so
+        // follow-up questions get context (multi-turn). The result is cached
+        // like any other guidance reply.
+        const recent = input.conversationId
+          ? await loadRecentContextMessages(input.conversationId, 6)
+          : [];
         reply = await generateAssistantText({
           userId: input.userId,
           question: message,
           conversationId: input.conversationId ?? null,
+          recentMessages: recent,
         });
         gatewayLogged = true; // completeText already logged this turn.
         aiReplyCache.set(input.userId, cacheKey, reply);
@@ -946,6 +952,26 @@ export async function getChatHistory(
       })),
     },
   };
+}
+
+/**
+ * P4-T09 multi-turn context: the most recent conversation messages as
+ * provider-style messages (role + text) so generic text generation can
+ * answer follow-up questions with the conversation so far. Only used for
+ * an ongoing conversation (a new conversation has no prior turns).
+ */
+async function loadRecentContextMessages(conversationId: string, limit: number): Promise<AiMessage[]> {
+  const db = getDb();
+  const rows = await db
+    .select({ role: aiMessages.role, contentText: aiMessages.contentText })
+    .from(aiMessages)
+    .where(eq(aiMessages.conversationId, conversationId))
+    .orderBy(desc(aiMessages.createdAt))
+    .limit(limit);
+  // Selected newest-first; reverse to chronological order for the model.
+  return rows
+    .map((m) => ({ role: m.role as AiMessage["role"], content: m.contentText ?? "" }))
+    .reverse();
 }
 
 function safeParse(text: string): unknown {

@@ -15,7 +15,8 @@ import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import * as schema from "@/data/schema";
-import { generateAssistantText } from "./ai-text";
+import { buildGenericMessages, generateAssistantText, GENERIC_TEXT_STYLE_FA } from "./ai-text";
+import type { AiMessage } from "@/server/ai-gateway";
 
 const dbPath = path.join(os.tmpdir(), `health-p4t08-text-${Date.now()}.db`);
 process.env.DATABASE_PATH = dbPath;
@@ -74,5 +75,60 @@ describe("P4-T08 — generic text generation", () => {
     });
     expect(reply.label).toBe("پیشنهاد AI");
     expect(reply.text.length).toBeGreaterThan(0);
+  });
+});
+
+describe("P4-T09 — multi-turn context and text style", () => {
+  it("exposes a non-empty style note that forbids fabrication", () => {
+    expect(GENERIC_TEXT_STYLE_FA.length).toBeGreaterThan(0);
+    expect(GENERIC_TEXT_STYLE_FA).toContain("جعل");
+  });
+
+  it("puts the style note first and the new question last", () => {
+    const messages = buildGenericMessages({ userId: USER, question: "سئوال جدید" });
+    expect(messages[0].role).toBe("system");
+    expect(messages[0].content).toBe(GENERIC_TEXT_STYLE_FA);
+    expect(messages[messages.length - 1]).toEqual({ role: "user", content: "سئوال جدید" });
+  });
+
+  it("includes prior conversation turns in chronological order", () => {
+    const recent: AiMessage[] = [
+      { role: "user", content: "سئوال اول" },
+      { role: "assistant", content: "پاسخ اول" },
+      { role: "user", content: "سئوال دوم" },
+    ];
+    const messages = buildGenericMessages({ userId: USER, question: "سئوال سوم", recentMessages: recent });
+    const prior = messages.slice(1, -1);
+    expect(prior).toEqual([
+      { role: "user", content: "سئوال اول" },
+      { role: "assistant", content: "پاسخ اول" },
+      { role: "user", content: "سئوال دوم" },
+    ]);
+    expect(messages[messages.length - 1]).toEqual({ role: "user", content: "سئوال سوم" });
+  });
+
+  it("caps the conversation context to a bounded number of turns", () => {
+    const recent: AiMessage[] = Array.from({ length: 20 }, (_, i) => ({
+      role: "user" as const,
+      content: `turn ${i}`,
+    }));
+    const messages = buildGenericMessages({ userId: USER, question: "latest", recentMessages: recent });
+    // style + (at most 6 prior) + question
+    expect(messages.length).toBeLessThanOrEqual(1 + 6 + 1);
+    expect(messages[messages.length - 1]).toEqual({ role: "user", content: "latest" });
+  });
+
+  it("generates a reply that reflects multi-turn context in simulated mode", async () => {
+    const reply = await generateAssistantText({
+      userId: USER,
+      question: "و بعد چطور؟",
+      recentMessages: [
+        { role: "user", content: "از کجا شروع کنم؟" },
+        { role: "assistant", content: "برای شروع، پروفایل خود را کامل کنید." },
+      ],
+    });
+    expect(reply.label).toBe("پیشنهاد AI");
+    // The simulator notes the prior turns, proving context was passed.
+    expect(reply.text).toContain("گفتگوی قبلی");
   });
 });

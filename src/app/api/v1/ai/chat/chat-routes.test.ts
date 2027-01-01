@@ -392,4 +392,21 @@ describe("P4-T03 chat routes", () => {
     expect(secondBody.replyFa).toBe(firstBody.replyFa);
     expect(secondBody.toolsUsed).toEqual([]);
   });
+
+  it("answers a multi-turn follow-up with conversation context (P4-T09)", async () => {
+    setSession(USER);
+    const first = await chat({ message: "از کجا شروع کنم؟" });
+    expect(first.status).toBe(200);
+    const firstBody = (await first.json()) as { conversationId: string };
+
+    const second = await chat({
+      conversationId: firstBody.conversationId,
+      message: "و بعد چطور؟",
+    });
+    expect(second.status).toBe(200);
+    const secondBody = (await second.json()) as { replyFa: string; toolsUsed: string[] };
+    // The generated follow-up is aware of the prior turn.
+    expect(secondBody.replyFa).toContain("گفتگوی قبلی");
+    expect(secondBody.toolsUsed).toEqual([]);
+  });
 });

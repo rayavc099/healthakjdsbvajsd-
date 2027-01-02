@@ -151,7 +151,7 @@ components:
         ok: { type: boolean }
         profile: { type: object, additionalProperties: true }
         goal: { type: object, additionalProperties: true }
-        summary: { $ref: '#/components/schemas/HealthSummary' }
+        summary: "{ $ref: '#/components/schemas/HealthSummary' }"
     AiUsageSummary:
       type: object
       description: >
@@ -306,7 +306,7 @@ components:
       properties:
         id: { type: string }
         title: { type: string }
-        description: { type: string, nullable: true }
+        description: "{ type: string, nullable: true }"
         presetKey: { type: string, nullable: true }
         schedule:
           type: array
@@ -326,7 +326,7 @@ components:
       properties:
         key: { type: string }
         title: { type: string }
-        description: { type: string }
+        description: "{ type: string }"
         color: { type: string }
         schedule:
           type: array
@@ -352,7 +352,7 @@ components:
         presets:
           type: array
           items: { $ref: '#/components/schemas/HabitPreset' }
-        summary: { $ref: '#/components/schemas/HabitsSummary' }
+        summary: "{ $ref: '#/components/schemas/HabitsSummary' }"
     ReportMacros:
       type: object
       properties:
@@ -488,7 +488,7 @@ components:
       type: object
       properties:
         title: { type: string, minLength: 1, maxLength: 60 }
-        description: { type: string, nullable: true }
+        description: "{ type: string, nullable: true }"
         presetKey: { type: string, nullable: true }
         schedule:
           type: array
@@ -506,7 +506,7 @@ components:
         alreadyDone: { type: boolean }
         dateIso: { type: string, format: date }
         habit: { $ref: '#/components/schemas/HabitView' }
-        summary: { $ref: '#/components/schemas/HabitsSummary' }
+        summary: "{ $ref: '#/components/schemas/HabitsSummary' }"
     BodyMeasurementRequest:
       type: object
       properties:
@@ -1046,7 +1046,7 @@ components:
         endDate: { type: string, format: date, description: جمعهٔ پایان هفته }
         categories: { type: array, items: { $ref: '#/components/schemas/ShoppingCategoryGroup' } }
         lines: { type: array, items: { $ref: '#/components/schemas/ShoppingLine' } }
-        summary: { $ref: '#/components/schemas/ShoppingSummary' }
+        summary: "{ $ref: '#/components/schemas/ShoppingSummary' }"
         plannedRecipeCount: { type: integer }
         empty: { type: boolean }
     ShoppingCheckRequest:
@@ -3540,7 +3540,7 @@ paths:
     post:
       tags: [Admin]
       summary: ورود ادمین (ایمیل + رمز عبور، نیازمند نقش ادمین — P6-T01)
-      description: اعتیادوار به RBAC سند ۱۳: فقط حساب‌های دارای حداقل یک نقش ادمین موفق می‌شوند؛ موفقیت و شکست هر دو در لاگ ممیزی ثبت می‌شوند.
+      description: "اعتیادوار به RBAC سند ۱۳: فقط حساب‌های دارای حداقل یک نقش ادمین موفق می‌شوند؛ موفقیت و شکست هر دو در لاگ ممیزی ثبت می‌شوند."
       operationId: adminLogin
       security: [{ bearerAuth: [] }]
       requestBody:
@@ -3600,7 +3600,7 @@ paths:
     get:
       tags: [Admin]
       summary: داشبورد خلاصه (کاربران، DAU/MAU، مصرف و هزینه AI، خطاها — P6-T01)
-      description: آمار واقعی از دیتابیس: تعداد کاربران (فعال/تعلیق‌شده/ثبت‌نام امروز)، DAU/MAU از lastActiveAt، درخواست‌ها و هزینه AI در ۳۰ روز، خطاهای AI در ۲۴ ساعت. نیازمند مجوز analytics.view.
+      description: "آمار واقعی از دیتابیس: تعداد کاربران (فعال/تعلیق‌شده/ثبت‌نام امروز)، DAU/MAU از lastActiveAt، درخواست‌ها و هزینه AI در ۳۰ روز، خطاهای AI در ۲۴ ساعت. نیازمند مجوز analytics.view."
       operationId: adminDashboard
       security: [{ bearerAuth: [] }]
       responses:
@@ -3625,24 +3625,120 @@ paths:
   /api/v1/admin/users:
     get:
       tags: [Admin]
-      summary: فهرست کاربران با جست‌وجو و فیلتر پلن و وضعیت
+      summary: فهرست کاربران با جست‌وجو و فیلتر پلن و وضعیت (P6-T02)
+      description: "جست‌وجو روی شناسه، ایمیل، گوشی و نام؛ فیلتر بر اساس پلن و وضعیت؛ کاربران حذف‌شده هرگز نشان داده نمی‌شوند. نیازمند مجوز users.view."
       operationId: adminListUsers
       security: [{ bearerAuth: [] }]
       parameters:
         - { name: search, in: query, schema: { type: string } }
         - { name: plan, in: query, schema: { type: string } }
-        - { name: status, in: query, schema: { type: string } }
-        - { $ref: '#/components/parameters/LimitParam' }
-      responses: { '200': { description: کاربران } }
+        - { name: status, in: query, schema: { type: string, enum: [active, suspended] } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: کاربران
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  users: { type: array, items: { type: object } }
+                  total: { type: integer }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز users.view }
   /api/v1/admin/users/{id}:
+    get:
+      tags: [Admin]
+      summary: یک کاربر از دید ادمین (بدون داده سلامت — P6-T02)
+      operationId: adminGetUser
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: کاربر }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز users.view }
+        '404': { description: کاربر یافت نشد }
     patch:
       tags: [Admin]
-      summary: تغییر پلن، تعلیق یا فعال‌سازی (با دلیل، در Audit ثبت می‌شود)
+      summary: تعلیق/فعال‌سازی کاربر با دلیل (در Audit ثبت می‌شود — P6-T02)
+      description: "تعلیق نیازمند دلیل است؛ تعلیق و فعال‌سازی هر دو در لاگ ممیزی با وضعیت قبل/بعد ثبت می‌شوند. نیازمند مجوز users.manage."
       operationId: adminPatchUser
       security: [{ bearerAuth: [] }]
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
-      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
-      responses: { '200': { description: انجام شد } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [active, suspended] }
+                reason: { type: string }
+      responses:
+        '200': { description: انجام شد }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز users.manage }
+        '404': { description: کاربر یافت نشد }
+        '422': { description: وضعیت نامعتبر یا فقدان دلیل تعلیق }
+  /api/v1/admin/users/{id}/health:
+    get:
+      tags: [Admin]
+      summary: داده سلامت کاربر (فقط مجوز users.manage + ثبت ممیزی — P6-T02)
+      description: "تنها دسترسی ادمین به داده سلامت؛ هر بار خواندن، در لاگ ممیزی با عمل user.health_access ثبت می‌شود."
+      operationId: adminUserHealth
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: داده سلامت }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز users.manage }
+        '404': { description: کاربر یافت نشد }
+  /api/v1/admin/users/{id}/plan:
+    put:
+      tags: [Admin]
+      summary: تغییر/اعطا پلن دستی (در Audit ثبت می‌شود — P6-T02)
+      operationId: adminSetUserPlan
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [planKey]
+              properties:
+                planKey: { type: string }
+      responses:
+        '200': { description: انجام شد }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز users.manage }
+        '404': { description: کاربر یافت نشد }
+        '422': { description: پلن ناموجود یا غیرفعال }
+  /api/v1/admin/users/{id}/deletion:
+    post:
+      tags: [Admin]
+      summary: درخواست حذف یا حذف permanent حساب (در Audit ثبت می‌شود — P6-T02)
+      description: "بدون confirmPermanent فقط درخواست حذف (نرم) ثبت می‌شود؛ با confirmPermanent: true حساب و همه داده‌هایش (داده سلامت، پلن، محتوا) حذف hard می‌شود. نیازمند مجوز users.manage."
+      operationId: adminDeleteUser
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                confirmPermanent: { type: boolean }
+                reason: { type: string }
+      responses:
+        '200': { description: انجام شد }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز users.manage }
+        '404': { description: کاربر یافت نشد }
   /api/v1/admin/foods:
     get:
       tags: [Admin]
@@ -3748,7 +3844,8 @@ paths:
       responses: { '200': { description: اعلان‌ها } }
     post:
       tags: [Admin]
-      summary: ساخت اعلان هدفمند (پلن، فعالیت یا عمومی) با زمان ارسال
+      summary: ارسال اعلان دستی به کاربر یا مخاطب (در Audit ثبت می‌شود — P6-T02)
+      description: "ارسال اعلان inapp/push/sms به یک کاربر یا مخاطب عمومی؛ در لاگ ممیزی ثبت می‌شود. نیازمند مجوز notifications.manage."
       operationId: adminCreateNotification
       security: [{ bearerAuth: [] }]
       requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
@@ -3807,7 +3904,7 @@ paths:
                 date: { type: string, format: date }
                 consentToAiTraining: { type: boolean, default: false }
       responses:
-        '201': { description:照片 ثبت شد, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoEntryResponse' } } } }
+        '201': { description:عکس ثبت شد, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoEntryResponse' } } } }
         '401': { description: غيرصورت وارد شده }
         '422': { description: رویداد نامعتبر }
     get:

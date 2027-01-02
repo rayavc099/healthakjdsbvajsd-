@@ -29,7 +29,7 @@
 | AI | `ai/chat` · `ai/actions/{id}/confirm` · `ai/usage` · `ai/memory` · `ai/gateway/status` · `ai/gateway/kill-switch` · `ai/gateway/config` · `ai/gateway/test` · `ai/tools` · `ai/tools/{toolId}/execute` |
 | Subscription | `subscription` · `subscription/checkout` · `payments` |
 | Notifications | `notifications` · `notifications/{id}/read` |
-| Admin | **`admin/login`** · **`admin/me`** · **`admin/dashboard`** · **`admin/audit-logs`** · `admin/users` · `admin/foods` (+verify/merge) · `admin/recipes` · `admin/exercises` · `admin/ai/settings` · `admin/ai/keys` · `admin/ai/test-connection` · `admin/ai/usage` · `admin/notifications` · `admin/qc/summary` |
+| Admin | **`admin/login`** · **`admin/me`** · **`admin/dashboard`** · **`admin/audit-logs`** · **`admin/users`** · **`admin/users/{id}`** · **`admin/users/{id}/health`** · **`admin/users/{id}/plan`** · **`admin/users/{id}/deletion`** · **`admin/notifications`** · `admin/foods` (+verify/merge) · `admin/recipes` · `admin/exercises` · `admin/ai/settings` · `admin/ai/keys` · `admin/ai/test-connection` · `admin/ai/usage` · `admin/qc/summary` |
 
 > مأدواتِ **بلتی‌بناف**: `admin/login`، `admin/me`، `admin/dashboard` و `admin/audit-logs` در P6-T01 پیاده‌سازی شده‌اند؛ بقیه در تسک‌های P6-T02..T07 می‌آیند.
 
@@ -471,3 +471,24 @@
 - **دقت لاگ ممیزی فقط برای دارندگان مجوز:** `beforeJson`/`afterJson` و هش IP فقط برای مجوز `security.audit.view` قابل مشاهده است؛ بقیه فقط خلاصه عمل‌ها را می‌بینند.
 - **داشبورد عینی است:** همه اعداد از رکوردهای واقعی دیتابیس استخراج می‌شوند؛ هیچ تخمین تخیلی وجود ندارد. هزینه AI در واحد micro-USD (میلیون‌های دلاری) برای حفظ دقت مالی ذخیره می‌شود.
 - **پنل ادمین:** صفحهٔ `/admin` (`src/app/admin/`) نمایش‌دهنده‌ی login، نقش‌ها و داشبورد خلاصه است و خودش از `/api/v1/admin/me` برای گیت‌کردن دقیق استفاده می‌کند.
+
+## اندپوینت‌های پیاده‌سازی‌شده (P6-T02 — مدیریت کاربران ادمین)
+
+| روش | مسیر | خروجی | خطای استاندارد |
+|---|---|---|---|
+| GET | `/api/v1/admin/users?search=&plan=&status=&limit=&offset=` | `{ ok, users, total }` — فهرست کاربران با جست‌وجو و فیلتر (حذف‌شدگان هرگز نمایش‌ داده نمی‌شوند) | ۴۰۱ · ۴۰۳ |
+| GET | `/api/v1/admin/users/{id}` | `{ ok, user }` — یک کاربر از دید ادمین، بدون داده سلامت | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| PATCH | `/api/v1/admin/users/{id}` | `{ ok, status, suspendedReason }` — تعلیق با دلیل الزامی یا فعال‌سازی | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
+| PUT | `/api/v1/admin/users/{id}/plan` | `{ ok, planKey }` — اعطای/تغییر پلن دستی | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
+| POST | `/api/v1/admin/users/{id}/deletion` | `{ ok, deletionRequestedAt }` — درخواست حذف نرم، یا با `confirmPermanent: true` حذف permanent | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| GET | `/api/v1/admin/users/{id}/health` | `{ ok, user, health }` — داده سلامت؛ **تنها** با مجوز `users.manage` و همیشه ثبت‌شده در ممیزی | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| POST | `/api/v1/admin/notifications` | `{ ok, notification }` — اعلان دستی به کاربر یا مخاطب | ۴۰۱ · ۴۰۳ · ۴۲۲ |
+
+**قواعد ثابت این بخش**
+
+- **مجوز‌بندی دقیق:** مشاهده فهرست/یک کاربر نیازمند `users.view`؛ تعلیق، تغییر پلن، حذف و دسترسی به داده سلامت نیازمند `users.manage`؛ ارسال اعلان نیازمند `notifications.manage`.
+- **داده سلامت جداگانه و مجوز‌مند:** فهرست کاربران و حتى saar کاربرِ ادمین، هرگز داده سلامت برمی‌ندارند. دسترسی به داده سلامت فقط از `GET /admin/users/{id}/health` ممکن است، مجوز `users.manage` می‌خواهد و **هر بار خواندن** در لاگ ممیزی با عمل `user.health_access` ثبت می‌شود.
+- **تعلیق همیشه با دلیل:** تعلیق کاربر بدون دلیل ۴۲۲ برمی‌خواند؛ تعلیق و فعال‌سازی با وضعیت قبل/بعد در لاگ ممیزی ثبت می‌شوند.
+- **حذف حساب دو مرحله‌ای:** بدون `confirmPermanent` فقط درخواست حذف نرم (`deletionRequestedAt`) ثبت می‌شود؛ با `confirmPermanent: true` حساب و **همه** داده‌های وابسته (داده سلامت، پلن/پرداخت، محتوای کاربری، روند تمرین/وعده) حذف hard می‌شود — کاسکاد کامل از طریق transaction یک‌دست. لاگ ممیزی حذف قبل از انجام کار ثبت می‌شود و actor آن null می‌شود، طوری که ردپای ممیزی نابود نشود.
+- **اعلان دستی:** اعلان به یک کاربر یا مخاطب عمومی ارسال می‌شود و با عمل `notification.send` در ممیزی ثبت می‌شود.
+- **پینل:** تب «مدیریت کاربران» در `/admin` (`AdminUsersPanel`) جست‌وجو، فیلتر، تعلیق/فعال‌سازی، تغییر پلن، حذف و نمایش داده سلامت (با تایید) را در اختیار دارندگان مجوز قرار می‌دهد.

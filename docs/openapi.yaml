@@ -468,6 +468,22 @@ components:
       properties:
         ok: { type: boolean }
         article: { $ref: '#/components/schemas/KnowledgeArticleFull' }
+    AdaptiveEnergy:
+      type: object
+      description: TDEE کالیبره‌شده موتور تطبیقی (سند ۴.۵) با سطح اطمینان.
+      properties:
+        available: { type: boolean }
+        tdeeKcal: { type: integer, nullable: true }
+        bmrKcal: { type: integer }
+        formulaTdeeKcal: { type: integer }
+        confidence: { type: string, enum: [low, medium, high] }
+        method: { type: string, enum: [calibrated, formula-only, insufficient-data] }
+        noteFa: { type: string }
+        windowDays: { type: integer }
+        avgIntakeKcalPerDay: { type: integer }
+        changePerWeekKg: { type: number, nullable: true }
+        loggedDays: { type: integer }
+        weightDays: { type: integer }
     HabitCreateRequest:
       type: object
       properties:
@@ -3804,3 +3820,25 @@ paths:
         '200': { description: مقاله, content: { application/json: { schema: { $ref: '#/components/schemas/KnowledgeArticleResponse' } } } }
         '401': { description: غيرصورت وارد شده }
         '404': { description: مقاله يافت نشد }
+  /api/v1/health/energy:
+    get:
+      tags: [Health]
+      summary: TDEE کالیبره‌شده موتور تطبیقی (سند ۴.۵)
+      description: >
+        TDEE با میانگین محرک چند هفته‌ای از دریافت کالری ثبت‌شده و تغییر وزن
+        کاربر کالیبره می‌شود. فقط وقتی داده کافی است که عدد کالیبره‌شده
+        برمی‌گردد؛ در غیر این صورت TDEE فرمول با سطح اطمینان پایین و یادداشت
+        صریح برمی‌آید — هیچ عدد تخیلی وجود ندارد.
+      operationId: getAdaptiveEnergy
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: موتور تطبیقی
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  energy: { $ref: '#/components/schemas/AdaptiveEnergy' }
+        '401': { description: غيرصورت وارد شده }

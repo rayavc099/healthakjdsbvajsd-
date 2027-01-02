@@ -4789,3 +4789,49 @@ paths:
         '200': { description: حذف‌شده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
         '401': { description: نشست نداشتن }
         '404': { description: يافت نشد }
+  # ── P6-T07 — Admin Quality Control ──────────────────────────────────────────
+  /api/v1/admin/qc/summary:
+    get:
+      tags: [AdminQC]
+      summary: خلاصه پنل QC — داده مشکوک، پاسخ‌های نامعتبر AI، خطاهای پرداخت/API و وضعیت سرویس
+      operationId: getQcSummary
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: feature, in: query, schema: { type: string } }
+      responses:
+        '200': { description: خلاصه QC, content: { application/json: { schema: { type: object, properties: { suspiciousFoods: { type: object }, aiResponses: { type: array }, paymentErrors: { type: object }, serviceStatus: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز qc.view }
+  /api/v1/admin/qc/tests:
+    get:
+      tags: [AdminQC]
+      summary: نتایج تست‌های خودکار سلامت سیستم
+      operationId: getQcTestResults
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: نتایج تست, content: { application/json: { schema: { type: object, properties: { results: { type: array }, passed: { type: integer }, total: { type: integer } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز qc.view }
+  /api/v1/admin/qc/quick-stop:
+    post:
+      tags: [AdminQC]
+      summary: دکمه توقف سریع یک قابلیت مشکل‌دار یا کل گیت‌وی
+      description: >
+        با مشخص کردن feature، فقط آن قابلیت با kill switch قابلیتی متوقف می‌شود؛
+        بدون feature، گیت‌وی کلی با Kill Switch مسدود می‌شود (qc.view + ai.manage).
+      operationId: setQcQuickStop
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                feature: { type: string, nullable: true }
+                active: { type: boolean }
+      responses:
+        '200': { description: توقف انجام‌شده, content: { application/json: { schema: { type: object } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز qc.view یا ai.manage }
+        '422': { description: capability نامعتبر }

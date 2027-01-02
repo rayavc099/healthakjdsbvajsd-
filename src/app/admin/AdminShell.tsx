@@ -15,6 +15,7 @@ import { AdminFoodsPanel } from "./AdminFoodsPanel";
 import { AdminContentPanel } from "./AdminContentPanel";
 import { AdminAiPanel } from "./AdminAiPanel";
 import { AdminHomePanel } from "./AdminHomePanel";
+import { AdminQcPanel } from "./AdminQcPanel";
 import { toFaDigits } from "@/lib/fa";
 
 interface AdminRole {
@@ -53,7 +54,7 @@ function microUsdToFa(micro: number): string {
 export function AdminShell() {
   const [admin, setAdmin] = useState<AdminContext | null>(null);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
-  const [tab, setTab] = useState<"dashboard" | "users" | "foods" | "content" | "ai" | "home">("dashboard");
+  const [tab, setTab] = useState<"dashboard" | "users" | "foods" | "content" | "ai" | "home" | "qc">("dashboard");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -170,7 +171,7 @@ export function AdminShell() {
             ))}
           </div>
         </div>
-        {(admin.permissions.includes("analytics.view") || admin.permissions.includes("users.view") || admin.permissions.includes("content.manage") || admin.permissions.includes("notifications.manage") || admin.permissions.includes("ai.manage") || admin.permissions.includes("foods.view") || admin.permissions.includes("recipes.edit") || admin.permissions.includes("exercises.edit")) && (
+        {(admin.permissions.includes("analytics.view") || admin.permissions.includes("users.view") || admin.permissions.includes("content.manage") || admin.permissions.includes("notifications.manage") || admin.permissions.includes("ai.manage") || admin.permissions.includes("qc.view") || admin.permissions.includes("foods.view") || admin.permissions.includes("recipes.edit") || admin.permissions.includes("exercises.edit")) && (
           <div style={{ display: "flex", gap: 6, marginTop: 12, flexWrap: "wrap" }}>
             {admin.permissions.includes("analytics.view") && (
               <button
@@ -226,6 +227,15 @@ export function AdminShell() {
                 محتوا و اعلان‌ها
               </button>
             )}
+            {admin.permissions.includes("qc.view") && (
+              <button
+                type="button"
+                onClick={() => setTab("qc")}
+                style={tabBtn(tab === "qc")}
+              >
+                کنترل کیفیت
+              </button>
+            )}
           </div>
         )}
         <p style={{ margin: "8px 0 0", color: "var(--text-muted)", fontSize: 12, lineHeight: 1.7 }}>
@@ -243,6 +253,8 @@ export function AdminShell() {
         <AdminAiPanel permissions={admin.permissions} />
       ) : tab === "home" ? (
         <AdminHomePanel permissions={admin.permissions} />
+      ) : tab === "qc" ? (
+        <AdminQcPanel permissions={admin.permissions} />
       ) : !dashboard ? (
         <Card>
           <p style={{ color: "var(--text-muted)" }}>در حال بارگذاری داشبورد…</p>

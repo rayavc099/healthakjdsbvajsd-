@@ -3941,31 +3941,359 @@ paths:
   /api/v1/admin/recipes:
     get:
       tags: [Admin]
-      summary: مدیریت رسپی‌ها (پیش‌نویس و انتشار)
+      summary: فهرست رسپی‌ها با جست‌وجو و فیلتر (P6-T04)
+      description: "جست‌وجو روی عنوان؛ فیلتر وضعیت؛ بایگانی‌شده‌ها فقط با includeArchived. نیازمند مجوز recipes.edit."
       operationId: adminListRecipes
       security: [{ bearerAuth: [] }]
-      responses: { '200': { description: رسپی‌ها } }
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [draft, published, archived] } }
+        - { name: includeArchived, in: query, schema: { type: boolean } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: رسپی‌ها
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  recipes: { type: array, items: { type: object } }
+                  total: { type: integer }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز recipes.edit }
     post:
       tags: [Admin]
-      summary: ساخت رسپی در پنل محتوا
+      summary: ساخت رسپی با محاسبه خودکار مغذی (P6-T04)
+      description: "ایجاد رسپی با مواد/مراحل/جایگزین؛ محاسبه خودکار مغذی به ازای سِروینگ از غذاهای مرجع هم‌نشان‌شده. نیازمند مجوز recipes.edit و ثبت در ممیزی."
       operationId: adminCreateRecipe
       security: [{ bearerAuth: [] }]
-      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
-      responses: { '201': { description: ساخته شد } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titleFa: { type: string }
+                titleEn: { type: string }
+                descriptionFa: { type: string }
+                imageUrl: { type: string }
+                prepMinutes: { type: integer }
+                cookMinutes: { type: integer }
+                difficulty: { type: string }
+                servings: { type: integer }
+                dietTags: { type: array, items: { type: string } }
+                allergens: { type: array, items: { type: string } }
+                costEstimateToman: { type: integer }
+                status: { type: string, enum: [draft, published, archived] }
+                sourceKind: { type: string }
+                ingredients: { type: array, items: { type: object } }
+                steps: { type: array, items: { type: object } }
+                substitutes: { type: array, items: { type: object } }
+      responses:
+        '201': { description: رسپی ساخته‌شده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز recipes.edit }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/recipes/{id}:
+    get:
+      tags: [Admin]
+      summary: جزئیات کامل رسپی با مغذی محاسبه‌شده (P6-T04)
+      description: "مواد، مراحل، جایگزین‌ها و مغذی به ازای سِروینگ که خودکار از مواد مغذی محاسبه می‌شود. نیازمند مجوز recipes.edit."
+      operationId: adminGetRecipe
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: رسپی }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز recipes.edit }
+        '404': { description: رسپی یافت نشد }
+    patch:
+      tags: [Admin]
+      summary: ویرایش رسپی (P6-T04)
+      description: "ویرایش فیلدها و مواد/مراحل/جایگزین؛ مغذی دوباره خودکار محاسبه می‌شود و با قبل/بعد در ممیزی ثبت می‌شود. نیازمند مجوز recipes.edit."
+      operationId: adminPatchRecipe
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { description: رسپی به‌روزشده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز recipes.edit }
+        '404': { description: رسپی یافت نشد }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/recipes/{id}/status:
+    post:
+      tags: [Admin]
+      summary: تغییر وضعیت رسپی (P6-T04)
+      description: "انتشار فقط پس از تأیید متخصص امکان‌پذیر است؛ انتشار و بایگانی در ممیزی ثبت می‌شوند. نیازمند مجوز recipes.edit."
+      operationId: adminSetRecipeStatus
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [draft, published, archived] }
+      responses:
+        '200': { description: وضعیت تغییر کرد }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز recipes.edit }
+        '404': { description: رسپی یافت نشد }
+        '422': { description: انتشار بدون تأیید مجاز نیست }
+  /api/v1/admin/recipes/{id}/verify:
+    post:
+      tags: [Admin]
+      summary: تأیید رسپی توسط متخصص (P6-T04)
+      description: "تأییدکننده در فیلد verifiedBy ثبت و در ممیزی ثبت می‌شود. نیازمند مجوز recipes.edit."
+      operationId: adminVerifyRecipe
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: رسپی تأییدشده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز recipes.edit }
+        '404': { description: رسپی یافت نشد }
   /api/v1/admin/exercises:
     get:
       tags: [Admin]
-      summary: مدیریت حرکات و رسانه دارای مجوز
+      summary: فهرست حرکات با جست‌وجو و فیلتر (P6-T04)
+      description: "جست‌وجو روی نام؛ فیلتر دسته و سطح. نیازمند مجوز exercises.edit."
       operationId: adminListExercises
       security: [{ bearerAuth: [] }]
-      responses: { '200': { description: حرکات } }
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: difficulty, in: query, schema: { type: string, enum: [beginner, intermediate, advanced] } }
+        - { name: status, in: query, schema: { type: string, enum: [draft, published, archived] } }
+        - { name: includeArchived, in: query, schema: { type: boolean } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: حرکات
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  exercises: { type: array, items: { type: object } }
+                  total: { type: integer }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
     post:
       tags: [Admin]
-      summary: ساخت حرکت در پنل محتوا
+      summary: ساخت حرکت با رسانه دارای مجوز (P6-T04)
+      description: "ایجاد حرکت؛ هر رسانه یادداشت مجوز الزامی است (سند ۸.۳). نیازمند مجوز exercises.edit و ثبت در ممیزی."
       operationId: adminCreateExercise
       security: [{ bearerAuth: [] }]
-      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
-      responses: { '201': { description: ساخته شد } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nameFa: { type: string }
+                nameEn: { type: string }
+                descriptionFa: { type: string }
+                category: { type: string }
+                primaryMuscle: { type: string }
+                assistingMuscles: { type: array, items: { type: string } }
+                difficulty: { type: string, enum: [beginner, intermediate, advanced] }
+                equipment: { type: array, items: { type: string } }
+                locationType: { type: string }
+                instructionsFa: { type: string }
+                breathingFa: { type: string }
+                commonMistakesFa: { type: string }
+                precautionsFa: { type: string }
+                status: { type: string, enum: [draft, published, archived] }
+                media: { type: array, items: { type: object } }
+      responses:
+        '201': { description: حرکت ساخته‌شده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/exercises/{id}:
+    get:
+      tags: [Admin]
+      summary: جزئیات حرکت با رسانه‌ها (P6-T04)
+      description: "اطلاعات حرکت و رسانه‌های دارای مجوز. نیازمند مجوز exercises.edit."
+      operationId: adminGetExercise
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: حرکت }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
+        '404': { description: حرکت یافت نشد }
+    patch:
+      tags: [Admin]
+      summary: ویرایش حرکت و جایگزینی رسانه‌ها (P6-T04)
+      description: "ویرایش فیلدها و رسانه‌ها (با یادداشت مجوز الزامی)؛ با قبل/بعد در ممیزی ثبت می‌شود. نیازمند مجوز exercises.edit."
+      operationId: adminPatchExercise
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { description: حرکت به‌روزشده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
+        '404': { description: حرکت یافت نشد }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/exercises/{id}/status:
+    post:
+      tags: [Admin]
+      summary: تغییر وضعیت حرکت (P6-T04)
+      description: "انتشار فقط پس از تأیید مربی/متخصص امکان‌پذیر است. نیازمند مجوز exercises.edit."
+      operationId: adminSetExerciseStatus
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [draft, published, archived] }
+      responses:
+        '200': { description: وضعیت تغییر کرد }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
+        '404': { description: حرکت یافت نشد }
+        '422': { description: انتشار بدون تأیید مجاز نیست }
+  /api/v1/admin/exercises/{id}/verify:
+    post:
+      tags: [Admin]
+      summary: تأیید حرکت توسط مربی (P6-T04)
+      description: "تأییدکننده در فیلد verifiedBy و ممیزی ثبت می‌شود. نیازمند مجوز exercises.edit."
+      operationId: adminVerifyExercise
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: حرکت تأییدشده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
+        '404': { description: حرکت یافت نشد }
+  /api/v1/admin/workout-plans:
+    get:
+      tags: [Admin]
+      summary: فهرست template برنامه‌های تمرینی (P6-T04)
+      description: "فقط templates (userId null)؛ غیرفعال‌ها با includeInactive. نیازمند مجوز exercises.edit."
+      operationId: adminListWorkoutPlans
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: includeInactive, in: query, schema: { type: boolean } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: برنامه‌ها
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  plans: { type: array, items: { type: object } }
+                  total: { type: integer }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
+    post:
+      tags: [Admin]
+      summary: ساخت template برنامه تمرینی (P6-T04)
+      description: "ایجاد template با حرکات برنامه‌ریزی‌شده به‌صورت روز هفته. نیازمند مجوز exercises.edit و ثبت در ممیزی."
+      operationId: adminCreateWorkoutPlan
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titleFa: { type: string }
+                goalType: { type: string }
+                level: { type: string }
+                isActive: { type: boolean }
+                exercises: { type: array, items: { type: object } }
+      responses:
+        '201': { description: برنامه ساخته‌شده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/workout-plans/{id}:
+    get:
+      tags: [Admin]
+      summary: جزئیات برنامه با حرکات برنامه‌ریزی‌شده (P6-T04)
+      description: "برنامه template با حرکات به‌صورت روز هفته. نیازمند مجوز exercises.edit."
+      operationId: adminGetWorkoutPlan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: برنامه }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
+        '404': { description: برنامه یافت نشد }
+    patch:
+      tags: [Admin]
+      summary: ویرایش برنامه (P6-T04)
+      description: "ویرایش فیلدها و حرکات برنامه‌ریزی‌شده؛ با قبل/بعد در ممیزی ثبت می‌شود. نیازمند مجوز exercises.edit."
+      operationId: adminPatchWorkoutPlan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { description: برنامه به‌روزشده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
+        '404': { description: برنامه یافت نشد }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/workout-plans/{id}/deactivate:
+    post:
+      tags: [Admin]
+      summary: غیرفعال‌سازی نرم برنامه (P6-T04)
+      description: "template از فهرست فعال‌ها خارج می‌شود؛ با قبل/بعد در ممیزی ثبت می‌شود. نیازمند مجوز exercises.edit."
+      operationId: adminDeactivateWorkoutPlan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: غیرفعال شد }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز exercises.edit }
+        '404': { description: برنامه یافت نشد }
+
   /api/v1/admin/ai/settings:
     get:
       tags: [Admin]

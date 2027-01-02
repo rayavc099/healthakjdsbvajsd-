@@ -498,6 +498,28 @@
 | PUT | `/api/v1/admin/foods/{id}/nutrients` | `{ ok, nutrients }` — تعویض دسته‌ای مواد مغذی به ازای ۱۰۰ گرم | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
 | POST | `/api/v1/admin/foods/merge` | `{ ok, sourceId, targetId, sourceDeactivated }` — ادغام غذای تکراری به هدف | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
 
+### P6-T04 — مدیریت رسپی، حرکات و برنامه‌های تمرینی
+
+| روش | مسیر | خروجی | خطای استاندارد |
+|---|---|---|---|
+| GET | `/api/v1/admin/recipes?search=&status=&includeArchived=&limit=&offset=` | `{ ok, recipes, total }` — فهرست رسپی‌ها (بدون بایگانی‌شده‌ها) | ۴۰۱ · ۴۰۳ |
+| POST | `/api/v1/admin/recipes` | `{ ok, recipe }` — ایجاد با محاسبه خودکار مغذی از مواد | ۴۰۱ · ۴۰۳ · ۴۲۲ |
+| GET | `/api/v1/admin/recipes/{id}` | `{ ok, recipe }` — جزئیات با `nutrition` محاسبه‌شده به ازای سِروینگ | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| PATCH | `/api/v1/admin/recipes/{id}` | `{ ok, recipe }` — ویرایش مواد/مراحل/جایگزین | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
+| POST | `/api/v1/admin/recipes/{id}/status` | `{ ok, status }` — انتشار/بایگانی (انتشار فقط پس از تأیید) | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
+| POST | `/api/v1/admin/recipes/{id}/verify` | `{ ok, verifiedBy }` — تأیید متخصص | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| GET | `/api/v1/admin/exercises?search=&category=&difficulty=&status=&limit=&offset=` | `{ ok, exercises, total }` — فهرست حرکات | ۴۰۱ · ۴۰۳ |
+| POST | `/api/v1/admin/exercises` | `{ ok, exercise }` — ایجاد با رسانه (مجوز رسانه الزامی) | ۴۰۱ · ۴۰۳ · ۴۲۲ |
+| GET | `/api/v1/admin/exercises/{id}` | `{ ok, exercise }` — جزئیات با رسانه‌های دارای مجوز | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| PATCH | `/api/v1/admin/exercises/{id}` | `{ ok, exercise }` — ویرایش و جایگزینی رسانه‌ها | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
+| POST | `/api/v1/admin/exercises/{id}/status` | `{ ok, status }` — انتشار/بایگانی (انتشار فقط پس از تأیید) | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
+| POST | `/api/v1/admin/exercises/{id}/verify` | `{ ok, verifiedBy }` — تأیید مربی | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| GET | `/api/v1/admin/workout-plans?includeInactive=&limit=&offset=` | `{ ok, plans, total }` — فهرست templates | ۴۰۱ · ۴۰۳ |
+| POST | `/api/v1/admin/workout-plans` | `{ ok, plan }` — ایجاد template با حرکات روز هفته | ۴۰۱ · ۴۰۳ · ۴۲۲ |
+| GET | `/api/v1/admin/workout-plans/{id}` | `{ ok, plan }` — جزئیات با حرکات برنامه‌ریزی‌شده | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| PATCH | `/api/v1/admin/workout-plans/{id}` | `{ ok, plan }` — ویرایش | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
+| POST | `/api/v1/admin/workout-plans/{id}/deactivate` | `{ ok, isActive: false }` — غیرفعال‌سازی نرم | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+
 **قواعد ثابت این بخش**
 
 - **مجوز‌بندی دقیق:** مشاهده فهرست/یک کاربر نیازمند `users.view`؛ تعلیق، تغییر پلن، حذف و دسترسی به داده سلامت نیازمند `users.manage`؛ ارسال اعلان نیازمند `notifications.manage`.

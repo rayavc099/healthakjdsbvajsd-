@@ -37,6 +37,21 @@ interface DailyReport extends ReportBase {
   habits: { done: number; total: number };
 }
 
+interface AdaptiveEnergy {
+  available: boolean;
+  tdeeKcal: number | null;
+  bmrKcal: number;
+  formulaTdeeKcal: number;
+  confidence: "low" | "medium" | "high";
+  method: "calibrated" | "formula-only" | "insufficient-data";
+  noteFa: string;
+  windowDays: number;
+  avgIntakeKcalPerDay: number;
+  changePerWeekKg: number | null;
+  loggedDays: number;
+  weightDays: number;
+}
+
 interface WeeklyReport extends ReportBase {
   period: "weekly";
   weekStart: string;
@@ -95,6 +110,7 @@ export function SummaryClient() {
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [energy, setEnergy] = useState<AdaptiveEnergy | null>(null);
 
   const today = (): string => {
     const t = new Date();
@@ -116,6 +132,20 @@ export function SummaryClient() {
       setLoading(false);
     }
   }, []);
+
+  const loadEnergy = useCallback(async () => {
+    try {
+      const res = await fetch("/api/v1/health/energy");
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body?.energy) setEnergy(body.energy as AdaptiveEnergy);
+    } catch {
+      setEnergy(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadEnergy();
+  }, [loadEnergy]);
 
   useEffect(() => {
     if (!date) return;
@@ -249,6 +279,36 @@ export function SummaryClient() {
               </div>
             ) : null}
           </Card>
+
+          {energy ? (
+            <Card className={styles.trendCard}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}>
+                <h2 className={styles.title}>موتور تطبیقی انرژی</h2>
+                <Chip tone={energy.confidence === "high" ? "mint" : energy.confidence === "medium" ? "warm" : "neutral"}>
+                  اطمینان: {energy.confidence === "high" ? "بالقوه" : energy.confidence === "medium" ? "متوسط" : "کم"}
+                </Chip>
+              </div>
+              <div className={styles.statsRow}>
+                <div className={styles.stat}>
+                  <span className={styles.statLabel}>
+                    {energy.available ? "TDEE کالیبره‌شده" : "TDEE فرمول"}
+                  </span>
+                  <span className={styles.statValue}>
+                    {toFaDigits(energy.available ? energy.tdeeKcal ?? energy.formulaTdeeKcal : energy.formulaTdeeKcal)}
+                  </span>
+                </div>
+                <div className={styles.stat}>
+                  <span className={styles.statLabel}>BMR</span>
+                  <span className={styles.statValue}>{toFaDigits(energy.bmrKcal)}</span>
+                </div>
+                <div className={styles.stat}>
+                  <span className={styles.statLabel}>دریافت کالری</span>
+                  <span className={styles.statValue}>{toFaDigits(energy.avgIntakeKcalPerDay)}</span>
+                </div>
+              </div>
+              <p className={styles.statLabel}>{energy.noteFa}</p>
+            </Card>
+          ) : null}
 
           {period === "weekly" && report.period === "weekly" ? (
             <Card className={styles.coachSection}>

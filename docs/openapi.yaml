@@ -434,6 +434,40 @@ components:
       properties:
         ok: { type: boolean }
         deleted: { type: boolean }
+    KnowledgeArticleView:
+      type: object
+      description: فهرست مقالات دانش — خلاصه و metadata بدون متن کامل.
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        titleFa: { type: string }
+        summaryFa: { type: string }
+        category: { type: string, enum: [calories, protein, fiber, bmr_tdee, water, exercise_form] }
+        readMinutes: { type: integer }
+    KnowledgeArticleFull:
+      type: object
+      description: مقاله دانش کامل با متن.
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        titleFa: { type: string }
+        summaryFa: { type: string }
+        category: { type: string, enum: [calories, protein, fiber, bmr_tdee, water, exercise_form] }
+        readMinutes: { type: integer }
+        bodyFa: { type: string }
+        version: { type: string }
+    KnowledgeArticleListResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        articles: { type: array, items: { $ref: '#/components/schemas/KnowledgeArticleView' } }
+        categories: { type: array, items: { type: string } }
+        counts: { type: object }
+    KnowledgeArticleResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        article: { $ref: '#/components/schemas/KnowledgeArticleFull' }
     HabitCreateRequest:
       type: object
       properties:
@@ -3742,3 +3776,31 @@ paths:
         '200': { description: بایت بازي, content: { image/jpeg: { schema: { type: string, format: binary } } } }
         '401': { description: غيرصورت وارد شده }
         '404': { description: تصویر يافت نشد }
+  /api/v1/knowledge/articles:
+    get:
+      tags: [Knowledge]
+      summary: فهرست مقالات دانش فارسی
+      description: >
+        مقالات آموزشی کوتاه فارسی (کالری، پروتئین، فیبر، BMR/TDEE، آب، فرم حرکات)
+        با فیلتر دسته‌بندی و جست‌وجو. محتوای مرجع؛ ویرایش در P6 از پنل ادمین است.
+      operationId: listKnowledgeArticles
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: category, in: query, schema: { type: string, enum: [calories, protein, fiber, bmr_tdee, water, exercise_form] } }
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        '200': { description: فهرست, content: { application/json: { schema: { $ref: '#/components/schemas/KnowledgeArticleListResponse' } } } }
+        '401': { description: غيرصورت وارد شده }
+        '422': { description: دسته‌بندی نامعتبر }
+  /api/v1/knowledge/articles/{slug}:
+    get:
+      tags: [Knowledge]
+      summary: خواندن یک مقاله دانش کامل
+      operationId: getKnowledgeArticle
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: مقاله, content: { application/json: { schema: { $ref: '#/components/schemas/KnowledgeArticleResponse' } } } }
+        '401': { description: غيرصورت وارد شده }
+        '404': { description: مقاله يافت نشد }

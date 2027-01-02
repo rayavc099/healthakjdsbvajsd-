@@ -472,7 +472,7 @@
 - **داشبورد عینی است:** همه اعداد از رکوردهای واقعی دیتابیس استخراج می‌شوند؛ هیچ تخمین تخیلی وجود ندارد. هزینه AI در واحد micro-USD (میلیون‌های دلاری) برای حفظ دقت مالی ذخیره می‌شود.
 - **پنل ادمین:** صفحهٔ `/admin` (`src/app/admin/`) نمایش‌دهنده‌ی login، نقش‌ها و داشبورد خلاصه است و خودش از `/api/v1/admin/me` برای گیت‌کردن دقیق استفاده می‌کند.
 
-## اندپوینت‌های پیاده‌سازی‌شده (P6-T02 — مدیریت کاربران ادمین)
+## اندپوینت‌های پیاده‌سازی‌شده (P6-T03 — مدیریت غذاهای ادمین)
 
 | روش | مسیر | خروجی | خطای استاندارد |
 |---|---|---|---|
@@ -483,6 +483,20 @@
 | POST | `/api/v1/admin/users/{id}/deletion` | `{ ok, deletionRequestedAt }` — درخواست حذف نرم، یا با `confirmPermanent: true` حذف permanent | ۴۰۱ · ۴۰۳ · ۴۰۴ |
 | GET | `/api/v1/admin/users/{id}/health` | `{ ok, user, health }` — داده سلامت؛ **تنها** با مجوز `users.manage` و همیشه ثبت‌شده در ممیزی | ۴۰۱ · ۴۰۳ · ۴۰۴ |
 | POST | `/api/v1/admin/notifications` | `{ ok, notification }` — اعلان دستی به کاربر یا مخاطب | ۴۰۱ · ۴۰۳ · ۴۲۲ |
+
+### P6-T03 — مدیریت غذاها (Nutrition Editor)
+
+| روش | مسیر | خروجی | خطای استاندارد |
+|---|---|---|---|
+| GET | `/api/v1/admin/foods?search=&category=&verificationStatus=&includeInactive=&limit=&offset=` | `{ ok, foods, total }` — فهرست غذاهای مرجع با جست‌وجو و فیلتر | ۴۰۱ · ۴۰۳ |
+| POST | `/api/v1/admin/foods` | `{ ok, food }` — افزودن غذای مرجع (سطح اعتبار حتماً برآوردی) | ۴۰۱ · ۴۰۳ · ۴۲۲ |
+| GET | `/api/v1/admin/foods/{id}` | `{ ok, food }` — جزئیات کامل (منبع، مسمی‌ها، مواد مغذی به ازای ۱۰۰ گرم، پیمانه‌ها) | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| PATCH | `/api/v1/admin/foods/{id}` | `{ ok, food }` — ویرایش فیلدها/مسمی‌ها/مغذی/پیمانه | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
+| POST | `/api/v1/admin/foods/{id}/verify` | `{ ok, verificationStatus: "verified", verifiedBy }` — تأیید دستی غذا | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| POST | `/api/v1/admin/foods/{id}/flag` | `{ ok, flagged, reason }` — علامت‌گذاری داده مشکوک (دلیل الزامی) | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
+| POST | `/api/v1/admin/foods/{id}/deactivate` | `{ ok, isActive: false }` — غیرفعال‌سازی نرم | ۴۰۱ · ۴۰۳ · ۴۰۴ |
+| PUT | `/api/v1/admin/foods/{id}/nutrients` | `{ ok, nutrients }` — تعویض دسته‌ای مواد مغذی به ازای ۱۰۰ گرم | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
+| POST | `/api/v1/admin/foods/merge` | `{ ok, sourceId, targetId, sourceDeactivated }` — ادغام غذای تکراری به هدف | ۴۰۱ · ۴۰۳ · ۴۰۴ · ۴۲۲ |
 
 **قواعد ثابت این بخش**
 

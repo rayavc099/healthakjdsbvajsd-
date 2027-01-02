@@ -3742,35 +3742,202 @@ paths:
   /api/v1/admin/foods:
     get:
       tags: [Admin]
-      summary: فهرست غذاها برای ویرایش و تأیید متخصص تغذیه
+      summary: فهرست غذاهای مرجع با جست‌وجو و فیلتر (P6-T03)
+      description: "فقط غذاهای مرجع (ownerUserId null)؛ جست‌وجو روی نام/کد جستجو، فیلتر دسته و سطح اعتبار، نمایش غیرفعال‌ها با includeInactive. نیازمند مجوز foods.view."
       operationId: adminListFoods
       security: [{ bearerAuth: [] }]
-      responses: { '200': { description: غذاها } }
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: verificationStatus, in: query, schema: { type: string, enum: [verified, estimated, user_created] } }
+        - { name: includeInactive, in: query, schema: { type: boolean } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: غذاها
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  foods: { type: array, items: { type: object } }
+                  total: { type: integer }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز foods.view }
     post:
       tags: [Admin]
-      summary: افزودن غذای مرجع با منبع و اعتبار
+      summary: افزودن غذای مرجع (P6-T03)
+      description: "ایجاد غذای مرجع با مسمی‌ها، مواد مغذی به ازای ۱۰۰ گرم و پیمانه‌ها؛ سطح اعتبار حتماً estimate می‌شود (تأیید خودکار نیست). نیازمند مجوز foods.edit و ثبت در ممیزی."
       operationId: adminCreateFood
       security: [{ bearerAuth: [] }]
-      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
-      responses: { '201': { description: ساخته شد } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nameFa: { type: string }
+                nameEn: { type: string }
+                imageUrl: { type: string }
+                category: { type: string }
+                preparationMethod: { type: string }
+                sourceId: { type: string }
+                sourceRef: { type: string }
+                sourceVersion: { type: string }
+                aliases: { type: array, items: { type: string } }
+                nutrients: { type: object, additionalProperties: { type: number } }
+                portions: { type: array, items: { type: object } }
+      responses:
+        '201': { description: غذای ایجادشده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز foods.edit }
+        '422': { description: ورودی نامعتبر }
   /api/v1/admin/foods/{id}:
+    get:
+      tags: [Admin]
+      summary: جزئیات کامل یک غذا (P6-T03)
+      description: "منبع، مسمی‌ها، مواد مغذی به ازای ۱۰۰ گرم و پیمانه‌ها. نیازمند مجوز foods.view."
+      operationId: adminGetFood
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: غذا }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز foods.view }
+        '404': { description: غذا یافت نشد }
     patch:
       tags: [Admin]
-      summary: ویرایش، غیرفعال‌سازی یا تأیید غذا
+      summary: ویرایش غذای مرجع (P6-T03)
+      description: "ویرایش فیلدها و مسمی‌ها/مغذی/پیمانه؛ هر تغییر با قبل/بعد در ممیزی ثبت می‌شود. نیازمند مجوز foods.edit."
       operationId: adminPatchFood
       security: [{ bearerAuth: [] }]
-      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
-      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
-      responses: { '200': { description: انجام شد } }
-  /api/v1/admin/foods/{id}/merge:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nameFa: { type: string }
+                nameEn: { type: string }
+                imageUrl: { type: string }
+                category: { type: string }
+                preparationMethod: { type: string }
+                sourceId: { type: string }
+                sourceRef: { type: string }
+                sourceVersion: { type: string }
+                aliases: { type: array, items: { type: string } }
+                nutrients: { type: object, additionalProperties: { type: number } }
+                portions: { type: array, items: { type: object } }
+      responses:
+        '200': { description: غذای به‌روزشده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز foods.edit }
+        '404': { description: غذا یافت نشد }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/foods/{id}/verify:
     post:
       tags: [Admin]
-      summary: ادغام غذای تکراری در غذای مرجع منتخب
+      summary: تأیید دستی غذا (P6-T03)
+      description: "سطح اعتبار غذا به verified تغییر می‌کند و تأییدکننده در ممیزی ثبت می‌شود. نیازمند مجوز foods.verify."
+      operationId: adminVerifyFood
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: غذا تأییدشده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز foods.verify }
+        '404': { description: غذا یافت نشد }
+  /api/v1/admin/foods/{id}/flag:
+    post:
+      tags: [Admin]
+      summary: علامت‌گذاری داده مشکوک در یک غذا (P6-T03)
+      description: "با دلیل الزامی؛ در لاگ ممیزی با عمل food.flag ثبت می‌شود. نیازمند مجوز foods.verify."
+      operationId: adminFlagFood
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        '200': { description: علامت‌گذاری شد }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز foods.verify }
+        '404': { description: غذا یافت نشد }
+        '422': { description: دلیل الزامی است }
+  /api/v1/admin/foods/{id}/deactivate:
+    post:
+      tags: [Admin]
+      summary: غیرفعال‌سازی نرم غذا (P6-T03)
+      description: "غذای مرجع از فهرست فعال‌ها خارج می‌شود (حذف فیزیکی نیست)؛ با قبل/بعد در ممیزی ثبت می‌شود. نیازمند مجوز foods.edit."
+      operationId: adminDeactivateFood
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: غیرفعال شد }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز foods.edit }
+        '404': { description: غذا یافت نشد }
+  /api/v1/admin/foods/{id}/nutrients:
+    put:
+      tags: [Admin]
+      summary: تعویض دسته‌ای مواد مغذی به ازای ۱۰۰ گرم (P6-T03)
+      description: "مغذی‌های قبل با جدید جایگزین می‌شوند و با قبل/بعد در ممیزی ثبت می‌شوند. نیازمند مجوز foods.edit."
+      operationId: adminReplaceFoodNutrients
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nutrients: { type: object, additionalProperties: { type: number } }
+      responses:
+        '200': { description: مغذی‌های به‌روزشده }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز foods.edit }
+        '404': { description: غذا یافت نشد }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/foods/merge:
+    post:
+      tags: [Admin]
+      summary: ادغام غذای تکراری در غذای هدف (P6-T03)
+      description: "مسمی/مغذی/پیمانه‌های معدوم به هدف منتقل می‌شوند و همه صفحات وابنده به غذای هدف کپی می‌شوند؛ منبع غیرفعال می‌شود و هرگز حذف نمی‌شود. نیازمند مجوز foods.verify."
       operationId: adminMergeFood
       security: [{ bearerAuth: [] }]
-      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
-      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [intoId] } } } }
-      responses: { '200': { description: ادغام شد } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sourceId: { type: string }
+                targetId: { type: string }
+      responses:
+        '200': { description: ادغام انجام شد }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز foods.verify }
+        '404': { description: منبع یا هدف یافت نشد }
+        '422': { description: ورودی نامعتبر }
+
   /api/v1/admin/recipes:
     get:
       tags: [Admin]

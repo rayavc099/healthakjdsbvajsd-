@@ -3,17 +3,17 @@
 > **ایجنت در هر نوبت «ادامه بده» اول این فایل را می‌خواند، بعد تسک بعدی را انجام می‌دهد، بعد این فایل را به‌روزرسانی می‌کند.**
 > Master Plan کامل: `docs/MASTER_PLAN.md` · تصمیم‌ها: `docs/04_DECISIONS.md`
 
-آخرین به‌روزرسانی: ۲۷ دسامبر ۲۰۲۶ (نوبت ادامه ۴۸ — P6-T07 · پنل QC)
+آخرین به‌روزرسانی: ۲۷ دسامبر ۲۰۲۶ (نوبت ادامه ۴۹ — P7-T01 · مدیریت پلن‌های اشتراک)
 
 ## 📍 موقعیت فعلی
 
-- **فاز جاری:** P6 — پنل ادمین و کنترل‌های مدیر (P0–P5 بسته‌اند — **فاز P5 بسته شد**).
-- **تسک جاری:** P6-T07 — پنل QC: نتایج تست‌ها، داده غذایی مشکوک، پاسخ‌های نامعتبر AI، خطاهای پرداخت/API، وضعیت سرویس + دکمه توقف سریع (تکمیل شد و commit/push شد).
-- **تسک بعدی:** `P7-T01` (پرداخت واقعی: zarinpal/zibal، callback، webhook، پلن‌ها).
-- **برآورد باقی‌مانده کل (P2→P8):** ۶ تسک باقی‌مانده (P7-T01 تا P8-T07).
+- **فاز جاری:** P7 — اشتراک و پرداخت ایران (فاز P6 بسته شد — **فاز P6 کامل شد: P6-T01..T07**).
+- **تسک جاری:** P7-T01 — مدل پلن‌ها (Free/Premium/Pro) و محدودیت‌های قابل تنظیم از ادمین: تحلیل تصویر، درخواست AI، برنامه‌ها، دسترسی رسپی/گزارش پیشرفته (تکمیل شد و commit/push شد).
+- **تسک بعدی:** `P7-T02` (صفحات اشتراک کاربر + سد قابلیت paywall).
+- **برآورد باقی‌مانده کل (P2→P8):** ۵ تسک باقی‌مانده (P7-T02 تا P8-T07).
 - **نقطه عطف بعدی:** پایان فاز P6 (بعد از P6-T07).
-- **انجام‌شده در نوبت قبل:** P6-T06 — مدیریت محتوا و اعلان‌ها. ۱۱۱۱ تست سبز در ۸۴ فایل · typecheck تمیز · build سبز.
-- **انجام‌شده در این نوبت:** P6-T07 — پنل QC (تفصیل در لاگ پایین). **بدون جدول جدید** — سرویس `src/server/admin-qc-service.ts` روی داده‌های موجود حساب می‌شود: **نتایج تست** `getQcTestResults` (۵ تست خودکار: تنظیمات گیت‌وی، Kill Switch خاموش، سویچ‌های قابلیتی فعال، لاگ مصرف AI، عدم پرداخت ناموفق در ۷ روز)؛ **داده غذایی مشکوک** `listQcSuspiciousFoods` (غذاهای مرجع علامت‌گذاری‌شده در ممیزی خلال ۳۰ روز + غذاهای `estimated`)؛ **پاسخ‌های نامعتبر AI** `listQcAiResponses` (لاگ‌های error/blocked_* در 24h با فیلتر feature)؛ **خطای پرداخت/API** `listQcPaymentErrors` (پرداخت‌های failed/pending در 7 روز + خلاصه خطاهای API بر اساس feature/provider/errorCode)؛ **وضعیت سرویس** `getQcServiceStatus` (Kill Switch، سویچ‌های قابلیتی، آمار 24h: کلی/خطا/مسدود/نرخ خطا/میانگین تاخیر)؛ **دکمه توقف سریع** `setQcCapabilityQuickStop` (توقف یک قابلیت با kill switch قابلیتی) و `setQcGlobalQuickStop` (Kill Switch کلی) — هر دو با ممیزی. **اندپوینت‌ها:** `GET /api/v1/admin/qc/summary`، `GET /api/v1/admin/qc/tests`، `POST /api/v1/admin/qc/quick-stop` — مجوزبندی qc.view (و ai.manage برای توقف). **تب «کنترل کیفیت»** در پنل `/admin` (`AdminQcPanel`) با نتایج تست، وضعیت سرویس، دکمه توقف سریع، داده مشکوک، پاسخ‌های نامعتبر و خطاها. ۶ آزمون جدید (سرویس). **۱۱۱۷ تست سبز در ۸۵ فایل** · typecheck تمیز · build سبز · اسناد `docs/openapi.yaml`، `docs/06_API_CONTRACT.md`، `docs/STATUS.md` و `docs/MASTER_PLAN.md` به‌روزرسانی شدند.
+- **انجام‌شده در نوبت قبل:** P6-T07 — پنل QC. ۱۱۱۷ تست سبز در ۸۵ فایل · typecheck تمیز · build سبز.
+- **انجام‌شده در این نوبت:** P7-T01 — مدیریت پلن‌های اشتراک (تفصیل در لاگ پایین). **بدون جدول جدید** — سرویس `src/server/admin-plans-service.ts` روی جدول موجود `subscription_plans` کار می‌کند: `listAdminPlans` (با parse محدودیت‌ها)، `getAdminPlan`، `createAdminPlan`/`updateAdminPlan` (محدودیت‌های ۸‌کلیدری سند ۱۲: `photoAnalysesPerDay`، `aiRequestsPerDay`، `mealPlansPerMonth`، `workoutPlansPerMonth`، `recipesAccess`، `advancedReports`، `shoppingList`، `dataExport` — با validation کلیدِ نام‌شناخت‌شده، قیمت غیرمنفی و گیت‌های ۴۲۲؛ قیمت ماهانه/سالانه، ترتیب، فعال/غیرفعال) و `deleteAdminPlan` (حذف با گیت جلوگیری از پلن‌های دارای اشتراک فعال). محدودیت‌ها مستقیم در `limitsJson` ذخیره می‌شوند و موتور اجرا همان را می‌خواند — تغییرات ادمین بلافاصله نافذ می‌شود. تمامی تغییرات در ممیزی با عمل‌های `plan.create/update/delete` ثبت می‌شوند. **اندپوینت‌ها:** `GET/POST /api/v1/admin/plans`، `GET/PATCH/DELETE /plans/{id}` — مجوزبندی دقیق plans.manage با گیت‌های ۴۰۱/۴۰۳/۴۰۴/۴۲۲. **تب «پلن‌های اشتراک»** در پنل `/admin` (`AdminPlansPanel`). ۶ آزمون جدید (سرویس). **۱۱۲۳ تست سبز در ۸۶ فایل** · typecheck تمیز · build سبز · اسناد `docs/openapi.yaml`، `docs/06_API_CONTRACT.md`، `docs/STATUS.md` و `docs/MASTER_PLAN.md` به‌روزرسانی شدند.
 
 ## Gateها
 

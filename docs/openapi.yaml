@@ -4835,3 +4835,89 @@ paths:
         '401': { description: نشست نداشتن }
         '403': { description: عدم مجوز qc.view یا ai.manage }
         '422': { description: capability نامعتبر }
+  # ── P7-T01 — Admin subscription plans ──────────────────────────────────────
+  /api/v1/admin/plans:
+    get:
+      tags: [AdminPlans]
+      summary: فهرست پلن‌های اشتراک با محدودیت‌ها و قیمت
+      operationId: listAdminPlans
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: فهرست, content: { application/json: { schema: { type: object, properties: { plans: { type: array } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز plans.manage }
+    post:
+      tags: [AdminPlans]
+      summary: ایجاد پلن (محدودیت‌ها و قیمت، در لاگ ممیزی ثبت می‌شود)
+      operationId: createAdminPlan
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key: { type: string }
+                nameFa: { type: string }
+                priceMonthlyToman: { type: integer, nullable: true }
+                priceYearlyToman: { type: integer, nullable: true }
+                limitsJson: { type: object, nullable: true }
+                sortOrder: { type: integer }
+                isActive: { type: boolean }
+      responses:
+        '201': { description: ایجادشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, plan: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز plans.manage }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/plans/{id}:
+    get:
+      tags: [AdminPlans]
+      summary: خواندن یک پلن
+      operationId: getAdminPlan
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: پلن, content: { application/json: { schema: { type: object, properties: { plan: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+    patch:
+      tags: [AdminPlans]
+      summary: ویرایش محدودیت‌ها، قیمت و وضعیت پلن (ممیزی با قبل/بعد)
+      operationId: updateAdminPlan
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key: { type: string }
+                nameFa: { type: string }
+                priceMonthlyToman: { type: integer, nullable: true }
+                priceYearlyToman: { type: integer, nullable: true }
+                limitsJson: { type: object, nullable: true }
+                sortOrder: { type: integer }
+                isActive: { type: boolean }
+      responses:
+        '200': { description: به‌روزشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, plan: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+        '422': { description: ورودی نامعتبر }
+    delete:
+      tags: [AdminPlans]
+      summary: حذف پلن (بلاک می‌شود اگر اشتراک فعال referencesدارد)
+      description: حذف پلن فقط وقتی مجاز است که هیچ اشتراک فعالی به آن ارجاع ندهد.
+      operationId: deleteAdminPlan
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: حذف‌شده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+        '422': { description: پلن در استفاده است }

@@ -4520,3 +4520,272 @@ paths:
         '401': { description: نشست نداشتن }
         '403': { description: عدم مجوز ai.manage }
         '422': { description: ورودی نامعتبر }
+  # ── P6-T06 — Admin content & notifications ──────────────────────────────────
+  /api/v1/admin/home/banners:
+    get:
+      tags: [AdminHome]
+      summary: فهرست بنرهای خانه (با فیلتر includeDrafts)
+      operationId: listAdminHomeBanners
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: includeDrafts, in: query, schema: { type: boolean } }
+      responses:
+        '200': { description: فهرست, content: { application/json: { schema: { type: object, properties: { banners: { type: array } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز content.manage }
+    post:
+      tags: [AdminHome]
+      summary: ایجاد بنر خانه (در لاگ ممیزی ثبت می‌شود)
+      operationId: createAdminHomeBanner
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titleFa: { type: string }
+                subtitleFa: { type: string, nullable: true }
+                imageKey: { type: string, nullable: true }
+                linkTarget: { type: string, nullable: true }
+                status: { type: string, enum: [draft, published] }
+                sortOrder: { type: integer }
+      responses:
+        '201': { description: ایجادشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, banner: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز content.manage }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/home/banners/{id}:
+    get:
+      tags: [AdminHome]
+      summary: خواندن یک بنر
+      operationId: getAdminHomeBanner
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: بنر, content: { application/json: { schema: { type: object, properties: { banner: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+    patch:
+      tags: [AdminHome]
+      summary: ویرایش بنر (ممیزی با قبل/بعد)
+      operationId: updateAdminHomeBanner
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titleFa: { type: string }
+                subtitleFa: { type: string, nullable: true }
+                imageKey: { type: string, nullable: true }
+                linkTarget: { type: string, nullable: true }
+                status: { type: string, enum: [draft, published] }
+                sortOrder: { type: integer }
+      responses:
+        '200': { description: به‌روزشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, banner: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+        '422': { description: ورودی نامعتبر }
+    delete:
+      tags: [AdminHome]
+      summary: حذف بنر
+      operationId: deleteAdminHomeBanner
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: حذف‌شده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+  /api/v1/admin/home/categories:
+    get:
+      tags: [AdminHome]
+      summary: فهرست دسته‌بندی‌های محتوا
+      operationId: listAdminContentCategories
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: includeInactive, in: query, schema: { type: boolean } }
+      responses:
+        '200': { description: فهرست, content: { application/json: { schema: { type: object, properties: { categories: { type: array } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز content.manage }
+    post:
+      tags: [AdminHome]
+      summary: ایجاد دسته‌بندی (در لاگ ممیزی ثبت می‌شود)
+      operationId: createAdminContentCategory
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key: { type: string }
+                nameFa: { type: string }
+                descriptionFa: { type: string, nullable: true }
+                sortOrder: { type: integer }
+                isActive: { type: boolean }
+      responses:
+        '201': { description: ایجادشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, category: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز content.manage }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/home/categories/{id}:
+    patch:
+      tags: [AdminHome]
+      summary: ویرایش دسته‌بندی (ممیزی با قبل/بعد)
+      operationId: updateAdminContentCategory
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key: { type: string }
+                nameFa: { type: string }
+                descriptionFa: { type: string, nullable: true }
+                sortOrder: { type: integer }
+                isActive: { type: boolean }
+      responses:
+        '200': { description: به‌روزشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+        '422': { description: ورودی نامعتبر }
+    delete:
+      tags: [AdminHome]
+      summary: حذف دسته‌بندی
+      operationId: deleteAdminContentCategory
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: حذف‌شده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+  /api/v1/admin/home/pages:
+    get:
+      tags: [AdminHome]
+      summary: فهرست صفحات FAQ/راهنما با فیلتر دسته و درفتا
+      operationId: listAdminContentPages
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: includeDrafts, in: query, schema: { type: boolean } }
+        - { name: category, in: query, schema: { type: string } }
+      responses:
+        '200': { description: فهرست, content: { application/json: { schema: { type: object, properties: { pages: { type: array } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز content.manage }
+    post:
+      tags: [AdminHome]
+      summary: ایجاد صفحه (در لاگ ممیزی ثبت می‌شود)
+      operationId: createAdminContentPage
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key: { type: string }
+                slug: { type: string }
+                titleFa: { type: string }
+                bodyMdFa: { type: string, nullable: true }
+                status: { type: string, enum: [draft, published] }
+                sortOrder: { type: integer }
+      responses:
+        '201': { description: ایجادشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, page: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز content.manage }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/home/pages/{id}:
+    get:
+      tags: [AdminHome]
+      summary: خواندن یک صفحه
+      operationId: getAdminContentPage
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: صفحه, content: { application/json: { schema: { type: object, properties: { page: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+    patch:
+      tags: [AdminHome]
+      summary: ویرایش صفحه (ممیزی با قبل/بعد)
+      operationId: updateAdminContentPage
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                slug: { type: string }
+                titleFa: { type: string }
+                bodyMdFa: { type: string, nullable: true }
+                status: { type: string, enum: [draft, published] }
+                sortOrder: { type: integer }
+      responses:
+        '200': { description: به‌روزشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, page: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+        '422': { description: ورودی نامعتبر }
+    delete:
+      tags: [AdminHome]
+      summary: حذف صفحه
+      operationId: deleteAdminContentPage
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: حذف‌شده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+  /api/v1/admin/notifications/report:
+    get:
+      tags: [AdminNotifications]
+      summary: گزارش تحویل اعلان‌ها (با ریزش کانال و گیرندگان)
+      operationId: getAdminNotificationReport
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: گزارش, content: { application/json: { schema: { type: object, properties: { report: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز notifications.manage }
+  /api/v1/admin/notifications/{id}/send:
+    post:
+      tags: [AdminNotifications]
+      summary: ارسال فوری اعلان (ممیزی)
+      operationId: sendAdminNotificationNow
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: ارسال‌شده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }
+  /api/v1/admin/notifications/{id}:
+    delete:
+      tags: [AdminNotifications]
+      summary: حذف اعلان (ممیزی)
+      operationId: deleteAdminNotification
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: حذف‌شده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+        '401': { description: نشست نداشتن }
+        '404': { description: يافت نشد }

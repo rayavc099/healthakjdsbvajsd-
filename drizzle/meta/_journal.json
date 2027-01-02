@@ -113,6 +113,13 @@
       "idx": 15,
       "version": "8",
       "when": 1798861000000
+    },
+    {
+      "tag": "0016_home_and_categories",
+      "breakpoints": true,
+      "idx": 16,
+      "version": "8",
+      "when": 1798862000000
     }
   ]
 }

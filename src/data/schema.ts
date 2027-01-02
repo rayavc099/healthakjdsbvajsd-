@@ -898,6 +898,44 @@ export const contentPages = sqliteTable("content_pages", {
   updatedAt: updatedAt(),
 });
 
+/**
+ * P6-T06 — home page banners + hero/home text blocks (spec 13).
+ *
+ * Banners carry an image (file key), title, subtitle and deep-link target;
+ * home text blocks are simple editable copy shown on the home screen. Both
+ * are draft/published like content_pages.
+ */
+export const homeBanners = sqliteTable("home_banners", {
+  id: id(),
+  titleFa: text("title_fa").notNull(),
+  subtitleFa: text("subtitle_fa"),
+  imageKey: text("image_key"), // stored media key (never a URL in DB)
+  linkTarget: text("link_target"), // internal route or null
+  status: text("status").notNull().default("draft"), // draft|published
+  sortOrder: integer("sort_order").notNull().default(0),
+  updatedByAdminId: text("updated_by_admin_id"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/**
+ * P6-T06 — content categories (FAQ / guide / landing sections).
+ *
+ * Used to group content_pages (faq_*, guide_*) and home banners; the
+ * home screen and the knowledge section render categories in sortOrder.
+ */
+export const contentCategories = sqliteTable("content_categories", {
+  id: id(),
+  key: text("key").notNull().unique(), // faq | guide | banner
+  nameFa: text("name_fa").notNull(),
+  descriptionFa: text("description_fa"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  updatedByAdminId: text("updated_by_admin_id"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
 /* ------------------------------------------------------------ type exports */
 
 /**

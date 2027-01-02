@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, Chip } from "@/components/ui";
+import { AdminUsersPanel } from "./AdminUsersPanel";
 import { toFaDigits } from "@/lib/fa";
 
 interface AdminRole {
@@ -48,6 +49,7 @@ function microUsdToFa(micro: number): string {
 export function AdminShell() {
   const [admin, setAdmin] = useState<AdminContext | null>(null);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const [tab, setTab] = useState<"dashboard" | "users">("dashboard");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -158,18 +160,42 @@ export function AdminShell() {
             </h2>
             <p style={{ margin: 0, color: "var(--text-muted)", fontSize: 13 }}>{admin.email}</p>
           </div>
-          <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }}>
             {admin.roles.map((role) => (
               <Chip key={role.key} tone="neutral">{role.nameFa}</Chip>
             ))}
           </div>
         </div>
+        {(admin.permissions.includes("analytics.view") || admin.permissions.includes("users.view")) && (
+          <div style={{ display: "flex", gap: 6, marginTop: 12, flexWrap: "wrap" }}>
+            {admin.permissions.includes("analytics.view") && (
+              <button
+                type="button"
+                onClick={() => setTab("dashboard")}
+                style={tabBtn(tab === "dashboard")}
+              >
+                داشبورد
+              </button>
+            )}
+            {admin.permissions.includes("users.view") && (
+              <button
+                type="button"
+                onClick={() => setTab("users")}
+                style={tabBtn(tab === "users")}
+              >
+                مدیریت کاربران
+              </button>
+            )}
+          </div>
+        )}
         <p style={{ margin: "8px 0 0", color: "var(--text-muted)", fontSize: 12, lineHeight: 1.7 }}>
           {admin.permissions.length} اعطا دسترسی · نقش‌ها از RBAC سند ۱۳ (۹ نقش)
         </p>
       </Card>
 
-      {!dashboard ? (
+      {tab === "users" ? (
+        <AdminUsersPanel permissions={admin.permissions} />
+      ) : !dashboard ? (
         <Card>
           <p style={{ color: "var(--text-muted)" }}>در حال بارگذاری داشبورد…</p>
         </Card>
@@ -246,4 +272,18 @@ export function AdminShell() {
       )}
     </div>
   );
+}
+
+
+function tabBtn(active: boolean): React.CSSProperties {
+  return {
+    border: "1px solid var(--border, #d9e2d3)",
+    background: active ? "var(--forest)" : "var(--surface, #fff)",
+    color: active ? "#fff" : "var(--text)",
+    borderRadius: 8,
+    padding: "0.4rem 0.8rem",
+    fontSize: 13,
+    fontFamily: "inherit",
+    cursor: "pointer",
+  };
 }

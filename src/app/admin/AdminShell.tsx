@@ -13,6 +13,7 @@ import { Button, Card, Chip } from "@/components/ui";
 import { AdminUsersPanel } from "./AdminUsersPanel";
 import { AdminFoodsPanel } from "./AdminFoodsPanel";
 import { AdminContentPanel } from "./AdminContentPanel";
+import { AdminAiPanel } from "./AdminAiPanel";
 import { toFaDigits } from "@/lib/fa";
 
 interface AdminRole {
@@ -51,7 +52,7 @@ function microUsdToFa(micro: number): string {
 export function AdminShell() {
   const [admin, setAdmin] = useState<AdminContext | null>(null);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
-  const [tab, setTab] = useState<"dashboard" | "users" | "foods" | "content">("dashboard");
+  const [tab, setTab] = useState<"dashboard" | "users" | "foods" | "content" | "ai">("dashboard");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -206,6 +207,15 @@ export function AdminShell() {
                 مدیریت غذاها
               </button>
             )}
+            {admin.permissions.includes("ai.manage") && (
+              <button
+                type="button"
+                onClick={() => setTab("ai")}
+                style={tabBtn(tab === "ai")}
+              >
+                مدیریت AI
+              </button>
+            )}
           </div>
         )}
         <p style={{ margin: "8px 0 0", color: "var(--text-muted)", fontSize: 12, lineHeight: 1.7 }}>
@@ -219,6 +229,8 @@ export function AdminShell() {
         <AdminFoodsPanel permissions={admin.permissions} />
       ) : tab === "content" ? (
         <AdminContentPanel permissions={admin.permissions} />
+      ) : tab === "ai" ? (
+        <AdminAiPanel permissions={admin.permissions} />
       ) : !dashboard ? (
         <Card>
           <p style={{ color: "var(--text-muted)" }}>در حال بارگذاری داشبورد…</p>

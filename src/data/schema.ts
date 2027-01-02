@@ -663,7 +663,97 @@ export const aiPendingActions = sqliteTable("ai_pending_actions", {
   index("ai_pending_actions_status_idx").on(t.status),
 ]);
 
+
+/* --------------------------------------------------------- AI management */
+
+/**
+ * P6-T05 — Provider catalog for the AI Gateway (spec 13, AI management).
+ *
+ * Admin-managed: the provider the gateway is bound to, its base URL and
+ * whether it needs an API key. The key itself NEVER lives here — it lives
+ * in the ai_api_keys vault, server-side only.
+ */
+export const aiProviders = sqliteTable("ai_providers", {
+  id: id(),
+  key: text("key").notNull().unique(), // openai | azure_openai | gemini | …
+  nameFa: text("name_fa").notNull(),
+  nameEn: text("name_en"),
+  baseUrl: text("base_url").notNull(),
+  needsApiKey: integer("needs_api_key", { mode: "boolean" }).notNull().default(true),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/**
+ * P6-T05 — the model catalog per provider.
+ *
+ * Cost is per 1M tokens in micro-USD (1e-6) so money never floats. A model
+ * is either text or image; the admin picks the active text/image model of
+ * a provider in the gateway settings.
+ */
+export const aiModels = sqliteTable("ai_models", {
+  id: id(),
+  providerId: text("provider_id").notNull().references(() => aiProviders.id),
+  modelKey: text("model_key").notNull(), // e.g. gpt-4o-mini
+  labelFa: text("label_fa").notNull(),
+  kind: text("kind").notNull(), // text | image
+  costPerMillionTokensMicroUsd: integer("cost_per_million_tokens_micro_usd").notNull().default(0),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [uniqueIndex("ai_models_provider_key_unique").on(t.providerId, t.modelKey)]);
+
+/**
+ * P6-T05 — the API Key Vault (server-side, never returned in plaintext).
+ *
+ * The secret is stored masked in the DB (first 4 + "…" + last 4) with a
+ * hash of the full key for verification. The plaintext key is accepted on
+ * create/rotate, used once to verify, and NEVER persisted or returned.
+ * Admins see only the masked form; the UI never renders the secret.
+ */
+export const aiApiKeys = sqliteTable("ai_api_keys", {
+  id: id(),
+  providerId: text("provider_id").notNull().references(() => aiProviders.id),
+  labelFa: text("label_fa").notNull(),
+  maskedKey: text("masked_key").notNull(), // e.g. sk-…cdef
+  keyHash: text("key_hash").notNull(), // sha-256 of the full secret
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdBy: text("created_by").notNull(),
+  rotatedAt: integer("rotated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  createdAt: createdAt(),
+});
+
+/**
+ * P6-T05 — per-plan AI spend caps in micro-USD (spec 13).
+ *
+ * The gateway enforces these caps per user per period; when a plan's cap is
+ * exhausted, calls are blocked with status `blocked_limit`.
+ */
+export const aiPlanLimits = sqliteTable("ai_plan_limits", {
+  id: id(),
+  planKey: text("plan_key").notNull().unique(), // plan_free | plan_premium | plan_pro
+  dailyCostCapMicroUsd: integer("daily_cost_cap_micro_usd").notNull().default(0),
+  monthlyCostCapMicroUsd: integer("monthly_cost_cap_micro_usd").notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/**
+ * P6-T05 — feature-level kill switches (in addition to the global one in
+ * ai_gateway_settings). Each row toggles one AI feature (chat,
+ * photo_analysis, meal_plan, workout_plan, voice_parse).
+ */
+export const aiFeatureSwitches = sqliteTable("ai_feature_switches", {
+  id: id(),
+  feature: text("feature").notNull().unique(), // chat | photo_analysis | meal_plan | workout_plan | voice_parse
+  enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
 /* ------------------------------------------------------- subscription/pay */
+
 
 export const subscriptionPlans = sqliteTable("subscription_plans", {
   id: id(),

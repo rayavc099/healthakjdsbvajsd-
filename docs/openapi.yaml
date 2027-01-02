@@ -4293,133 +4293,216 @@ paths:
         '401': { description: نشست نداشتن }
         '403': { description: عدم مجوز exercises.edit }
         '404': { description: برنامه یافت نشد }
-
-  /api/v1/admin/ai/settings:
+  # ── P6-T05 — Admin AI management ────────────────────────────────────────────
+  /api/v1/admin/ai/providers:
     get:
-      tags: [Admin]
-      summary: تنظیمات AI شامل Provider و مدل‌ها (کلید هرگز برگردانده نمی‌شود)
-      operationId: adminGetAiSettings
-      security: [{ bearerAuth: [] }]
-      responses: { '200': { description: تنظیمات AI } }
-    patch:
-      tags: [Admin]
-      summary: انتخاب Provider و مدل، سقف مصرف و وضعیت Kill Switch
-      operationId: adminPatchAiSettings
-      security: [{ bearerAuth: [] }]
-      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
-      responses: { '200': { description: ذخیره شد } }
+      tags: [AdminAI]
+      summary: فهرست Providerهای AI با وضعیت binding به gateway (ai.manage)
+      operationId: listAdminAiProviders
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: فهرست Providerها, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, providers: { type: array } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
+    post:
+      tags: [AdminAI]
+      summary: ایجاد Provider AI (در لاگ ممیزی ثبت می‌شود)
+      operationId: createAdminAiProvider
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key: { type: string }
+                nameFa: { type: string }
+                nameEn: { type: string, nullable: true }
+                baseUrl: { type: string }
+                needsApiKey: { type: boolean }
+                isActive: { type: boolean }
+      responses:
+        '201': { description: ایجادشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, provider: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/ai/providers/{id}:
+    get:
+      tags: [AdminAI]
+      summary: Provider با مدل‌ها و کلیدهای ماسک‌شده
+      operationId: getAdminAiProvider
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Provider, content: { application/json: { schema: { type: object, properties: { provider: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
+        '404': { description: يافت نشد }
+  /api/v1/admin/ai/models:
+    post:
+      tags: [AdminAI]
+      summary: ایجاد مدل متن یا تصویر
+      operationId: createAdminAiModel
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                providerId: { type: string }
+                modelKey: { type: string }
+                labelFa: { type: string }
+                kind: { type: string, enum: [text, image] }
+                costPerMillionTokensMicroUsd: { type: integer }
+      responses:
+        '201': { description: ایجادشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, modelId: { type: string } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
+        '422': { description: ورودی نامعتبر }
   /api/v1/admin/ai/keys:
     post:
-      tags: [Admin]
-      summary: ثبت یا تعویض کلید API (فقط سرور ذخیره می‌شود، بعداً ماسک است)
-      operationId: adminSetAiKey
-      security: [{ bearerAuth: [] }]
-      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [provider, apiKey], properties: { provider: { type: string }, apiKey: { type: string, format: password } } } } } }
-      responses: { '200': { description: کلید ذخیره شد } }
+      tags: [AdminAI]
+      summary: ذخیره کلید API در Vault (ماسک‌شده + hash، plaintext یک‌بار shown)
+      description: >
+        کلید در سرور فقط به‌صورت ماسک‌شده + sha-256 hash ذخیره می‌شود.
+        plaintext فقط یک‌بار در پاسخ به نام plaintextShownOnce برمی‌آید و
+        هرگز دوباره نمایش داده یا فرستاده نمی‌شود (ai.keys.manage).
+      operationId: createAdminAiApiKey
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                providerId: { type: string }
+                labelFa: { type: string }
+                apiKey: { type: string, format: password }
+      responses:
+        '201': { description: ذخیره‌شده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, keyId: { type: string }, maskedKey: { type: string }, plaintextShownOnce: { type: string } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.keys.manage }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/ai/plan-limits:
+    get:
+      tags: [AdminAI]
+      summary: فهرست سقف مصرف پلن‌ها
+      operationId: listAdminAiPlanLimits
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: فهرست, content: { application/json: { schema: { type: object, properties: { limits: { type: array } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
+    post:
+      tags: [AdminAI]
+      summary: ذخیره/به‌روزرسانی سقف مصرف یک پلن (upsert)
+      operationId: upsertAdminAiPlanLimit
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                planKey: { type: string }
+                dailyCostCapMicroUsd: { type: integer }
+                monthlyCostCapMicroUsd: { type: integer }
+      responses:
+        '200': { description: ذخیره‌شده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, limit: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/ai/feature-switches:
+    get:
+      tags: [AdminAI]
+      summary: فهرست Kill Switchهای قابلیتی
+      operationId: listAdminAiFeatureSwitches
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: فهرست, content: { application/json: { schema: { type: object, properties: { switches: { type: array } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
+    post:
+      tags: [AdminAI]
+      summary: تغییر Kill Switch یک قابلیت (مثلاً فقط تحلیل عکس)
+      operationId: setAdminAiFeatureSwitch
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                feature: { type: string }
+                enabled: { type: boolean }
+      responses:
+        '200': { description: تغییرکرد, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, switch: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
+        '422': { description: ورودی نامعتبر }
+  /api/v1/admin/ai/kill-switch:
+    post:
+      tags: [AdminAI]
+      summary: تغییر Kill Switch کلی Gateway
+      operationId: setAdminAiKillSwitch
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                active: { type: boolean }
+      responses:
+        '200': { description: تغییرکرد, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, status: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
   /api/v1/admin/ai/test-connection:
     post:
-      tags: [Admin]
-      summary: تست اتصال و اعتبار کلید انتخاب‌شده
-      operationId: adminAiTestConnection
-      security: [{ bearerAuth: [] }]
-      responses: { '200': { description: نتیجه تست } }
+      tags: [AdminAI]
+      summary: تست اتصال و اعتبار Gateway
+      operationId: adminTestAiConnection
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: نتیجه تست, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, connection: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
   /api/v1/admin/ai/usage:
     get:
-      tags: [Admin]
-      summary: مصرف و هزینه AI به تفکیک مدل و کاربر
-      operationId: adminAiUsage
-      security: [{ bearerAuth: [] }]
-      responses: { '200': { description: گزارش مصرف } }
-  /api/v1/admin/notifications:
-    get:
-      tags: [Admin]
-      summary: فهرست اعلان‌های ارسالی و زمان‌بندی‌شده
-      operationId: adminListNotifications
-      security: [{ bearerAuth: [] }]
-      responses: { '200': { description: اعلان‌ها } }
-    post:
-      tags: [Admin]
-      summary: ارسال اعلان دستی به کاربر یا مخاطب (در Audit ثبت می‌شود — P6-T02)
-      description: "ارسال اعلان inapp/push/sms به یک کاربر یا مخاطب عمومی؛ در لاگ ممیزی ثبت می‌شود. نیازمند مجوز notifications.manage."
-      operationId: adminCreateNotification
-      security: [{ bearerAuth: [] }]
-      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
-      responses: { '201': { description: ساخته شد } }
-  /api/v1/admin/qc/summary:
-    get:
-      tags: [Admin]
-      summary: پنل کنترل کیفیت (تست‌ها، داده مشکوک، پاسخ نامعتبر AI، خطاهای پرداخت)
-      operationId: adminQcSummary
-      security: [{ bearerAuth: [] }]
-      responses: { '200': { description: خلاصه QC } }
-  /api/v1/admin/audit-logs:
-    get:
-      tags: [Admin]
-      summary: لاگ ممیزی عمل‌های حساس ادمین‌ها (P6-T01)
-      description: عمل‌های ممیزی از جدیدترین به قدیمی‌ترین؛ detail (JSON قبل/بعد، هش IP) فقط برای مجوز security.audit.view قابل مشاهده است. نیازمند همان مجوز.
-      operationId: adminAuditLogs
-      security: [{ bearerAuth: [] }]
+      tags: [AdminAI]
+      summary: گزارش مصرف و هزینه AI با فیلترهای feature/provider/status
+      operationId: getAdminAiUsageReport
+      security: [{ sessionCookie: [] }]
       parameters:
-        - { name: limit, in: query, schema: { type: integer, maximum: 500 } }
-        - { name: action, in: query, schema: { type: string } }
-        - { name: actorUserId, in: query, schema: { type: string } }
+        - { name: feature, in: query, schema: { type: string } }
+        - { name: provider, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
       responses:
-        '200':
-          description: لاگ ممیزی
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  ok: { type: boolean, example: true }
-                  logs: { type: array, items: { type: object } }
-                  count: { type: integer }
+        '200': { description: گزارش, content: { application/json: { schema: { type: object, properties: { report: { type: object } } } } } }
         '401': { description: نشست نداشتن }
-        '403': { description: عدم مجوز security.audit.view }
-  /api/v1/photo-journal:
-    post:
-      tags: [PhotoJournal]
-      summary: ثبت تصویر پیشرفت خصوصی (قفل‌شده)
-      description: >
-        ثبت یک عکس پیشرفت بدن به‌صورت خصوصی. تصویر و metadata متعلق به کاربر
-        هستند و تنها خود کاربر می‌تواند آن‌ها را بخواند. رضایت استخدام برای
-        آموزش AI جداگانه و صریح است و پیش‌فرض این رضایت «عدم استفاده» است.
-      operationId: createPhotoEntry
-      security: [{ sessionCookie: [] }]
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                image: { type: string, format: binary }
-                caption: { type: string, nullable: true }
-                weightKg: { type: number, nullable: true }
-                date: { type: string, format: date }
-                consentToAiTraining: { type: boolean, default: false }
-      responses:
-        '201': { description:عکس ثبت شد, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoEntryResponse' } } } }
-        '401': { description: غيرصورت وارد شده }
-        '422': { description: رویداد نامعتبر }
+        '403': { description: عدم مجوز ai.manage }
+  /api/v1/admin/ai/settings:
     get:
-      tags: [PhotoJournal]
-      summary: فهرست تصاویر خصوصی (فقط metadata)
-      operationId: listPhotoEntries
+      tags: [AdminAI]
+      summary: خواندن تنظیمات Gateway (Provider و مدل‌های انتخاب‌شده)
+      operationId: getAdminAiSettings
       security: [{ sessionCookie: [] }]
-      parameters:
-        - { name: dateFrom, in: query, schema: { type: string, format: date } }
-        - { name: dateTo, in: query, schema: { type: string, format: date } }
-        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200 } }
       responses:
-        '200': { description: فهرست, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoEntryListResponse' } } } }
-        '401': { description: غيرصورت وارد شده }
-        '422': { description: رویداد نامعتبر }
-  /api/v1/photo-journal/compare:
-    post:
-      tags: [PhotoJournal]
-      summary: مقایسه کنار هم ۲–۴ تصویر خصوصی
-      operationId: comparePhotoEntries
+        '200': { description: تنظیمات, content: { application/json: { schema: { type: object, properties: { settings: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
+    patch:
+      tags: [AdminAI]
+      summary: به‌روزرسانی تنظیمات Gateway
+      operationId: updateAdminAiSettings
       security: [{ sessionCookie: [] }]
       requestBody:
         required: true
@@ -4428,105 +4511,12 @@ paths:
             schema:
               type: object
               properties:
-                ids: { type: array, items: { type: string }, minItems: 2, maxItems: 4 }
+                provider: { type: string }
+                textModel: { type: string }
+                imageModel: { type: string }
+                baseUrl: { type: string }
       responses:
-        '200': { description: مقایسه, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoCompareResponse' } } } }
-        '401': { description: غيرصورت وارد شده }
-        '404': { description: تصویر يافت نشد }
-        '422': { description: رویداد نامعتبر }
-  /api/v1/photo-journal/{id}:
-    get:
-      tags: [PhotoJournal]
-      summary: metadata یک تصویر خصوصی (فقط صاحب)
-      operationId: getPhotoEntry
-      security: [{ sessionCookie: [] }]
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
-      responses:
-        '200': { description: metadata, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoEntryResponse' } } } }
-        '401': { description: غيرصورت وارد شده }
-        '404': { description: تصویر يافت نشد }
-    delete:
-      tags: [PhotoJournal]
-      summary: حذف دائمی یک تصویر خصوصی
-      description: حذف سخت (hard delete) با تأیید صریح confirmPermanent.
-      operationId: deletePhotoEntry
-      security: [{ sessionCookie: [] }]
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                confirmPermanent: { type: boolean }
-      responses:
-        '200': { description: حذف شد, content: { application/json: { schema: { $ref: '#/components/schemas/PhotoDeleteResponse' } } } }
-        '401': { description: غيرصورت وارد شده }
-        '404': { description: تصویر يافت نشد }
-        '422': { description: تأیید صریح الزامی }
-  /api/v1/photo-journal/{id}/image:
-    get:
-      tags: [PhotoJournal]
-      summary: بایت تصویر (فقط صاحب، private و no-store)
-      description: تنها صورت‌دهی که بایت عکس را منتشر می‌کند. private و قفل‌شده.
-      operationId: getPhotoEntryImage
-      security: [{ sessionCookie: [] }]
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
-      responses:
-        '200': { description: بایت بازي, content: { image/jpeg: { schema: { type: string, format: binary } } } }
-        '401': { description: غيرصورت وارد شده }
-        '404': { description: تصویر يافت نشد }
-  /api/v1/knowledge/articles:
-    get:
-      tags: [Knowledge]
-      summary: فهرست مقالات دانش فارسی
-      description: >
-        مقالات آموزشی کوتاه فارسی (کالری، پروتئین، فیبر، BMR/TDEE، آب، فرم حرکات)
-        با فیلتر دسته‌بندی و جست‌وجو. محتوای مرجع؛ ویرایش در P6 از پنل ادمین است.
-      operationId: listKnowledgeArticles
-      security: [{ sessionCookie: [] }]
-      parameters:
-        - { name: category, in: query, schema: { type: string, enum: [calories, protein, fiber, bmr_tdee, water, exercise_form] } }
-        - { name: search, in: query, schema: { type: string } }
-      responses:
-        '200': { description: فهرست, content: { application/json: { schema: { $ref: '#/components/schemas/KnowledgeArticleListResponse' } } } }
-        '401': { description: غيرصورت وارد شده }
-        '422': { description: دسته‌بندی نامعتبر }
-  /api/v1/knowledge/articles/{slug}:
-    get:
-      tags: [Knowledge]
-      summary: خواندن یک مقاله دانش کامل
-      operationId: getKnowledgeArticle
-      security: [{ sessionCookie: [] }]
-      parameters:
-        - { name: slug, in: path, required: true, schema: { type: string } }
-      responses:
-        '200': { description: مقاله, content: { application/json: { schema: { $ref: '#/components/schemas/KnowledgeArticleResponse' } } } }
-        '401': { description: غيرصورت وارد شده }
-        '404': { description: مقاله يافت نشد }
-  /api/v1/health/energy:
-    get:
-      tags: [Health]
-      summary: TDEE کالیبره‌شده موتور تطبیقی (سند ۴.۵)
-      description: >
-        TDEE با میانگین محرک چند هفته‌ای از دریافت کالری ثبت‌شده و تغییر وزن
-        کاربر کالیبره می‌شود. فقط وقتی داده کافی است که عدد کالیبره‌شده
-        برمی‌گردد؛ در غیر این صورت TDEE فرمول با سطح اطمینان پایین و یادداشت
-        صریح برمی‌آید — هیچ عدد تخیلی وجود ندارد.
-      operationId: getAdaptiveEnergy
-      security: [{ sessionCookie: [] }]
-      responses:
-        '200':
-          description: موتور تطبیقی
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  ok: { type: boolean }
-                  energy: { $ref: '#/components/schemas/AdaptiveEnergy' }
-        '401': { description: غيرصورت وارد شده }
+        '200': { description: به‌روزشده, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, settings: { type: object } } } } } }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز ai.manage }
+        '422': { description: ورودی نامعتبر }

@@ -918,6 +918,39 @@ export const photoJournalEntries = sqliteTable(
 );
 
 /**
+ * Personal knowledge center articles (P5-T04 — spec 11.9).
+ *
+ * Short Persian educational articles (calories, protein, fiber, BMR/TDEE,
+ * water, exercise form). Reference content: seeded with stable slugs and
+ * upserted, exactly like the food/exercise catalogues. Editing from the
+ * admin panel lands in P6.
+ */
+export const knowledgeArticles = sqliteTable(
+  "knowledge_articles",
+  {
+    id: id(),
+    /** Stable slug — the seed key and the lookup key. */
+    slug: text("slug").notNull().unique(),
+    titleFa: text("title_fa").notNull(),
+    summaryFa: text("summary_fa").notNull(),
+    /** calories | protein | fiber | bmr_tdee | water | exercise_form */
+    category: text("category").notNull(),
+    /** Plain text; paragraphs separated by blank lines. */
+    bodyFa: text("body_fa").notNull(),
+    readMinutes: integer("read_minutes").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    status: text("status").notNull().default("published"),
+    /** Content version — bumped when the seed corrects an article. */
+    version: text("version").notNull().default("v1"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("knowledge_articles_category_idx").on(t.category),
+  ],
+);
+
+/**
  * The pantry the user declares (P2-T04 — «موجودی اعلامی کاربر»).
  *
  * The shopping list subtracts what the user says they already have. This is

@@ -19,6 +19,8 @@ import { RECIPE_SEED } from "./recipe-seed-data";
 import { seedExercises as seedExerciseRows } from "./exercise-seed-runner";
 import { seedExerciseStats } from "./exercise-seed.types";
 import { EXERCISE_SEED_VERSION } from "./exercise-seed.types";
+import { KNOWLEDGE_SEED_VERSION } from "./knowledge-seed-data";
+import { seedKnowledgeArticles } from "./knowledge-seed-runner";
 
 const dbPath = process.env.DATABASE_PATH ?? "./data/app.db";
 const sqlite = new Database(dbPath);
@@ -52,12 +54,14 @@ async function main() {
   const packaged = await seedPackagedProductRows(db);
   const recipes = await seedRecipeRows(db);
   const exStats = await seedExerciseRows(db);
+  const kStats = await seedKnowledgeArticles(db);
   const stats = foodSeedStats();
   const rStats = recipeSeedStats(RECIPE_SEED);
   console.log(
     `[seed] sources=${SOURCES.length} permissions=${PERMISSIONS.length} roles=${ROLES.length} plans=${PLANS.length} applied -> ${dbPath}\n` +
       `[seed] foods=${stats.total} (iranian=${stats.iranian}, verified=${stats.verified}, estimated=${stats.estimated}) nutrients=${foods.nutrientCount} portions=${foods.portionCount} aliases=${foods.aliasCount} version="${FOOD_SEED_VERSION}"\n` +
       `[seed] packaged=${packaged.productCount} (foods=${packaged.foodCount}, nutrients=${packaged.nutrientCount})\n` +
+      `[seed] knowledge=${kStats.total} articles version="${KNOWLEDGE_SEED_VERSION}"\n` +
       `[seed] recipes=${rStats.total} (iranian=${rStats.iranian}, vegetarian=${rStats.vegetarian}, vegan=${rStats.vegan}, highProtein=${rStats.highProtein}) ingredients=${recipes.ingredientCount} substitutes=${recipes.substituteCount} steps=${recipes.stepCount} version="${RECIPE_SEED_VERSION}"\n` +
       `[seed] exercises=${exStats.total} version="${EXERCISE_SEED_VERSION}"`
   );

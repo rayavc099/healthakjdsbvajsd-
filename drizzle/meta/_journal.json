@@ -99,6 +99,13 @@
       "idx": 13,
       "version": "8",
       "when": 1798860000000
+    },
+    {
+      "tag": "0014_knowledge_articles",
+      "breakpoints": true,
+      "idx": 14,
+      "version": "8",
+      "when": 1798860000000
     }
   ]
 }

@@ -3536,13 +3536,92 @@ paths:
       security: [{ bearerAuth: [] }]
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
       responses: { '200': { description: انجام شد } }
+  /api/v1/admin/login:
+    post:
+      tags: [Admin]
+      summary: ورود ادمین (ایمیل + رمز عبور، نیازمند نقش ادمین — P6-T01)
+      description: اعتیادوار به RBAC سند ۱۳: فقط حساب‌های دارای حداقل یک نقش ادمین موفق می‌شوند؛ موفقیت و شکست هر دو در لاگ ممیزی ثبت می‌شوند.
+      operationId: adminLogin
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: ورود موفق
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  user: { $ref: '#/components/schemas/User' }
+                  admin:
+                    type: object
+                    properties:
+                      roles: { type: array, items: { type: object } }
+                      permissions: { type: array, items: { type: string } }
+        '401': { description: ایمیل، رمز عبور یا نقش ادمین درست نیست }
+        '422': { description: ایمیل یا رمز عبور نامعتبر }
+  /api/v1/admin/me:
+    get:
+      tags: [Admin]
+      summary: نقش‌ها و مجوزهای نشست ادمین (P6-T01)
+      operationId: adminMe
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: هویت ادمین
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  user: { type: object }
+                  admin:
+                    type: object
+                    properties:
+                      userId: { type: string }
+                      displayName: { type: string, nullable: true }
+                      email: { type: string, nullable: true }
+                      roles: { type: array, items: { type: object } }
+                      permissions: { type: array, items: { type: string } }
+        '401': { description: نشست نداشتن }
+        '403': { description: حساب بدون نقش ادمین }
   /api/v1/admin/dashboard:
     get:
       tags: [Admin]
-      summary: شاخص‌های پنل (کاربران، درآمد، مصرف و هزینه AI، خطاها)
+      summary: داشبورد خلاصه (کاربران، DAU/MAU، مصرف و هزینه AI، خطاها — P6-T01)
+      description: آمار واقعی از دیتابیس: تعداد کاربران (فعال/تعلیق‌شده/ثبت‌نام امروز)، DAU/MAU از lastActiveAt، درخواست‌ها و هزینه AI در ۳۰ روز، خطاهای AI در ۲۴ ساعت. نیازمند مجوز analytics.view.
       operationId: adminDashboard
       security: [{ bearerAuth: [] }]
-      responses: { '200': { description: داشبورد ادمین } }
+      responses:
+        '200':
+          description: داشبورد ادمین
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  dashboard:
+                    type: object
+                    properties:
+                      users: { type: object }
+                      activity: { type: object }
+                      ai: { type: object }
+                      errors: { type: object }
+                      generatedAt: { type: string }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز analytics.view }
   /api/v1/admin/users:
     get:
       tags: [Admin]
@@ -3684,10 +3763,27 @@ paths:
   /api/v1/admin/audit-logs:
     get:
       tags: [Admin]
-      summary: لاگ ممیزی عمل‌های حساس ادمین‌ها
+      summary: لاگ ممیزی عمل‌های حساس ادمین‌ها (P6-T01)
+      description: عمل‌های ممیزی از جدیدترین به قدیمی‌ترین؛ detail (JSON قبل/بعد، هش IP) فقط برای مجوز security.audit.view قابل مشاهده است. نیازمند همان مجوز.
       operationId: adminAuditLogs
       security: [{ bearerAuth: [] }]
-      responses: { '200': { description: لاگ ممیزی } }
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, maximum: 500 } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: actorUserId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: لاگ ممیزی
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  logs: { type: array, items: { type: object } }
+                  count: { type: integer }
+        '401': { description: نشست نداشتن }
+        '403': { description: عدم مجوز security.audit.view }
   /api/v1/photo-journal:
     post:
       tags: [PhotoJournal]

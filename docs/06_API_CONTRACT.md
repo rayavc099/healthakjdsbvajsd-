@@ -29,7 +29,9 @@
 | AI | `ai/chat` · `ai/actions/{id}/confirm` · `ai/usage` · `ai/memory` · `ai/gateway/status` · `ai/gateway/kill-switch` · `ai/gateway/config` · `ai/gateway/test` · `ai/tools` · `ai/tools/{toolId}/execute` |
 | Subscription | `subscription` · `subscription/checkout` · `payments` |
 | Notifications | `notifications` · `notifications/{id}/read` |
-| Admin | `admin/dashboard` · `admin/users` · `admin/foods` (+verify/merge) · `admin/recipes` · `admin/exercises` · `admin/ai/settings` · `admin/ai/keys` · `admin/ai/test-connection` · `admin/ai/usage` · `admin/notifications` · `admin/qc/summary` · `admin/audit-logs` |
+| Admin | **`admin/login`** · **`admin/me`** · **`admin/dashboard`** · **`admin/audit-logs`** · `admin/users` · `admin/foods` (+verify/merge) · `admin/recipes` · `admin/exercises` · `admin/ai/settings` · `admin/ai/keys` · `admin/ai/test-connection` · `admin/ai/usage` · `admin/notifications` · `admin/qc/summary` |
+
+> مأدواتِ **بلتی‌بناف**: `admin/login`، `admin/me`، `admin/dashboard` و `admin/audit-logs` در P6-T01 پیاده‌سازی شده‌اند؛ بقیه در تسک‌های P6-T02..T07 می‌آیند.
 
 ## وضعیت پیاده‌سازی
 
@@ -451,3 +453,21 @@
 - **سطح اطمینان شفاف:** low (۷–۱۳ روز)، medium (۱۴–۲۷ روز)، high (۲۸+ روز). سطح بر اساس تعداد روزهای داده واقعی است و همیشه نمایش داده می‌شود.
 - **عدد کالیبره‌شده محدود به بافت است:** در محدوده‌ی ±۵۰ درصد TDEE فرمول نگه می‌شود، تا پنجره‌ی بد داده هرگز عدد بی‌پایه تولید نکند.
 - **راه‌حل‌های محاسبه** در `src/lib/health-engine/adaptive.ts` (پوری و قطعی) و داده‌خوان در `src/server/adaptive-energy-service.ts` است.
+
+## اندپوینت‌های پیاده‌سازی‌شده (P6-T01 — اسکلت ادمین، RBAC، Audit، داشبورد)
+
+| روش | مسیر | خروجی | خطای استاندارد |
+|---|---|---|---|
+| POST | `/api/v1/admin/login` | `{ ok, user, admin: { roles, permissions } }` — ورود ادمین با ایمیل و رمز عبور؛ نیازمند حداقل یک نقش ادمین | ۴۰۱ (شعار اشتباه یا عدم نقش ادمین) · ۴۲۲ |
+| GET | `/api/v1/admin/me` | `{ ok, user, admin }` — نقش‌ها و کل مجوزهای نشست ادمین | ۴۰۱ · ۴۰۳ |
+| GET | `/api/v1/admin/dashboard` | `{ ok, dashboard }` — کاربران (کل/فعال/تعلیق‌شده/ثبت‌نام امروز)، DAU/MAU از `lastActiveAt`، درخواست‌ها و هزینه AI در ۳۰ روز، خطاهای AI در ۲۴ ساعت | ۴۰۱ · ۴۰۳ |
+| GET | `/api/v1/admin/audit-logs?limit=&action=&actorUserId=` | `{ ok, logs, count }` — لاگ ممیزی newest-first (حداکثر ۵۰۰ ردیف) | ۴۰۱ · ۴۰۳ |
+
+**قواعد ثابت این بخش**
+
+- **RBAC نه‌نقشه‌ای (سند ۱۳):** ۹ نقش سیستمی (`super_admin`، `admin`، `support`، `nutrition_editor`، `fitness_editor`، `finance_manager`، `ai_manager`، `analyst`، `security_auditor`) × ۱۶ مجوز؛ ماتریس نقش→مجوز در دیتابیس (`admin_role_permissions`) ذخیره می‌شود و هیچ‌کس سرجسته hardcoded نیست. `super_admin` همیشه همه مجوزها دارد.
+- **ورود ادمین جداگانه:** `POST /admin/login` همان ایمیل/رمز عبور را می‌پذیرد، اما فقط حساب‌های دارای نقش ادمین موفق می‌شوند؛ در غیر این صورت ۴۰۱ برمی‌آید. موفقیت و شکست هر دو در لاگ ممیزی ثبت می‌شوند.
+- **لاگ ممیزی همه عمل‌های حساس:** هر عمل حساس (ورود ادمین، تعلیق کاربر، تغییر kill switch و …) با فیل‌های acting، عمل، انتیتی و وضعیت قبل/بعد ثبت می‌شود. IP فقط به صورت هش sha-256 ذخیره می‌شود و متن ساده هرگز به دیتابیس نمی‌رود.
+- **دقت لاگ ممیزی فقط برای دارندگان مجوز:** `beforeJson`/`afterJson` و هش IP فقط برای مجوز `security.audit.view` قابل مشاهده است؛ بقیه فقط خلاصه عمل‌ها را می‌بینند.
+- **داشبورد عینی است:** همه اعداد از رکوردهای واقعی دیتابیس استخراج می‌شوند؛ هیچ تخمین تخیلی وجود ندارد. هزینه AI در واحد micro-USD (میلیون‌های دلاری) برای حفظ دقت مالی ذخیره می‌شود.
+- **پنل ادمین:** صفحهٔ `/admin` (`src/app/admin/`) نمایش‌دهنده‌ی login، نقش‌ها و داشبورد خلاصه است و خودش از `/api/v1/admin/me` برای گیت‌کردن دقیق استفاده می‌کند.

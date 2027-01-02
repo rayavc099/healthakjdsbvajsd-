@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, Card, Chip } from "@/components/ui";
 import { AdminUsersPanel } from "./AdminUsersPanel";
 import { AdminFoodsPanel } from "./AdminFoodsPanel";
+import { AdminContentPanel } from "./AdminContentPanel";
 import { toFaDigits } from "@/lib/fa";
 
 interface AdminRole {
@@ -50,7 +51,7 @@ function microUsdToFa(micro: number): string {
 export function AdminShell() {
   const [admin, setAdmin] = useState<AdminContext | null>(null);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
-  const [tab, setTab] = useState<"dashboard" | "users" | "foods">("dashboard");
+  const [tab, setTab] = useState<"dashboard" | "users" | "foods" | "content">("dashboard");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -187,6 +188,15 @@ export function AdminShell() {
                 مدیریت کاربران
               </button>
             )}
+            {(admin.permissions.includes("recipes.edit") || admin.permissions.includes("exercises.edit")) && (
+              <button
+                type="button"
+                onClick={() => setTab("content")}
+                style={tabBtn(tab === "content")}
+              >
+                محتوای آموزشی
+              </button>
+            )}
             {admin.permissions.includes("foods.view") && (
               <button
                 type="button"
@@ -207,6 +217,8 @@ export function AdminShell() {
         <AdminUsersPanel permissions={admin.permissions} />
       ) : tab === "foods" ? (
         <AdminFoodsPanel permissions={admin.permissions} />
+      ) : tab === "content" ? (
+        <AdminContentPanel permissions={admin.permissions} />
       ) : !dashboard ? (
         <Card>
           <p style={{ color: "var(--text-muted)" }}>در حال بارگذاری داشبورد…</p>
